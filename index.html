@@ -2545,9 +2545,10 @@ const sig = e => `${e.date}|${Math.round(+e.amt*100)}|${(e.cat||"").toLowerCase(
 function mergeExpense(e, inYM){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(e.date) || !(+e.amt>0)) return false;
   const ym=(inYM && inYM===shiftYM(ymOf(e.date),1)) ? inYM : ymOf(e.date), m=M(ym);
-  if(m.expenses.some(x=>sig(x)===sig(e))) return false;
+  const tm=t=>t?Math.floor(+t/60000):null, es=sig(e), et=tm(e.ts);
+  if(m.expenses.some(x=>(e.id && x.id===e.id) || (sig(x)===es && (et===null || tm(x.ts)===et)))) return false;
   if(e.cat==="Land Loan"){ e={...e, cat:LOAN_CAT, loan:e.loan||"land"}; }
-  const x={id:uid(), amt:Math.round(+e.amt*100)/100, cat:ICON[e.cat]?e.cat:"Other", note:String(e.note||"").slice(0,300), date:e.date, ts:e.ts||Date.now()}; if(e.ets) x.ets=e.ets; if(e.bkind) x.bkind=e.bkind;
+  const x={id:(e.id && /^[a-z0-9]{6,20}$/i.test(e.id) && !Object.values(months).some(mm=>(mm?.expenses||[]).some(y=>y.id===e.id)))?e.id:uid(), amt:Math.round(+e.amt*100)/100, cat:ICON[e.cat]?e.cat:"Other", note:String(e.note||"").slice(0,300), date:e.date, ts:e.ts||Date.now()}; if(e.ets) x.ets=e.ets; if(e.bkind) x.bkind=e.bkind;
   if(e.from && (SAVE_CATS.includes(e.from) || (e.from==="Credit Card" && x.cat!=="Credit Card Bill"))) x.from=e.from; if(e.lender) x.lender=String(e.lender).slice(0,40); if(e.loan) x.loan=String(e.loan).slice(0,40);
   m.expenses.push(x);
   return true;
