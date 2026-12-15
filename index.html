@@ -433,6 +433,7 @@ html[data-theme=light] .greet p.quote{color:#8a6a10}
 @media (prefers-reduced-motion:reduce){.gaOv *{animation:none!important}}
 
 .lndate{background:transparent;border:0;color:inherit;font:inherit;padding:0;width:auto;min-height:0;height:auto;display:inline;color-scheme:dark}
+.pchip,.ichip{display:inline-block;padding:1px 7px;border-radius:8px;font-size:11px;margin-top:3px;font-weight:600}.pchip{background:rgba(255,255,255,.08)}.ichip{background:rgba(255,170,60,.15);color:var(--warn)}
 </style>
 </head>
 <body>
@@ -3044,10 +3045,11 @@ function renderLoans(c){
   const LT = lentStats();
   $("#lentCard").innerHTML = !LT.people.length ? "" : `<div class="card"><div class="loan"><div class="top"><div><h4 style="margin:0">${ic("user-dollar")} Money lent by me</h4>
       <div class="big ${!LT.due?"done":""}" style="${LT.due?"color:var(--good)":""}">${LT.due? cnt("lent",LT.due+LT.people.reduce((a,x)=>a+(x.I?x.I.intDue:0),0)) : ic("confetti")+" All settled!"}</div>
-      ${LT.due?`<div class="note" style="text-align:left;margin:2px 0 0">owed to you by ${LT.people.filter(x=>x.due).length} ${LT.people.filter(x=>x.due).length==1?"person":"people"}${LT.people.some(x=>x.I&&x.I.intDue)?" · incl. interest":""}</div>`:""}</div>
-      <button class="chip" onclick="openLent()">+ Lent</button></div></div>
+      ${LT.due?`<div class="note" style="text-align:left;margin:2px 0 0">owed to you by ${LT.people.filter(x=>x.due).length} ${LT.people.filter(x=>x.due).length==1?"person":"people"}</div>`:""}</div>
+      <button class="chip" onclick="openLent()">+ Lent</button></div>
+    ${(()=>{ const ti=LT.people.reduce((a,x)=>a+(x.I?x.I.intDue:0),0), tip=LT.people.reduce((a,x)=>a+(x.intBack||0),0); return (ti||tip)?`<div class="sgrid three" style="margin-top:10px"><div class="stat"><div class="k">Principal due</div><div class="v">${inr(LT.due)}</div></div><div class="stat"><div class="k">Interest due</div><div class="v" style="color:var(--warn)">${inr(ti)}</div></div><div class="stat"><div class="k">Interest received</div><div class="v" style="color:var(--good)">${inr(tip)}</div></div></div>`:""; })()}</div>
     <div class="bar"><i style="width:${Math.min(100,LT.total?LT.back/LT.total*100:0)}%;background:linear-gradient(90deg,#14b86a,var(--good))"></i></div>
-    ${LT.people.map(x=>`<div class="lender" onclick="openLentPerson('${encQ(x.name)}')" style="cursor:pointer"><div class="tx"><b>${esc(x.name)}</b><small>lent ${inr(x.lent)} · got back ${inr(x.back)}${x.I?` · ${x.I.rate}% /month`:""}</small>${x.I?`<small>principal ${inr(x.due)} · interest ${inr(x.I.intDue)}</small>`:""}</div>
+    ${LT.people.map(x=>`<div class="lender" onclick="openLentPerson('${encQ(x.name)}')" style="cursor:pointer"><div class="tx"><b>${esc(x.name)}</b><small>lent ${inr(x.lent)} · got back ${inr(x.back)}${x.I?` · ₹${x.I.rate} per ₹100 /month`:""}</small>${x.I||x.intBack?`<small><span class="pchip">Principal ${inr(x.due)}</span> <span class="ichip">Interest ${inr(x.I?x.I.intDue:0)}${x.intBack?` · got ${inr(x.intBack)}`:""}</span></small>`:""}</div>
       <div class="am ${x.due||x.I&&x.I.intDue?"":"done"}" style="${x.due?"color:var(--good)":""}">${x.due||x.I&&x.I.intDue? inr(x.due+(x.I?x.I.intDue:0))+" due" : "✓ settled"}</div><span class="del">›</span></div>`).join("")}</div>`;
   const adds=[]; if(!LS.length) adds.push(`<button class="chip" onclick="openLoan()">+ Bank loan</button>`); else adds.push(`<button class="chip" onclick="openLoan()">+ Another loan</button>`);
   if(!B.people.length) adds.push(`<button class="chip" onclick="openBorrow()">+ Borrowed money</button>`);
