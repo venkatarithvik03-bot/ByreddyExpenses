@@ -432,6 +432,7 @@ html[data-theme=light] .greet p.quote{color:#8a6a10}
 @keyframes gRL{from{transform:translateX(-90px) rotate(-30deg)}}@keyframes gRR{from{transform:translateX(90px) rotate(30deg)}}
 @media (prefers-reduced-motion:reduce){.gaOv *{animation:none!important}}
 
+.lndate{background:transparent;border:0;color:inherit;font:inherit;padding:0;width:auto;min-height:0;height:auto;display:inline;color-scheme:dark}
 </style>
 </head>
 <body>
@@ -824,6 +825,7 @@ html[data-theme=light] .greet p.quote{color:#8a6a10}
   <label>Total amount to repay</label>
   <input class="amt" id="lAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="₹0">
   <p class="note" style="text-align:left">Add repayments with the Loan Repayment category and pick this loan. Each repayment reduces the amount left.</p>
+  <div id="lInt"></div>
   <div id="lErr" style="color:var(--danger);font-size:13px;min-height:18px"></div>
   <div class="actions"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="lSave">Save</button></div>
   <button class="btn ghost block" id="lDel" style="margin-top:10px;color:var(--danger);border-color:var(--danger);display:none">Delete this loan</button>
@@ -859,7 +861,7 @@ html[data-theme=light] .greet p.quote{color:#8a6a10}
 <div class="scrim" id="spBSheet"><div class="sheet"><h3 id="spBTitle">Add a bill</h3><div id="spBBody"></div></div></div>
 <div class="scrim" id="spPSheet"><div class="sheet"><h3 id="spPTitle">Person</h3><div id="spPBody"></div></div></div>
 <div class="scrim" id="calSheet"><div class="sheet"><h3>Calendar</h3><div id="calBody"></div>
-  <div class="actions"><label class="btn ghost" style="text-align:center"><span data-ic="photo"></span> Choose photo<input type="file" accept="image/*" hidden onchange="pickCalPhoto(this.files[0]);this.value=''"></label><button class="btn ghost" onclick="clearCalPhoto()">Remove photo</button></div></div></div>
+  <div class="actions"><label class="btn ghost" style="text-align:center"><span data-ic="photo"></span> Choose photo<input type="file" accept="image/*" hidden onclick="this.value=''" onchange="const f=this.files&&this.files[0];this.value='';pickCalPhoto(f)"></label><button class="btn ghost" onclick="clearCalPhoto()">Remove photo</button></div></div></div>
 <div class="scrim" id="formSheet"><div class="sheet"><h3 id="fmTitle">Settings</h3><div id="fmBody"></div><div id="fmErr" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
   <div class="actions"><button class="btn ghost" data-close>Close</button><button class="btn" id="fmSave" onclick="FM_SAVE&&FM_SAVE()">Save</button></div></div></div>
 
@@ -1732,9 +1734,9 @@ window.openTarget=openTarget;
 /* ---------- loans ---------- */
 function loanList(){ return Array.isArray(targets.loans) ? targets.loans : []; }
 function loanStats(id, ym){
-  let paid=0, month=0; const one = loanList().length===1;
-  Object.entries(months).forEach(([k,m])=>(m?.expenses||[]).forEach(e=>{ if(e.cat===LOAN_CAT && (e.loan===id || (!e.loan && one))){ paid+= +e.amt||0; if(k===ym) month+= +e.amt||0; } }));
-  const L=loanList().find(x=>x.id===id)||{total:0}; return {paid, month, left:Math.max(0,(+L.total||0)-paid)};
+  let paid=0, month=0, intPaid=0; const one = loanList().length===1;
+  Object.entries(months).forEach(([k,m])=>(m?.expenses||[]).forEach(e=>{ if(e.cat===LOAN_CAT && (e.loan===id || (!e.loan && one))){ if(e.bkind==='int'){ intPaid+= +e.amt||0; if(k===ym) month+= +e.amt||0; return; } paid+= +e.amt||0; if(k===ym) month+= +e.amt||0; } }));
+  const L=loanList().find(x=>x.id===id)||{total:0}; return {paid, month, intPaid, left:Math.max(0,(+L.total||0)-paid)};
 }
 function migrateLoans(){
   let chM=false, chT=false;
@@ -1755,7 +1757,7 @@ function openLoan(id){
   editLoanId=id||null; const L=loanList().find(x=>x.id===id);
   $("#lTitle").textContent = L ? L.name : "Add a loan"; $("#lName").value = L?L.name:""; $("#lAmt").value = L?L.total:""; $("#lErr").textContent="";
   $("#lDel").style.display = L ? "" : "none"; $("#lDel").dataset.armed=""; $("#lDel").textContent="Delete this loan";
-  openSheet("#loanSheet"); setTimeout(()=>$(L?"#lAmt":"#lName").focus(),150);
+  $("#lInt").innerHTML = L ? loanIntBox(L.id) : ""; if(L) renderLIU(); openSheet("#loanSheet"); if(!L) setTimeout(()=>$("#lName").focus(),150);
 }
 window.openLoan=openLoan;
 $("#lSave").onclick=()=>{
@@ -1769,7 +1771,7 @@ $("#lSave").onclick=()=>{
 };
 $("#lDel").onclick=()=>{
   const b=$("#lDel"); if(!b.dataset.armed){ b.dataset.armed="1"; b.textContent="Tap again — repayments stay as expenses"; setTimeout(()=>{ if(b.isConnected){ b.dataset.armed=""; b.textContent="Delete this loan"; } },3000); return; }
-  const L=loanList().find(x=>x.id===editLoanId); targets.loans=loanList().filter(x=>x.id!==editLoanId); saveTargets(); closeSheets(); render(); toast(`Deleted ${L?L.name:"loan"}`);
+  const L=loanList().find(x=>x.id===editLoanId); targets.loans=loanList().filter(x=>x.id!==editLoanId); setInt("loan",editLoanId,0); saveTargets(); closeSheets(); render(); toast(`Deleted ${L?L.name:"loan"}`);
 };
 function updateLoanPick(){
   const show = eCat===LOAN_CAT, list=loanList();
@@ -1777,6 +1779,7 @@ function updateLoanPick(){
   if(show){ const prev=$("#eLoan").value;
     $("#eLoan").innerHTML = list.length ? list.map(L=>{ const s=loanStats(L.id,nowYM()); return `<option value="${L.id}">${esc(L.name)}${s.left?` — ${inr(s.left)} left`:" — paid off"}</option>`; }).join("") : `<option value="">No loans yet — add one in the Loans tab</option>`;
     if(prev && list.some(L=>L.id===prev)) $("#eLoan").value=prev; else { const f=list.find(L=>loanStats(L.id,nowYM()).left>0); if(f) $("#eLoan").value=f.id; } }
+  if(typeof renderBkind==="function") renderBkind();
 }
 
 /* ---------- money lent by me ---------- */
@@ -1846,7 +1849,7 @@ function openLentPerson(enc){
   $("#lpList").innerHTML = rows.map(r=>`<div class="exp"><div class="ic" style="${r.type==="back"?tint("#2ee08a"):tint("#ffc83d")}">${ic(r.type==="back"?"arrow-back-up":"user-dollar")}</div>
      <div class="tx"><b>${r.type==="back"?"Got back":"Lent"}${r.note?` · ${esc(r.note)}`:""}</b><small>${new Date(r.date+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}${r.sal?` · <span style="color:var(--accent)">${r.type==="back"?"added to salary":"from salary"}</span>`:""}</small></div>
      <div class="am" style="${r.type==="back"?"color:var(--good)":""}">${r.type==="back"?"+":""}${inr(r.amt)}</div>
-     <button class="del" aria-label="Delete entry" onclick="delLent('${r.id}',this)">×</button></div>`).join("");
+     <button class="del" aria-label="Edit entry" onclick="openLentEdit('${r.id}')">✎</button><button class="del" aria-label="Delete entry" onclick="delLent('${r.id}',this)">×</button></div>`).join("");
   $("#lpBack").style.display = p.due ? "" : "none";
   openSheet("#lentPerson");
 }
@@ -2411,7 +2414,7 @@ $("#eSave").onclick=()=>{
   const before=milestones();
   const was=editing; let old=null; if(was){ old=(months[was.ym]?.expenses||[]).find(x=>x.id===was.id)||null; removeExpense(was.ym,was.id); }
   const {ym,e:ne}=addExpense({amount:a,category:eCat,note,date:$("#eDate").value,lender:$("#eLender").value,from:eFrom,loan:$("#eLoan").value,month:eForYM});
-  if(old){ ne.ts=old.ts||ne.ts; ne.ets=Date.now(); ne.id=old.id; } if(eCat==="Borrowed Money" && BKIND==="int" && intCfg("borrow",$("#eLender").value)) ne.bkind="int"; persist(ym);
+  if(old){ ne.ts=old.ts||ne.ts; ne.ets=Date.now(); ne.id=old.id; } if(eCat==="Borrowed Money" && BKIND==="int" && intCfg("borrow",$("#eLender").value)) ne.bkind="int"; if(eCat===LOAN_CAT && BKIND==="int" && intCfg("loan",$("#eLoan").value)) ne.bkind="int"; persist(ym);
   closeSheets(); if(ym!==cur){ cur=ym; render(); }
   celebrateSave(); const won=celebrateMilestones(before);
   editing=null; if(was){ if(!won) toast("Expense updated ✓"); return; }
@@ -2668,8 +2671,17 @@ function openCal(){ const p=calPhoto(), t=new Date();
   $("#calBody").innerHTML=`<div class="bcal"><div class="mcbg" ${p?`style="background-image:url(${p})"`:""}></div><div class="mcsh"></div><div class="mcin"><div class="mct">${t.toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</div><div class="mcg">${calGrid(true)}</div></div></div>
    ${typeof bdayMonthList==="function"?bdayMonthList(t.getFullYear(),t.getMonth()+1):""}`;
   openSheet("#calSheet"); }
-function pickCalPhoto(f){ if(!f) return; const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>{ const W=640, sc=Math.min(1,W/Math.max(im.width,im.height)), cv=document.createElement("canvas"); cv.width=Math.round(im.width*sc); cv.height=Math.round(im.height*sc);
-  cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height); const url=cv.toDataURL("image/jpeg",0.72); try{ localStorage.setItem(CAL_KEY,url); }catch(e){ toast("Photo too large for phone storage"); return; } fileSaveSoon(); toast("Calendar photo updated"); openCal(); render(); }; im.src=r.result; }; r.readAsDataURL(f); }
+function pickCalPhoto(f){ if(!f){ toast("No photo received — please try again"); return; }
+  if(f.type && !/^image\//.test(f.type)){ toast("Please choose a photo (JPG or PNG)"); return; }
+  toast("Loading photo…"); const u=URL.createObjectURL(f), im=new Image();
+  const fail=()=>{ URL.revokeObjectURL(u); toast("Couldn't read this photo — try another one, or a screenshot of it"); };
+  im.onerror=fail;
+  im.onload=()=>{ try{ const W=640, sc=Math.min(1,W/Math.max(im.width,im.height)), cv=document.createElement("canvas"); cv.width=Math.max(1,Math.round(im.width*sc)); cv.height=Math.max(1,Math.round(im.height*sc));
+    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height); URL.revokeObjectURL(u); let url=cv.toDataURL("image/jpeg",0.72);
+    if(url.length<100){ fail(); return; }
+    try{ localStorage.removeItem(CAL_KEY); localStorage.setItem(CAL_KEY,url); }catch(e){ try{ url=cv.toDataURL("image/jpeg",0.5); localStorage.setItem(CAL_KEY,url); }catch(e2){ toast("Phone storage is full — photo not saved"); return; } }
+    fileSaveSoon(); toast("Calendar photo updated"); openCal(); render(); }catch(e){ fail(); } };
+  im.src=u; }
 function clearCalPhoto(){ try{ localStorage.removeItem(CAL_KEY); }catch(e){} fileSaveSoon(); openCal(); render(); }
 
 /* ---------- greeting (no date line, daily quote, mini calendar) ---------- */
@@ -2940,7 +2952,7 @@ function renderHistory(){
 /* ---------- Loans: interest, got-back choice, overpay warnings, delete, card cycle ---------- */
 function intKey(kind,name){ return kind+":"+String(name||"").trim().toLowerCase(); }
 function intCfg(kind,name){ const r=(targets.intRates||{})[intKey(kind,name)]; return r && +r.rate>0 ? r : null; }
-function setInt(kind,name,rate,from){ const all={...(targets.intRates||{})}; if(+rate>0) all[intKey(kind,name)]={rate:+rate,from}; else delete all[intKey(kind,name)]; targets.intRates=all; saveTargets(); }
+function setInt(kind,name,rate,from,unit){ const all={...(targets.intRates||{})}; if(+rate>0) all[intKey(kind,name)]=unit==='y'?{rate:+rate,from,unit:'y'}:{rate:+rate,from}; else delete all[intKey(kind,name)]; targets.intRates=all; saveTargets(); }
 // simple interest, ₹ per ₹100 per month, counted by days (30-day month)
 function intCalc(ev, rate, from, asOf){ ev=ev.slice().sort((a,b)=>a.d.localeCompare(b.d)); let P=0, acc=0, paid=0, t=from;
   ev.forEach(e=>{ if(e.ip) paid+=e.ip; });
@@ -2953,6 +2965,21 @@ function lentEvents(name){ const k=String(name).toLowerCase(); return lentList()
 function lentInt(name){ const c=intCfg("lent",name); if(!c) return null; return {...intCalc(lentEvents(name),c.rate,c.from,todayStr()),rate:c.rate,from:c.from}; }
 function borrowEvents(name){ const k=String(name).toLowerCase(), ev=borrowList().filter(b=>b.name.toLowerCase()===k).map(b=>({d:b.date||todayStr(),dp:+b.amt}));
   Object.values(months).forEach(m=>(m?.expenses||[]).forEach(e=>{ if(e.cat==="Borrowed Money" && (e.lender||"").toLowerCase()===k) ev.push(e.bkind==="int"?{d:e.date,ip:+e.amt}:{d:e.date,dp:-e.amt}); })); return ev; }
+function loanEvents(id){ const L=loanList().find(x=>x.id===id); if(!L) return []; const one=loanList().length===1, ev=[{d:"0000-01-01",dp:+L.total||0}];
+  Object.values(months).forEach(m=>(m?.expenses||[]).forEach(e=>{ if(e.cat===LOAN_CAT && (e.loan===id||(!e.loan&&one))) ev.push(e.bkind==="int"?{d:e.date,ip:+e.amt}:{d:e.date,dp:-e.amt}); })); return ev; }
+function loanInt(id){ const c=intCfg("loan",id); if(!c) return null; const mr=c.unit==="y"?c.rate/12:c.rate; return {...intCalc(loanEvents(id),mr,c.from,todayStr()),rate:c.rate,unit:c.unit||"m",from:c.from}; }
+function rateTxt(I){ return I.unit==="y"?`${I.rate}% a year`:`₹${I.rate} per ₹100 a month`; }
+let LIU="m";
+function loanIntBox(id){ const c=intCfg("loan",id), I=loanInt(id); LIU=c&&c.unit==="y"?"y":"m";
+  return `<div class="intbox" style="margin-top:10px"><h4 style="margin:0 0 6px">Interest</h4>${I?`<div class="sgrid three"><div class="stat"><div class="k">Principal left</div><div class="v">${inr(I.principal)}</div></div><div class="stat"><div class="k">Interest due</div><div class="v" style="color:var(--warn)">${inr(I.intDue)}</div></div><div class="stat"><div class="k">Total due</div><div class="v" style="color:var(--accent)">${inr(I.total)}</div></div></div>
+    <div class="note" style="text-align:left;margin:6px 0 0">${rateTxt(I)} from ${fmtD(I.from)} · interest so far ${inr(I.acc)}${I.paidInt?` · ${inr(I.paidInt)} interest paid`:""}. Simple interest, for your information.</div>`:`<div class="note" style="text-align:left;margin:0">No interest set for this loan.</div>`}
+    <div class="seg" id="liU" style="margin-top:8px"></div>
+    <div class="two" style="margin-top:8px"><div><label id="liRl">Rate</label><input id="liR" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 2" value="${c?c.rate:""}"></div><div><label>Interest from</label><input id="liF" type="date" value="${c?c.from:todayStr()}"></div></div>
+    <button class="btn ghost block" style="margin-top:8px" onclick="saveLoanInt('${encQ(id)}')">${c?"Update interest":"Set interest"}</button></div>`; }
+function renderLIU(){ const w=$("#liU"); if(!w) return; w.innerHTML=[["m","₹ per ₹100 / month"],["y","% per year"]].map(([k,l])=>`<button type="button" class="${LIU===k?"on":""}" onclick="LIU='${k}';renderLIU()">${l}</button>`).join(""); $("#liRl").textContent=LIU==="y"?"Rate (% per year)":"Rate (₹ per ₹100 / month)"; $("#liR").placeholder=LIU==="y"?"e.g. 12":"e.g. 2"; }
+function saveLoanInt(enc){ const id=decodeURIComponent(enc), raw=$("#liR").value.trim(), r=+raw, f=$("#liF").value||todayStr();
+  if(raw!=="" && !(r>0)) return badAmt("#liR"); if(LIU==="m"&&r>20) return toast("That looks too high for ₹ per ₹100 a month — did you mean % per year?"); if(LIU==="y"&&r>100) return toast("That rate looks too high");
+  setInt("loan",id,r,f,LIU); render(); toast(r>0?`Interest set: ${LIU==="y"?r+"% a year":"₹"+r+" per ₹100 a month"}`:"Interest removed"); openLoan(id); }
 function borrowInt(name){ const c=intCfg("borrow",name); if(!c) return null; return {...intCalc(borrowEvents(name),c.rate,c.from,todayStr()),rate:c.rate,from:c.from}; }
 // lent stats: interest repayments don't reduce principal
 function lentStats(){
@@ -3004,7 +3031,7 @@ function renderLoans(c){
     <div class="top"><div><h4 style="margin:0">${CI(LOAN_CAT)} ${esc(L.name)} left</h4><div class="big ${L.left===0?"done":""}">${L.left===0?ic("confetti")+" Paid off!":cnt("loan-"+L.id,L.left)}</div></div>
       <div style="text-align:right;font-size:12px;color:var(--muted)">of ${inr(L.total)} ›</div></div>
     <div class="bar"><i style="width:${lp}%"></i></div>
-    <div class="row"><span>Repaid <b>${inr(L.paid)}</b> (${Math.round(lp)}%)</span><span>${c.isCur?"This month":ymLabel(cur,true)} <b>${inr(L.month)}</b></span></div></div>`; }).join("");
+    <div class="row"><span>Repaid <b>${inr(L.paid)}</b> (${Math.round(lp)}%)</span><span>${c.isCur?"This month":ymLabel(cur,true)} <b>${inr(L.month)}</b></span></div>${(()=>{ const I=loanInt(L.id); return I?`<div class="row" style="margin-top:4px"><span>Interest due <b style="color:var(--warn)">${inr(I.intDue)}</b></span><span>${rateTxt(I)}</span></div>`:(L.intPaid?`<div class="row" style="margin-top:4px"><span>Interest paid <b>${inr(L.intPaid)}</b></span><span></span></div>`:""); })()}</div>`; }).join("");
   renderCC();
   const B=borrowStats();
   $("#borrowCard").innerHTML = !B.people.length ? "" : `<div class="card"><div class="loan"><div class="top"><div><h4 style="margin:0">${CI("Borrowed Money")} Borrowed money</h4>
@@ -3035,15 +3062,18 @@ function openLentPerson(enc){
   $("#lpInt").innerHTML = intBox("lent",p.name,I,p.first);
   const rows=lentList().filter(r=>r.name.toLowerCase()===p.name.toLowerCase()).sort((a,b)=>b.date.localeCompare(a.date));
   $("#lpList").innerHTML = rows.map(r=>`<div class="exp"><div class="ic" style="${r.type==="back"?tint("#2ee08a"):tint("#ffc83d")}">${ic(r.type==="back"?"arrow-back-up":"user-dollar")}</div>
-     <div class="tx"><b>${r.type==="back"?(r.kind==="int"?"Interest received":"Got back"):"Lent"}${r.note?` · ${esc(r.note)}`:""}</b><small>${fmtD(r.date)}${r.sal?` · <span style="color:var(--accent)">${r.type==="back"?"added to salary":"from salary"}</span>`:""}${r.sav?` · <span style="color:var(--good)">moved to savings</span>`:""}</small></div>
+     <div class="tx"><b>${r.type==="back"?(r.kind==="int"?"Interest received":"Got back"):"Lent"}${r.note?` · ${esc(r.note)}`:""}</b><small><input type="date" class="lndate" value="${r.date}" max="${todayStr()}" onchange="setLentDate('${r.id}',this.value)" aria-label="Change date"> ✎${r.sal?` · <span style="color:var(--accent)">${r.type==="back"?"added to salary":"from salary"}</span>`:""}${r.sav?` · <span style="color:var(--good)">moved to savings</span>`:""}</small></div>
      <div class="am" style="${r.type==="back"?"color:var(--good)":""}">${r.type==="back"?"+":""}${inr(r.amt)}</div>
-     <button class="del" aria-label="Delete entry" onclick="delLent('${r.id}',this)">×</button></div>`).join("");
+     <button class="del" aria-label="Edit entry" onclick="openLentEdit('${r.id}')">✎</button><button class="del" aria-label="Delete entry" onclick="delLent('${r.id}',this)">×</button></div>`).join("");
   $("#lpBack").style.display = (p.due||I&&I.intDue) ? "" : "none";
   $("#lpDel").dataset.armed=""; $("#lpDel").innerHTML=`${ic("trash")} Delete ${esc(p.name)}`;
   openSheet("#lentPerson");
 }
+function setLentDate(id,d){ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>todayStr()) return toast("Pick a valid date");
+  const r=lentList().find(x=>x.id===id); if(!r) return; r.date=d; targets.lent=lentList(); saveTargets(); render(); toast("Date changed to "+fmtD(d)); openLentPerson(encodeURIComponent(r.name)); }
 function intBox(kind,name,I,first){ const c=intCfg(kind,name);
-  return `<div class="intbox">${I?`<div class="sgrid three"><div class="stat"><div class="k">Principal</div><div class="v">${inr(I.principal)}</div></div><div class="stat"><div class="k">Interest so far</div><div class="v" style="color:var(--warn)">${inr(I.intDue)}</div></div><div class="stat"><div class="k">Total due</div><div class="v" style="color:var(--accent)">${inr(I.total)}</div></div></div>
+  const warn = c && first && first>c.from ? `<div class="note" style="text-align:left;margin:0 0 8px;color:var(--warn)">Interest is counted from ${fmtD(first)}, the date the money was ${kind==="lent"?"lent":"borrowed"}. If it was really earlier, ${kind==="lent"?"tap the date in the list below to change it":"change the borrowed date"}.</div>` : "";
+  return `<div class="intbox">${warn}${I?`<div class="sgrid three"><div class="stat"><div class="k">Principal</div><div class="v">${inr(I.principal)}</div></div><div class="stat"><div class="k">Interest so far</div><div class="v" style="color:var(--warn)">${inr(I.intDue)}</div></div><div class="stat"><div class="k">Total due</div><div class="v" style="color:var(--accent)">${inr(I.total)}</div></div></div>
     <div class="note" style="text-align:left;margin:6px 0 0">₹${I.rate} per ₹100 a month from ${fmtD(I.from)}${I.paidInt?` · ${inr(I.paidInt)} interest paid`:""}. For your information only.</div>`:`<div class="note" style="text-align:left;margin:0">No interest set.</div>`}
     <div class="two" style="margin-top:8px"><div><label>Interest (₹ per ₹100 / month)</label><input id="ir_${kind}" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 2" value="${c?c.rate:""}"></div><div><label>Interest from</label><input id="if_${kind}" type="date" value="${c?c.from:(first||todayStr())}"></div></div>
     <button class="btn ghost block" style="margin-top:8px" onclick="saveIntBox('${kind}','${encQ(name)}')">${c?"Update interest":"Set interest"}</button></div>`; }
@@ -3073,9 +3103,9 @@ function delBorrowPerson(){ const b=$("#bpDel"), x=borrowStats().people.find(p=>
   targets.borrowed=borrowList().filter(r=>r.name.toLowerCase()!==bpName.toLowerCase()); setInt("borrow",bpName,0); saveTargets(); closeSheets(); render(); toast(`Deleted ${bpName} — repayments stay in your expenses`); }
 // borrowed repayment: principal or interest
 let BKIND="prin";
-function renderBkind(){ const w=$("#eBkWrap"); if(!w) return; const show=eCat==="Borrowed Money" && $("#eLender") && intCfg("borrow",$("#eLender").value);
+function renderBkind(){ const w=$("#eBkWrap"); if(!w) return; const show=(eCat==="Borrowed Money" && $("#eLender") && intCfg("borrow",$("#eLender").value)) || (eCat===LOAN_CAT && $("#eLoan") && intCfg("loan",$("#eLoan").value));
   w.style.display=show?"":"none"; if(show) $("#eBk").innerHTML=[["prin","Principal"],["int","Interest"]].map(([k,l])=>`<button type="button" class="${BKIND===k?"on":""}" onclick="BKIND='${k}';renderBkind()">${l}</button>`).join(""); }
-document.addEventListener("change",e=>{ if(e.target && e.target.id==="eLender") renderBkind(); });
+document.addEventListener("change",e=>{ if(e.target && (e.target.id==="eLender"||e.target.id==="eLoan")) renderBkind(); });
 // got money back: salary or savings; lent sheet with interest kind
 let LN_DEST="salary", LN_KIND="prin";
 function lnExtras(){ const back=lentMode==="back", p=lentPerson($("#lnName").value.trim());
@@ -3087,7 +3117,15 @@ function lnExtras(){ const back=lentMode==="back", p=lentPerson($("#lnName").val
   if(back) $("#lnHelp").textContent = LN_DEST==="salary" ? "Adds the amount back to that month's Remaining." : LN_DEST==="savings" ? "Goes into your Savings tile as extra money. Salary stays the same." : "Only reduces what they owe you. Salary and savings stay the same.";
   $("#lnErr").textContent=""; $("#lnSave").dataset.ok=""; }
 const _openLent=openLent;
-openLent=function(name,mode){ _openLent(name,mode); LN_DEST="salary"; LN_KIND="prin"; lnExtras(); };
+let LN_EDIT=null;
+openLent=function(name,mode){ LN_EDIT=null; _openLent(name,mode); LN_DEST="salary"; LN_KIND="prin"; lnExtras(); };
+function openLentEdit(id){ const r=lentList().find(x=>x.id===id); if(!r) return; closeSheets();
+  setTimeout(()=>{ openLent(r.name, r.type==="back"?"back":"lent"); LN_EDIT=id;
+    $("#lnTitle").innerHTML = `${ic(r.type==="back"?"arrow-back-up":"user-dollar")} Edit ${r.type==="back"?(r.kind==="int"?"interest received":"money got back"):"money lent"}`;
+    $("#lnAmt").value=r.amt; $("#lnNote").value=r.note||""; $("#lnDate").value=r.date; $("#lnName").readOnly=false;
+    if(r.type==="back"){ LN_DEST=r.sav?"savings":r.sal?"salary":"none"; LN_KIND=r.kind==="int"?"int":"prin"; } else { $("#lnSal").checked=!!r.sal; lentHelp(); }
+    lnExtras(); $("#lnSave").textContent="Save changes"; },130); }
+window.openLentEdit=openLentEdit;
 document.addEventListener("input",e=>{ if(e.target && (e.target.id==="lnName"||e.target.id==="lnAmt")){ if(e.target.id==="lnName") lnExtras(); $("#lnSave").dataset.ok=""; } });
 $("#lnSave").onclick=()=>{
   const a=+$("#lnAmt").value, n=$("#lnName").value.trim().slice(0,40), back=lentMode==="back";
@@ -3100,10 +3138,13 @@ $("#lnSave").onclick=()=>{
   const salOn = back ? LN_DEST==="salary" : $("#lnSal").checked;
   if(salOn && isLocked(ymOf(dt))){ $("#lnErr").textContent=ymLabel(ymOf(dt))+" is closed — pick a date in an open month"; return; }
   const kind = back && intCfg("lent",name) ? LN_KIND : "prin";
-  if(back){ const owed = kind==="int" ? (ex.I?ex.I.intDue:0) : ex.due; if(a>owed+0.5 && $("#lnSave").dataset.ok!=="1"){ $("#lnSave").dataset.ok="1"; $("#lnErr").textContent=`⚠️ That's more than the ${kind==="int"?"interest":"amount"} due (${inr(owed)}). Tap Save again to record it anyway.`; return; } }
+  const old = LN_EDIT ? lentList().find(x=>x.id===LN_EDIT) : null; const mineBack = old && old.type==="back" && old.name.toLowerCase()===name.toLowerCase() && ((old.kind==="int")===(kind==="int")) ? +old.amt : 0;
+  if(back){ const owed = (kind==="int" ? (ex.I?ex.I.intDue:0) : ex.due) + mineBack; if(a>owed+0.5 && $("#lnSave").dataset.ok!=="1"){ $("#lnSave").dataset.ok="1"; $("#lnErr").textContent=`⚠️ That's more than the ${kind==="int"?"interest":"amount"} due (${inr(owed)}). Tap Save again to record it anyway.`; return; } }
   const id=uid(), rec={id, name, amt:Math.round(a), date:dt, note:$("#lnNote").value.trim().slice(0,80), type: back?"back":"lent", ...(salOn?{sal:true}:{}), ...(back&&kind==="int"?{kind:"int"}:{}), ...(back&&LN_DEST==="savings"?{sav:true}:{})};
-  targets.lent=[...lentList(), rec];
-  if(back && LN_DEST==="savings") targets.extra=extraList().concat([{id:"x"+id,date:dt,amt:Math.round(a),kind:kind==="int"?"Interest":"Lent money back",note:name,src:id}]);
+  if(old){ rec.id=old.id; targets.lent=lentList().map(x=>x.id===old.id?rec:x); targets.extra=extraList().filter(x=>x.src!==old.id); }
+  else targets.lent=[...lentList(), rec];
+  if(back && LN_DEST==="savings") targets.extra=extraList().concat([{id:"x"+rec.id,date:dt,amt:Math.round(a),kind:kind==="int"?"Interest":"Lent money back",note:name,src:rec.id}]);
+  if(old){ LN_EDIT=null; saveTargets(); closeSheets(); render(); toast("Entry updated"); setTimeout(()=>openLentPerson(encodeURIComponent(name)),150); return; }
   saveTargets(); closeSheets(); render(); celebrateSave();
   const after=lentPerson(name);
   if(back && ex.due>0 && after && after.due===0 && kind!=="int"){ setTimeout(()=>{ confetti(); toast(`${name} paid you back in full!`); },350); }
@@ -3115,7 +3156,7 @@ delLent=function(id,btn){ if(btn && !btn.dataset.armed) return _delLent(id,btn);
 function overpayMsg(a){ const k=eCat;
   if(k==="Borrowed Money"){ const n=$("#eLender").value, x=borrowStats().people.find(p=>p.name===n); if(!x) return ""; const owed = BKIND==="int"&&x.I ? x.I.intDue : x.left; let mine=0;
     if(editing){ const o=(months[editing.ym]?.expenses||[]).find(e=>e.id===editing.id); if(o && o.cat===k && o.lender===n) mine=+o.amt; } if(a>owed+mine+0.5) return `That's more than you owe ${n} (${inr(owed+mine)}).`; }
-  if(k===LOAN_CAT){ const id=$("#eLoan").value, L=loanList().find(x=>x.id===id); if(L){ const s=loanStats(id,nowYM()); let mine=0; if(editing){ const o=(months[editing.ym]?.expenses||[]).find(e=>e.id===editing.id); if(o && o.cat===k) mine=+o.amt; } if(a>s.left+mine+0.5) return `That's more than what's left on ${L.name} (${inr(s.left+mine)}).`; } }
+  if(k===LOAN_CAT){ const id=$("#eLoan").value, L=loanList().find(x=>x.id===id); if(L){ const s=loanStats(id,nowYM()), I=loanInt(id), isInt=BKIND==="int"&&I; let mine=0; if(editing){ const o=(months[editing.ym]?.expenses||[]).find(e=>e.id===editing.id); if(o && o.cat===k && (o.bkind==="int")===!!isInt) mine=+o.amt; } const owed=isInt?I.intDue:s.left; if(a>owed+mine+0.5) return isInt?`That's more than the interest due on ${L.name} (${inr(owed+mine)}).`:`That's more than what's left on ${L.name} (${inr(owed+mine)}).`; } }
   if(k===CC_BILL){ const C=ccStats(cur); let mine=0; if(editing){ const o=(months[editing.ym]?.expenses||[]).find(e=>e.id===editing.id); if(o && o.cat===k) mine=+o.amt; } const owed=C.curDue+C.nextSoFar+mine; if(owed>0 && a>owed+0.5) return `That's more than the card dues recorded here (${inr(owed)}).`; }
   return ""; }
 // interest calculator
