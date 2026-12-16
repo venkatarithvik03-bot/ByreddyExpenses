@@ -438,6 +438,12 @@ html[data-theme=light] .greet p.quote{color:#8a6a10}
 .pltip{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px;margin-top:8px}.pltip b{display:block;font-size:13.5px}.pltip small{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.4}
 .pln{flex:0 0 24px;height:24px;border-radius:50%;background:rgba(255,200,61,.15);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:12px}
 .plrow{margin-top:10px}.plrow small{font-size:11.5px}.plin input{margin:0}
+.mcg i.mk.fe{background:#ff8c3a;color:#fff;text-shadow:none;font-weight:800}.mcg i.mk.bd{background:#ff4f9a;color:#fff;text-shadow:none;font-weight:800}.mcg i.mk.an{background:#9b6bff;color:#fff;text-shadow:none;font-weight:800}
+.mcg i.t.mk{box-shadow:0 0 0 1.5px #ffc83d inset}.bcal .mcg i.t.mk{box-shadow:0 0 0 3px #ffc83d inset}
+.mcg i.mk.p{opacity:.6}
+.calleg{display:flex;flex-wrap:wrap;gap:12px;margin:10px 2px 0;font-size:12px;color:var(--muted)}.calleg span{display:flex;align-items:center;gap:5px}.calleg i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.calleg .fe,.cdot.fe{background:#ff8c3a}.calleg .bd,.cdot.bd{background:#ff4f9a}.calleg .an,.cdot.an{background:#9b6bff}.calleg .tt{background:#ffc83d}
+.cdot{flex:0 0 10px;width:10px;height:10px;border-radius:3px;margin-right:4px}
 </style>
 </head>
 <body>
@@ -2670,13 +2676,19 @@ function dailyQuote(){ const d=new Date(), s=new Date(d.getFullYear(),0,0), n=Ma
 const CAL_KEY="byreddy.calPhoto";
 function calPhoto(){ try{ return localStorage.getItem(CAL_KEY)||""; }catch(e){ return ""; } }
 function calGrid(big){ const t=new Date(), y=t.getFullYear(), m=t.getMonth(), td=t.getDate(), first=(new Date(y,m,1).getDay()+6)%7, dim=new Date(y,m+1,0).getDate();
-  const bd = typeof bdaysOn==="function" ? bdaysOn(y,m+1) : {};
+  const mk = typeof dayMarks==="function" ? dayMarks(y,m+1) : {};
   let h=["M","T","W","T","F","S","S"].map(w=>`<i class="w">${w}</i>`).join(""); for(let i=0;i<first;i++) h+="<i></i>";
-  for(let d=1;d<=dim;d++) h+=`<i class="${d===td?"t":d<td?"p":"f"}${big&&bd[d]?" b":""}">${d}</i>`; return h; }
+  for(let d=1;d<=dim;d++){ const k=mk[d]; h+=`<i class="${d===td?"t":d<td?"p":"f"}${k?" mk "+k.join(" "):""}">${d}</i>`; } return h; }
+// important days: festivals, birthdays, anniversaries
+function dayMarks(y,m){ const o={}, dim=new Date(y,m,0).getDate(), add=(d,c)=>{ (o[d]=o[d]||[]); if(!o[d].includes(c)) o[d].push(c); };
+  try{ for(let d=1;d<=dim;d++){ if(festToday(`${y}-${pad(m)}-${pad(d)}`).length) add(d,"fe"); } }catch(e){}
+  try{ bdList().forEach(b=>{ if(+b.date.slice(0,2)===m) add(+b.date.slice(3,5), b.kind==="anniv"?"an":"bd"); }); }catch(e){}
+  Object.values(o).forEach(a=>a.sort((x,y)=>"an bd fe".indexOf(x)-"an bd fe".indexOf(y))); return o; }
+const CAL_LEGEND=`<div class="calleg"><span><i class="fe"></i>Festival</span><span><i class="bd"></i>Birthday</span><span><i class="an"></i>Anniversary</span><span><i class="tt"></i>Today</span></div>`;
 function miniCal(){ const p=calPhoto(), mn=new Date().toLocaleDateString("en-IN",{month:"long"}).toUpperCase();
   return `<div class="mcal" onclick="openCal()" role="button" aria-label="Open calendar"><div class="mcbg" ${p?`style="background-image:url(${p})"`:""}></div><div class="mcsh"></div><div class="mcin"><div class="mct">${mn}</div><div class="mcg">${calGrid(false)}</div></div></div>`; }
 function openCal(){ const p=calPhoto(), t=new Date();
-  $("#calBody").innerHTML=`<div class="bcal"><div class="mcbg" ${p?`style="background-image:url(${p})"`:""}></div><div class="mcsh"></div><div class="mcin"><div class="mct">${t.toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</div><div class="mcg">${calGrid(true)}</div></div></div>
+  $("#calBody").innerHTML=`<div class="bcal"><div class="mcbg" ${p?`style="background-image:url(${p})"`:""}></div><div class="mcsh"></div><div class="mcin"><div class="mct">${t.toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</div><div class="mcg">${calGrid(true)}</div></div></div>${CAL_LEGEND}
    ${typeof bdayMonthList==="function"?bdayMonthList(t.getFullYear(),t.getMonth()+1):""}`;
   openSheet("#calSheet"); }
 function pickCalPhoto(f){ if(!f){ toast("No photo received — please try again"); return; }
@@ -3329,9 +3341,9 @@ function festToday(t){ const y=+t.slice(0,4), md=t.slice(5), L=FEST[y]||{}, out=
 const RELS=[["me","Me"],["wife","Wife"],["husband","Husband"],["son","Son"],["daughter","Daughter"],["mother","Mother"],["father","Father"],["brother","Brother"],["sister","Sister"],["friend","Friend"],["other","Other"]];
 function bdList(){ return Array.isArray(targets.birthdays)?targets.birthdays:[]; }
 function bdaysOn(y,m){ const o={}; bdList().forEach(b=>{ if(+b.date.slice(0,2)===m) o[+b.date.slice(3,5)]=1; }); return o; }
-function bdayMonthList(y,m){ const L=bdList().filter(b=>+b.date.slice(0,2)===m).sort((a,b)=>a.date.localeCompare(b.date)); const F=Object.entries(FEST[y]||{}).filter(([,v])=>+v.slice(0,2)===m);
-  const items=L.map(b=>`<div class="lender"><div class="tx"><b>${b.kind==="anniv"?"💍":"🎂"} ${esc(b.name)}</b><small>${+b.date.slice(3)} ${new Date(2000,m-1,1).toLocaleDateString("en-IN",{month:"short"})} · ${b.kind==="anniv"?"anniversary":"birthday"}</small></div></div>`)
-   .concat(F.map(([k,v])=>`<div class="lender"><div class="tx"><b>${FNAME[k]?FNAME[k].replace(/^Happy |^Merry /,""):k}</b><small>${+v.slice(3)} ${new Date(2000,m-1,1).toLocaleDateString("en-IN",{month:"short"})}</small></div></div>`));
+function bdayMonthList(y,m){ const L=bdList().filter(b=>+b.date.slice(0,2)===m).sort((a,b)=>a.date.localeCompare(b.date)); const F=[]; const dim=new Date(y,m,0).getDate(); for(let d=1;d<=dim;d++){ const md=`${pad(m)}-${pad(d)}`; festToday(`${y}-${md}`).forEach(k=>{ if(!F.some(x=>x[0]===k)) F.push([k,md]); }); }
+  const items=L.map(b=>`<div class="lender"><span class="cdot ${b.kind==="anniv"?"an":"bd"}"></span><div class="tx"><b>${b.kind==="anniv"?"💍":"🎂"} ${esc(b.name)}</b><small>${+b.date.slice(3)} ${new Date(2000,m-1,1).toLocaleDateString("en-IN",{month:"short"})} · ${b.kind==="anniv"?"anniversary":"birthday"}</small></div></div>`)
+   .concat(F.map(([k,v])=>`<div class="lender"><span class="cdot fe"></span><div class="tx"><b>${FNAME[k]?FNAME[k].replace(/^Happy |^Merry /,""):k}</b><small>${+v.slice(3)} ${new Date(2000,m-1,1).toLocaleDateString("en-IN",{month:"short"})}</small></div></div>`));
   return items.length?`<div class="card" style="margin-top:12px"><h4>This month</h4>${items.join("")}</div>`:""; }
 const WISH={me:["Many happy returns! Here's to a richer year in every way.","Happy birthday! Health, wealth and happiness always.","Cheers to you — another year of good choices!"],
  wife:["Happy birthday to the heart of our home. Make her day special!","To my partner in everything — happy birthday, with all my love.","Happy birthday! Thank you for making every day brighter."],
