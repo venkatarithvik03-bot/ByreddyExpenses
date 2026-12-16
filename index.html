@@ -2921,7 +2921,7 @@ function renderSavings(c){
     <button class="btn ghost block" style="margin-top:12px" onclick="openExtra()">${ic("gift")} Add extra money (bonus, gift, refund…)</button></div>`;
   const plain = k => { const b=savTileBal(k,end), t=contribFromSalary(c.m,k), tin=transfersIn(c.m,k), w=withdrawnIn(c.m,k), xe=k==="Savings"?ex:0;
     return `<div class="stat sv"><div class="k">${CI(k)} ${k}</div><div class="v">${inr(b)}</div><div class="s">${mlabel} ${t||xe?`<b style="color:var(--good)">+${inr(t)}</b>`:"+₹0"}${xe?` · <b style="color:var(--accent)">+${inr(xe)} extra</b>`:""}${tin?` · +${inr(tin)} moved in`:""}${w?` · <span style="color:var(--warn)">−${inr(w)} used</span>`:""}</div>${acctOf(k)?`<div class="s">${acTag(acctOf(k),k==="Mutual Funds"?"Folio":k==="Gold Scheme"?"Card":k==="LIC"?"Policy":k==="PPF"?"A/c":"No.")}</div>`:""}</div>`; };
-  h+=`<div class="card"><h4>Savings & investments</h4><div class="sgrid">${["Savings","Mutual Funds","Gold Scheme"].map(plain).join("")}${P?"":plain("PPF")}${FD.length?"":plain("FD")}</div></div>`;
+  h+=`<div class="card"><h4>Savings & investments</h4><div class="sgrid">${["Savings","Mutual Funds",...(typeof goldCfg==="function"&&goldCfg()?[]:["Gold Scheme"])].map(plain).join("")}${P?"":plain("PPF")}${FD.length?"":plain("FD")}</div></div>`;
   if(P){ const lim=150000; h+=`<div class="card"><h4>${CI("PPF")} PPF <small style="color:var(--muted);font-weight:600">${P.rate}% a year${P.mat?` · matures ${fmtD(P.mat)}`:""}</small></h4>${acctOf("PPF")?`<div style="margin:-4px 0 8px">${acTag(acctOf("PPF"),"A/c")}</div>`:""}
     <div class="sgrid three"><div class="stat"><div class="k">Balance</div><div class="v">${inr(P.bal)}</div></div><div class="stat"><div class="k">Interest so far</div><div class="v" style="color:var(--good)">${inr(P.acc)}</div></div><div class="stat"><div class="k">Value now</div><div class="v" style="color:var(--accent)">${inr(P.value)}</div></div></div>
     <div class="row" style="margin-top:10px"><span>On ${fmtD(P.fyEnd,{day:"numeric",month:"short",year:"numeric"})}: <b>${inr(P.estBal)}</b></span><span>+${inr(P.est)} interest</span></div>
@@ -2932,6 +2932,7 @@ function renderSavings(c){
     <div class="sgrid three"><div class="stat"><div class="k">Invested</div><div class="v">${inr(inv)}</div></div><div class="stat"><div class="k">Interest so far</div><div class="v" style="color:var(--good)">${inr(val-inv+FD.filter(x=>x.type!=="cum").reduce((a,x)=>a+x.int,0))}</div></div><div class="stat"><div class="k">Value now</div><div class="v" style="color:var(--accent)">${inr(val)}</div></div></div>
     ${FD.map(x=>`<div class="lender"><div class="tx"><b>${esc(x.f.name||"FD")} · ${inr(x.f.amt)} at ${x.f.rate}%</b><small>${fmtD(x.f.start)} → ${fmtD(x.f.maturity)} · ${x.type==="cum"?"compounded every 3 months":"interest paid out"}${x.done?" · <b style='color:var(--good)'>Matured ✓</b>":""}</small><small>Matures to <b>${inr(x.mat)}</b>${x.type!=="cum"?` · interest received so far ~${inr(x.int)}`:""}</small>${x.f.acct?`<small>${acTag(x.f.acct,"FD no.")}</small>`:""}</div><div class="am" style="color:var(--accent)">${inr(x.value)}</div></div>`).join("")}
     <button class="btn ghost block" style="margin-top:10px" onclick="openFD()">${ic("circle-plus")} Add FD</button></div>`; }
+  if(typeof goldCard==="function") h+=goldCard();
   if(Lc){ const L=Lc.L; h+=`<div class="card ${Lc.overdue?"lowcard":""}"><h4>${CI("LIC")} LIC policy</h4>${acctOf("LIC")?`<div style="margin:-4px 0 8px">${acTag(acctOf("LIC"),"Policy")}</div>`:""}
     <div class="row"><span>Premiums paid <b>${Lc.paid} of ${Lc.cnt}</b></span><span>${inr(L.premium)} each</span></div><div class="bar"><i style="width:${Lc.paid/Lc.cnt*100}%"></i></div>
     ${Lc.paid>=Lc.cnt?`<div class="row" style="margin-top:8px"><b style="color:var(--good)">All premiums paid ✓</b></div>`:
@@ -3443,6 +3444,7 @@ function renderSettings(){ const el=$("#setCard"); if(!el) return; const S=ST(),
   <div class="sec2">Savings setup</div><div class="card">
    ${setRow("building-bank","PPF",P?`${ppfRate(todayStr())}% · balance on ${fmtD(P.fyBal.d)}${P.acct?` · A/c ••••${String(P.acct).slice(-4)}`:""}`:"Rate, opening balance and deposits",P?inr(ppfCalc().bal):"Set up","openPPF()")}
    ${setRow("certificate","Fixed deposits",fdList().length?`${fdList().length} FD${fdList().length>1?"s":""} · tap to add or edit`:"Add each FD from its receipt",fdList().length?inr(fdList().reduce((a,f)=>a+ +f.amt,0)):"Add","openFDList()")}
+   ${setRow("coin","Gold scheme",(()=>{ const S=goldStat(); return S?`${inr(S.amt)} × ${S.cnt} · ${S.paid} paid${S.G.maturity?` · matures ${fmtD(S.G.maturity)}`:""}`:"Monthly instalments, dates and benefit"; })(),goldCfg()?"":"Set up","openGold()")}
    ${setRow("shield-check","LIC policy",Lc?`${Lc.policy?`Policy ••••${String(Lc.policy).slice(-4)} · `:""}${inr(Lc.premium)} × ${Lc.count} · matures ${fmtD(Lc.maturity||Lc.first)}`:"Premium, dates and maturity",Lc?"":"Set up","openLIC()")}
    ${setRow("pig-money","Savings balances","Starting balance of each savings tile","","openBalList()")}
    ${setRow("file-text","Mutual fund & gold scheme numbers",[(targets.accts||{})["Mutual Funds"]?"Folio ••••"+String(targets.accts["Mutual Funds"]).slice(-4):"",(targets.accts||{})["Gold Scheme"]?"Gold ••••"+String(targets.accts["Gold Scheme"]).slice(-4):""].filter(Boolean).join(" · ")||"Folio and scheme numbers (optional)","","openAccts()")}</div>
@@ -3709,6 +3711,43 @@ SETDEF.alerts.plan=1; ALERT_T.push(["plan","target","Budget over"]);
 const _plAlerts=computeAlerts;
 computeAlerts=function(){ const A=_plAlerts(); try{ if(ST().alerts.plan){ const ym=nowYM(), B=plBudgets(), C=plCatSpent(ym), over=Object.keys(B).filter(k=>k!=="Smoke"&&k!=="Alcohol"&&B[k]>0&&(C[k]||0)>B[k]);
   if(over.length){ A.push({lvl:"med",icon:"target",title:`Over budget: ${over.join(", ")}`,detail:over.map(k=>`${k} ${inr(C[k])} of ${inr(B[k])}`).join(" · "),label:"See Planner",act:"PL_TAB='plan';goTab('home','tg')"}); const o={high:0,med:1,low:2}; A.sort((a,b)=>o[a.lvl]-o[b.lvl]); } } }catch(e){} return A; };
+
+
+/* ---------- Gold scheme (monthly advance plan, e.g. 11 months) ---------- */
+const goldCfg=()=> (targets.gold && +targets.gold.amt>0 && targets.gold.start) ? targets.gold : null;
+function goldStat(){ const G=goldCfg(); if(!G) return null; const t=todayStr(), cnt=+G.count||11, amt=+G.amt;
+  const since=G.trackFrom||"0000"; const inApp=Object.values(months).reduce((a,m)=>a+(m?.expenses||[]).filter(e=>e.cat==="Gold Scheme" && e.date>=since).reduce((x,e)=>x+(+e.amt||0),0),0);
+  const paid=Math.min(cnt,(+G.paidBefore||0)+Math.floor((inApp+0.5)/amt));
+  const next= paid<cnt ? addMonths(G.start,paid) : null, days= next? dayDiff(t,next) : null, total=amt*cnt, paidAmt=amt*paid;
+  const rate=+G.rate||0, grams=+G.grams||0, mc=+G.mc||0, estG= rate? total/rate : 0;
+  return {G,cnt,amt,paid,next,days,overdue: next? days<0 : false,total,paidAmt,left:total-paidAmt,rate,grams,mc,estG,mcSave: total*mc/100,valueNow: grams&&rate? grams*rate : 0,
+    matDays: G.maturity? dayDiff(t,G.maturity) : null}; }
+function goldCard(){ const S=goldStat(); if(!S) return ""; const G=S.G;
+  return `<div class="card ${S.overdue?"lowcard":""}"><h4>${CI("Gold Scheme")} ${esc(G.name||"Gold scheme")}</h4>${acctOf("Gold Scheme")?`<div style="margin:-4px 0 8px">${acTag(acctOf("Gold Scheme"),"Card")}</div>`:""}
+   <div class="row"><span>Instalments paid <b>${S.paid} of ${S.cnt}</b></span><span>${inr(S.amt)} a month</span></div><div class="bar"><i style="width:${S.paid/S.cnt*100}%"></i></div>
+   ${S.paid>=S.cnt?`<div class="row" style="margin-top:8px"><b style="color:var(--good)">All ${S.cnt} paid ✓</b>${G.maturity?`<span>${S.matDays>0?`Redeem from ${fmtD(G.maturity)}`:"Ready to redeem"}</span>`:""}</div>`
+    :`<div class="row" style="margin-top:8px"><b style="color:${S.overdue?"var(--danger)":S.days<=5?"var(--warn)":"inherit"}">${S.overdue?"⚠️ Instalment overdue since ":"Next due "}${fmtD(S.next)}</b><span>${S.overdue?`${-S.days} day${S.days==-1?"":"s"} late`:S.days===0?"today":`${S.days} day${S.days==1?"":"s"}`}</span></div>`}
+   <div class="sgrid three" style="margin-top:10px"><div class="stat"><div class="k">Paid</div><div class="v">${inr(S.paidAmt)}</div></div><div class="stat"><div class="k">Still to pay</div><div class="v">${inr(S.left)}</div></div><div class="stat"><div class="k">Gold so far</div><div class="v" style="color:var(--accent)">${S.grams?S.grams+" g":"—"}</div></div></div>
+   ${G.maturity?`<div class="row" style="margin-top:10px"><span>Matures <b>${fmtD(G.maturity)}</b></span><span>${S.matDays>0?ageTxt(todayStr(),G.maturity)+" to go":"matured"}</span></div>`:""}
+   ${S.mc?`<div class="note" style="text-align:left;margin:6px 0 0">Benefit at maturity: making charges waived up to ${S.mc}% — about <b style="color:var(--good)">${inr(S.mcSave)}</b> on ${inr(S.total)} of jewellery${S.rate?` (~${S.estG.toFixed(1)} g at ${inr(S.rate)}/g)`:""}.</div>`:""}
+   ${S.valueNow?`<div class="note" style="text-align:left;margin:4px 0 0">Your ${S.grams} g is worth about ${inr(S.valueNow)} at ${inr(S.rate)}/g.</div>`:""}
+   <div class="two" style="margin-top:10px">${S.paid<S.cnt?`<button class="btn ghost" onclick="addFor('Gold Scheme')">${ic("circle-plus")} Record instalment</button>`:""}<button class="btn ghost" onclick="openGold(1)">${ic("pencil")} Update gold & rate</button></div></div>`; }
+function openGold(quick){ const G=targets.gold||{};
+  const upd=`<div class="two"><div><label>Gold so far (grams)</label><input id="gdG" type="text" inputmode="decimal" autocomplete="off" placeholder="From the scheme app" value="${G.grams||""}"></div><div><label>22K rate ₹ per gram</label><input id="gdRt" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 11710" value="${G.rate||""}"></div></div>`;
+  if(quick && goldCfg()) return openForm(`${CI("Gold Scheme")} Update gold & rate`,upd+`<p class="note" style="text-align:left">Copy these from the scheme app now and then. The rate is only used to show value and benefit.</p>`,()=>{ const g=$("#gdG").value.trim(), r=$("#gdRt").value.trim(); if(g!==""&&!(+g>=0)) return fmErr("Enter grams as a number"); if(r!==""&&!(+r>0)) return fmErr("Enter the rate as a number");
+    targets.gold={...G,grams:g?+(+g).toFixed(3):0,rate:r?Math.round(+r):0,upd:todayStr()}; saveTargets(); closeSheets(); render(); toast("Gold updated"); });
+  openForm(`${CI("Gold Scheme")} Gold scheme`,`<label>Plan name</label><input id="gdN" maxlength="30" autocomplete="off" placeholder="e.g. Bhima Prime Select" value="${esc(G.name||"")}">
+   <div class="two"><div><label>Monthly instalment ₹</label><input id="gdA" type="text" inputmode="decimal" autocomplete="off" value="${G.amt||""}"></div><div><label>Number of instalments</label><input id="gdC" type="text" inputmode="numeric" autocomplete="off" value="${G.count||11}"></div></div>
+   <div class="two"><div><label>Started on (1st instalment)</label><input type="date" id="gdS" value="${G.start||""}"></div><div><label>Paid before using the app</label><input id="gdB" type="text" inputmode="numeric" autocomplete="off" value="${G.paidBefore??""}"></div></div>
+   <div class="two"><div><label>Maturity date</label><input type="date" id="gdM" value="${G.maturity||""}"></div><div><label>Making charges waived up to %</label><input id="gdMC" type="text" inputmode="decimal" autocomplete="off" value="${G.mc??""}" placeholder="e.g. 20"></div></div>
+   ${upd}<p class="note" style="text-align:left">Each instalment you add with the Gold Scheme category counts automatically. The due date turns red if it's missed. Card number goes in Settings → Mutual fund & gold scheme numbers.</p>`,()=>{
+    const a=+$("#gdA").value, c=+$("#gdC").value, st=$("#gdS").value; if(!(a>0)) return badAmt("#gdA"); if(!(c>0&&c<=60)) return fmErr("Enter the number of instalments"); if(!st) return fmErr("Enter the start date");
+    const pb=Math.max(0,Math.min(c,Math.round(+$("#gdB").value||0))), mc=+$("#gdMC").value||0, g=+$("#gdG").value||0, r=+$("#gdRt").value||0; if(mc<0||mc>50) return fmErr("Making charge % looks wrong");
+    targets.gold={name:$("#gdN").value.trim().slice(0,30), amt:Math.round(a), count:Math.round(c), start:st, paidBefore:pb, trackFrom: pb>0? addDays(addMonths(st,pb-1),1) : st, maturity:$("#gdM").value||"", mc, grams:+g.toFixed(3), rate:Math.round(r)};
+    saveTargets(); closeSheets(); render(); toast("Gold scheme saved"); }); }
+SETDEF.alerts.gold=1; ALERT_T.push(["gold","coin","Gold scheme instalment"]);
+const _gdAlerts=computeAlerts;
+computeAlerts=function(){ const A=_gdAlerts(); try{ const S=goldStat(); if(S && ST().alerts.gold && S.next && (S.overdue || S.days<=5)){ A.push({lvl:S.overdue||S.days<=1?"high":"med",icon:"coin",title:S.overdue?`⚠️ Gold scheme instalment overdue`:`Gold scheme instalment due ${S.days===0?"today":`in ${S.days} day${S.days==1?"":"s"}`}`,detail:`${inr(S.amt)} · instalment ${S.paid+1} of ${S.cnt} · due ${fmtD(S.next)}`,label:"Record payment",act:"addFor('Gold Scheme')"}); const o={high:0,med:1,low:2}; A.sort((a,b)=>o[a.lvl]-o[b.lvl]); } }catch(e){} return A; };
 
 /* ---------- v42 render hook ---------- */
 function renderV42(c){
