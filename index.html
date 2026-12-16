@@ -602,6 +602,7 @@ html[data-theme=light] .greet p.quote{color:#8a6a10}
   <div id="eLoanWrap" style="display:none"><label>Which loan?</label><select id="eLoan"></select></div>
   <div id="eLenderWrap" style="display:none"><label>Paying back to</label><select id="eLender"></select></div>
   <div id="eBkWrap" style="display:none"><label>This payment is</label><div class="seg" id="eBk" style="grid-template-columns:1fr 1fr"></div></div>
+  <div id="eGoldWrap" style="display:none"><div class="two"><div><label>Today's 22K rate ₹/g</label><input id="eGRate" type="text" inputmode="decimal" autocomplete="off" placeholder="Optional"></div><div><label>Gold so far (g)</label><input id="eGGrams" type="text" inputmode="decimal" autocomplete="off" placeholder="Optional"></div></div><div class="note" id="eGNote" style="text-align:left;margin:6px 2px 0"></div></div>
   <label>Date</label>
   <input id="eDate" type="date">
   <div id="eForWrap" style="display:none"><label>Count in</label><div class="seg" id="eFor" style="grid-template-columns:1fr 1fr"></div><div class="note" id="eForNote" style="text-align:left;margin:6px 2px 0"></div></div>
@@ -3749,6 +3750,14 @@ SETDEF.alerts.gold=1; ALERT_T.push(["gold","coin","Gold scheme instalment"]);
 const _gdAlerts=computeAlerts;
 computeAlerts=function(){ const A=_gdAlerts(); try{ const S=goldStat(); if(S && ST().alerts.gold && S.next && (S.overdue || S.days<=5)){ A.push({lvl:S.overdue||S.days<=1?"high":"med",icon:"coin",title:S.overdue?`⚠️ Gold scheme instalment overdue`:`Gold scheme instalment due ${S.days===0?"today":`in ${S.days} day${S.days==1?"":"s"}`}`,detail:`${inr(S.amt)} · instalment ${S.paid+1} of ${S.cnt} · due ${fmtD(S.next)}`,label:"Record payment",act:"addFor('Gold Scheme')"}); const o={high:0,med:1,low:2}; A.sort((a,b)=>o[a.lvl]-o[b.lvl]); } }catch(e){} return A; };
 
+// gold scheme: rate and grams can be entered with the instalment
+function renderGoldBox(){ const w=$("#eGoldWrap"); if(!w) return; const G=typeof goldCfg==="function"?goldCfg():null, show=!!(G && eCat==="Gold Scheme" && !editing);
+  if(show && w.style.display==="none"){ $("#eGRate").value=""; $("#eGGrams").value=""; $("#eGNote").textContent=`From the ${G.name||"scheme"} app after paying${G.rate?` · last: ${inr(G.rate)}/g`:""}${G.grams?` · ${G.grams} g`:""}`; }
+  w.style.display=show?"":"none"; }
+const _rbGold=renderBkind; renderBkind=function(){ _rbGold(); renderGoldBox(); };
+$("#eSave").addEventListener("click",()=>{ const w=$("#eGoldWrap"); if(!w || w.style.display==="none") return; const r=$("#eGRate").value.trim(), g=$("#eGGrams").value.trim();
+  if(!r && !g) return; const rv=+r, gv=+g; if((r && !(rv>1000&&rv<100000)) || (g && !(gv>=0&&gv<10000))) return;
+  setTimeout(()=>{ if($("#expSheet").classList.contains("on")) return; const G=targets.gold; if(!G) return; targets.gold={...G,...(r?{rate:Math.round(rv)}:{}),...(g?{grams:+gv.toFixed(3)}:{}),upd:todayStr()}; saveTargets(); render(); },60); }, true);
 /* ---------- v42 render hook ---------- */
 function renderV42(c){
   renderHero(c); renderDetBtn(); renderDonut(c); renderSavings(c); renderLoans(c); renderSplit(); renderSettings(); renderPlanner(c);
