@@ -435,6 +435,9 @@ html[data-theme=light] .greet p.quote{color:#8a6a10}
 .lndate{background:transparent;border:0;color:inherit;font:inherit;padding:0;width:auto;min-height:0;height:auto;display:inline;color-scheme:dark}
 .pchip,.ichip{display:inline-block;padding:1px 7px;border-radius:8px;font-size:11px;margin-top:3px;font-weight:600}.pchip{background:rgba(255,255,255,.08)}.ichip{background:rgba(255,170,60,.15);color:var(--warn)}
 .actag{display:inline-block;padding:2px 8px;border-radius:8px;font-size:11.5px;font-weight:600;background:rgba(255,255,255,.07);color:var(--muted);cursor:pointer;margin-top:4px;user-select:all}
+.pltip{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px;margin-top:8px}.pltip b{display:block;font-size:13.5px}.pltip small{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.4}
+.pln{flex:0 0 24px;height:24px;border-radius:50%;background:rgba(255,200,61,.15);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:12px}
+.plrow{margin-top:10px}.plrow small{font-size:11.5px}.plin input{margin:0}
 </style>
 </head>
 <body>
@@ -508,6 +511,7 @@ html[data-theme=light] .greet p.quote{color:#8a6a10}
       </div>
     </div>
     <div class="sub" id="s-tg">
+      <div id="planCard"></div>
       <div id="myTgCard"></div>
     </div>
   </section>
@@ -3567,9 +3571,136 @@ openSheet=function(id){ _openSheet(id); const s=$(id); if(s){ const b=s.querySel
 closeSheets=function(){ _closeSheets(); if(SHEET_HIST){ SHEET_HIST=false; try{ if(history.state && history.state.sheet) history.back(); }catch(e){} } };
 window.addEventListener("popstate",()=>{ if(SHEET_HIST){ SHEET_HIST=false; _closeSheets(); } });
 
+
+/* ---------- Planner: where to cut · monthly plan · this week ---------- */
+const PL_NONCONS = new Set([...SAVE_CATS,"LIC","Investments","Rent","EMI","Loan Repayment","Borrowed Money","Credit Card Bill","Money Lent"]);
+const PL_FLEX = new Set(["Food","Smoke","Alcohol","Shopping","Fun","Other","Groceries","Transport","Baby","Family","Health","Bills"]);
+const PL_CUTTABLE = new Set(["snacks","tea","shop","meat","smoke","drinks","meals"]);
+// kinds: [id, label, emoji, keywords]
+const PL_KINDS = [
+  ["drinks","Tea, juice & drinks","🥤",["buttermilk","butter milk","coconut water","coconutwater","tea","coffee","juice","soda","cool drink","cooldrink","lassi","milkshake"]],
+  ["snacks","Snacks","🍿",["panipoori","pani poori","panipuri","pani puri","pani","samosa","chips","vada","paav","pav","noodles","gobi","biscuit","mirchi","bajji","puff","sweets","sweet","icecream","ice cream","chaat","kurkure","cake","chocolate","popcorn","corn","maggi","momos","bhel","pakoda","pakora"]],
+  ["meals","Meals & eating out","🍛",["biryani","biryaani","breakfast","tiffin","lunch","dinner","meals","meal","dosa","idli","restaurant","hotel","fried rice","egg rice","thali","parotta","roti","pulao","hunger box","hungerbox","swiggy","zomato"]],
+  ["meat","Chicken, mutton & eggs","🍗",["chicken","mutton","fish","prawn","kebab","kabab","eggs","egg"]],
+  ["milk","Milk & curd","🥛",["milk","curd","paneer","ghee"]],
+  ["veg","Vegetables","🥬",["vegetable","vegetables","onion","onions","tomato","tamota","thotakoora","potato","leaves","greens","coriander","chilli"]],
+  ["fruits","Fruits","🍎",["fruit","fruits","banana","apple","mango","grapes","orange","papaya","pomegranate","sunflower seeds"]],
+  ["water","Water","💧",["water can","watercan","water"]],
+  ["medicine","Medicines & hospital","💊",["medicine","medicines","tablet","syrup","apollo","appollo","pharmacy","hospital","clinic","doctor"]],
+  ["fuel","Petrol","⛽",["petrol","diesel","fuel"]],
+  ["baby","Baby & toys","🧸",["toy","toys","baloons","balloons","diaper","diapers"]],
+  ["unknown","Unknown spends","❓",["unknown","nach","misc","not sure","dont know"]]
+];
+const PL_SHOPS = [["meesho","Meesho"],["amazon","Amazon"],["flipkart","Flipkart"],["swiggy","Swiggy"],["zomato","Zomato"],["hungerbox","Hunger Box"],["hunger box","Hunger Box"],["apollo","Apollo"],["appollo","Apollo"],["dmart","DMart"],["d mart","DMart"],["vishal","Vishal Mega Mart"],["vishaal","Vishal Mega Mart"],["mr diy","Mr DIY"],["zepto","Zepto"],["blinkit","Blinkit"],["bigbasket","BigBasket"],["instamart","Instamart"],["reliance","Reliance"],["myntra","Myntra"],["ajio","Ajio"]];
+const plTags = () => (targets.planTags && typeof targets.planTags==="object") ? targets.planTags : {};
+const plCfg = () => (targets.plan && typeof targets.plan==="object") ? targets.plan : {};
+function plNorm(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim(); }
+function plKey(s){ let k=plNorm(s).replace(/ /g,""); k=k.replace(/(.)\1+/g,"$1").replace(/u/g,"o").replace(/ee/g,"i").replace(/ch/g,"c").replace(/h/g,""); return k; }
+function plLev(a,b){ if(Math.abs(a.length-b.length)>1) return 9; const d=Array.from({length:a.length+1},(_,i)=>[i]); for(let j=1;j<=b.length;j++) d[0][j]=j;
+  for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[a.length][b.length]; }
+function plKindOf(e){ const n=plNorm(e.note), T=plTags(), k=plKey(e.note);
+  if(T[k]) return T[k];
+  if(e.cat==="Smoke") return "smoke"; if(e.cat==="Alcohol") return "alcohol";
+  if(!n || n===plNorm(e.cat)){ if(e.cat==="Other") return "unknown"; return "cat:"+e.cat; }
+  const sp=" "+n+" ", nz=n.replace(/ /g,"");
+  for(const [id,,,words] of PL_KINDS) for(const w of words){ if(w.includes(" ")? (sp.includes(" "+w+" ")||nz.includes(w.replace(/ /g,""))) : (sp.includes(" "+w+" ") || (w.length>=5 && nz.includes(w)))) return id; }
+  return "cat:"+e.cat; }
+function plKindLabel(id){ if(id==="smoke") return ["Smoke","🚬"]; if(id==="alcohol") return ["Alcohol","🍺"]; if(id&&id.startsWith("cat:")) return [id.slice(4)+" (other)",ICON[id.slice(4)]||"•"];
+  if(id==="ignore") return ["Not counted","🚫"]; const k=PL_KINDS.find(x=>x[0]===id); return k?[k[1],k[2]]:[id,"•"]; }
+function plShopOf(e){ const n=" "+plNorm(e.note)+" ", nz=n.replace(/ /g,""); for(const [w,name] of PL_SHOPS) if(n.includes(" "+w)||(w.length>=6&&nz.includes(w.replace(/ /g,"")))) return name; return null; }
+// consumption entries of a month (salary or card, not savings/fixed)
+function plCons(ym){ const m=months[ym]; if(!m) return []; return (m.expenses||[]).filter(e=>!PL_NONCONS.has(e.cat) && (!e.from || e.from===CC_FROM) && plTags()[plKey(e.note)]!=="ignore"); }
+function plMonths(){ return Object.keys(months).filter(k=>/^\d{4}-\d{2}$/.test(k) && (months[k].expenses||[]).length).sort(); }
+function plProj(es,ym){ const f=plFactor(ym); return es.reduce((a,e)=>{ const v=+e.amt||0; return a+((f>1 && v<1000 && !FIXED.has(e.cat))? v*f : v); },0); }
+function plFactor(ym){ if(ym!==nowYM()) return 1; const d=new Date().getDate(), dim=daysIn(ym); return d>=dim?1:dim/Math.max(1,d); }
+// note groups with fuzzy spelling merge
+function plGroups(ym){ const G=[];
+  plCons(ym).forEach(e=>{ const raw=(e.note||"").trim()||e.cat, k=plKey(raw)||plKey(e.cat);
+    let g=G.find(x=>x.key===k) || (k.length>=5 ? G.find(x=>x.key.length>=5 && plLev(x.key,k)<=1) : null);
+    if(!g){ g={key:k,names:{},n:0,amt:0,cat:{},kind:plKindOf(e),items:[]}; G.push(g); }
+    g.names[raw]=(g.names[raw]||0)+1; g.n++; g.amt+= +e.amt||0; g.cat[e.cat]=(g.cat[e.cat]||0)+1; g.items.push(e); });
+  G.forEach(g=>{ g.name=Object.entries(g.names).sort((a,b)=>b[1]-a[1])[0][0]; g.name=g.name.charAt(0).toUpperCase()+g.name.slice(1); g.mainCat=Object.entries(g.cat).sort((a,b)=>b[1]-a[1])[0][0]; });
+  return G.sort((a,b)=>b.amt-a.amt); }
+function plKinds(ym){ const K={}; plCons(ym).forEach(e=>{ const k=plKindOf(e); const o=K[k]||(K[k]={id:k,n:0,amt:0,notes:{}}); o.n++; o.amt+= +e.amt||0; const nm=(e.note||"").trim()||e.cat; o.notes[nm]=(o.notes[nm]||0)+(+e.amt||0); });
+  return Object.values(K).sort((a,b)=>b.amt-a.amt); }
+function plBudgets(){ const B={...(plCfg().budgets||{})}; if(+targets.Smoke>0) B.Smoke=+targets.Smoke; if(+targets.Alcohol>0) B.Alcohol=+targets.Alcohol; return B; }
+function plCatSpent(ym){ const S={}; plCons(ym).forEach(e=>S[e.cat]=(S[e.cat]||0)+(+e.amt||0)); return S; }
+function plSuggest(){ const ms=plMonths().filter(k=>k<=nowYM()), last=ms.slice(-4), S={}, cnt={};
+  last.forEach(ym=>{ const by={}; plCons(ym).forEach(e=>(by[e.cat]=by[e.cat]||[]).push(e)); Object.entries(by).forEach(([k,es])=>{ S[k]=(S[k]||0)+plProj(es,ym); cnt[k]=(cnt[k]||0)+1; }); });
+  const B={}; Object.keys(S).forEach(k=>{ const avg=S[k]/Math.max(1,last.length); if(avg<50) return; const cut=["Food","Smoke","Alcohol","Shopping","Fun","Other"].includes(k)?0.85:1; B[k]=Math.max(100,Math.round(avg*cut/100)*100); });
+  ["Smoke","Alcohol"].forEach(k=>{ const t=+targets[k]; if(t>0) B[k]= B[k]? Math.min(B[k],t) : t; });
+  return B; }
+// where to cut
+function plLeaks(ym){ const f=plFactor(ym), L=[], B=plBudgets(), C=plCatSpent(ym), d=ym===nowYM()?new Date().getDate():daysIn(ym), wk=Math.max(1,d/7);
+  const P=k=>plProj(plCons(ym).filter(e=>e.cat===k),ym);
+  ["Smoke","Alcohol"].forEach(k=>{ const t=+targets[k], s=C[k]||0, pr=P(k); if(t>0 && pr>t*1.02){ const save=pr-t; L.push({id:"lim"+k,save,title:`${k}: ${inr(s)} so far vs your ${inr(t)} limit`,tip:`${f>1?`On pace for ${inr(pr)} this month. `:""}Staying within ${inr(t)} saves about ${inr(save)} a month (${inr(save*12)} a year).`,kind:k==="Smoke"?"smoke":"alcohol"}); } });
+  plKinds(ym).forEach(K=>{ if(!PL_CUTTABLE.has(K.id) || K.id==="smoke") return; if(K.n<4 && K.amt<800) return;
+    const per=K.n/wk, monthAmt=plProj(plCons(ym).filter(e=>plKindOf(e)===K.id),ym), save=monthAmt*0.5, top=Object.entries(K.notes).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0].toLowerCase()), [lbl,emo]=plKindLabel(K.id);
+    L.push({id:"k"+K.id,save,title:`${emo} ${lbl}: ${K.n} buys = ${inr(K.amt)}`,tip:`Mostly ${top.join(", ")}. About ${per.toFixed(per<10?1:0)} a week — cutting to half saves about ${inr(save)} a month (${inr(save*12)} a year).`,kind:K.id}); });
+  const shops={}; plCons(ym).forEach(e=>{ const s=plShopOf(e); if(s){ const o=shops[s]||(shops[s]={n:0,amt:0}); o.n++; o.amt+= +e.amt||0; } });
+  Object.entries(shops).forEach(([s,o])=>{ if(o.n>=3||o.amt>=1000) L.push({id:"s"+s,save:o.amt*f*0.3,title:`🛍️ ${s}: ${o.n} order${o.n>1?"s":""} = ${inr(o.amt)}`,tip:`Check if each one was needed — skipping a third saves about ${inr(o.amt*f*0.3)} a month.`,kind:"shop"}); });
+  Object.entries(B).forEach(([k,b])=>{ if(k==="Smoke"||k==="Alcohol") return; const s=C[k]||0, pr=P(k); if(b>0 && pr>b*1.05) L.push({id:"b"+k,save:pr-b,title:`${ICON[k]||""} ${k} heading over budget`,tip:`${inr(s)} spent${f>1?`, on pace for ${inr(pr)}`:""} against ${inr(b)} planned.`,kind:"budget"}); });
+  return L.sort((a,b)=>b.save-a.save); }
+function plUnknown(ym){ return plCons(ym).filter(e=>plKindOf(e)==="unknown"); }
+function plSmall(ym){ const s=plCons(ym).filter(e=>+e.amt<=100); return {n:s.length,amt:s.reduce((a,e)=>a+(+e.amt||0),0)}; }
+function plWeek(){ const end=todayStr(), start=addDays(end,-6), all=Object.keys(months).flatMap(k=>plCons(k)).filter(e=>e.date>=start&&e.date<=end);
+  const prevS=addDays(start,-7), prevE=addDays(start,-1), prev=Object.keys(months).flatMap(k=>plCons(k)).filter(e=>e.date>=prevS&&e.date<=prevE);
+  const byCat={}; all.forEach(e=>byCat[e.cat]=(byCat[e.cat]||0)+(+e.amt||0));
+  return {start,end,total:all.reduce((a,e)=>a+(+e.amt||0),0),prev:prev.reduce((a,e)=>a+(+e.amt||0),0),byCat:Object.entries(byCat).sort((a,b)=>b[1]-a[1]),n:all.length}; }
+let PL_TAB="cut";
+function renderPlanner(c){ const el=$("#planCard"); if(!el) return; const ym=cur, B=plBudgets(), C=plCatSpent(ym), f=plFactor(ym), cons=plCons(ym);
+  const tabs=[["cut","Where to cut"],["plan","Plan"],["week","This week"]];
+  let h=`<div class="card plan"><h4 style="margin:0 0 10px">${ic("target")} Planner <small style="color:var(--muted);font-weight:600">${ymLabel(ym,true)}</small></h4>
+   <div class="seg" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px">${tabs.map(([k,l])=>`<button type="button" class="${PL_TAB===k?"on":""}" onclick="PL_TAB='${k}';renderPlanner()">${l}</button>`).join("")}</div>`;
+  if(!cons.length){ el.innerHTML=h+`<div class="empty">Add a few expenses this month and the Planner will show where your money goes and where to cut.</div></div>`; return; }
+  if(PL_TAB==="cut"){ const L=plLeaks(ym), U=plUnknown(ym), S=plSmall(ym), tot=L.reduce((a,x)=>a+x.save,0);
+    h+= L.length?`<div class="note" style="text-align:left;margin:0 0 8px">Following these could save about <b style="color:var(--good)">${inr(tot)} a month</b> · ${inr(tot*12)} a year.</div>`+L.slice(0,5).map((x,i)=>`<div class="pltip"><div class="pln">${i+1}</div><div><b>${esc(x.title)}</b><small>${esc(x.tip)}</small></div></div>`).join("")
+       : `<div class="note" style="text-align:left">Nothing stands out this month — spending looks steady. 👍</div>`;
+    h+=`<div class="sgrid three" style="margin-top:10px"><div class="stat"><div class="k">Small buys ≤₹100</div><div class="v">${S.n} · ${inr(S.amt)}</div></div><div class="stat"><div class="k">Per day</div><div class="v">${inr(cons.reduce((a,e)=>a+(+e.amt||0),0)/Math.max(1,ym===nowYM()?new Date().getDate():daysIn(ym)))}</div></div><div class="stat"><div class="k">Unknown</div><div class="v" style="color:${U.length?"var(--warn)":"inherit"}">${inr(U.reduce((a,e)=>a+(+e.amt||0),0))}</div></div></div>`;
+    if(U.length) h+=`<div class="note" style="text-align:left;margin:8px 0 0">❓ ${U.length} unknown spend${U.length>1?"s":""}: ${U.slice(0,3).map(e=>`${esc(e.note||e.cat)} ${inr(e.amt)}`).join(" · ")}. Edit them with a clear note so the numbers stay honest.</div>`;
+    h+=`<button class="btn ghost block" style="margin-top:12px" onclick="openPlGroups()">${ic("notes")} See what you spend on (from your notes)</button>`; }
+  else if(PL_TAB==="plan"){ const ks=Object.keys(B).filter(k=>B[k]>0).sort((a,b)=>(C[b]||0)/B[b]-(C[a]||0)/B[a]); const g=+plCfg().goal||0;
+    if(!ks.length) h+=`<div class="note" style="text-align:left">No plan yet. Let the app suggest a budget for each category from your spending, then adjust it.</div><button class="btn block" style="margin-top:10px" onclick="openPlan(1)">${ic("target")} Make my plan</button>`;
+    else { const tb=ks.reduce((a,k)=>a+B[k],0), ts=ks.reduce((a,k)=>a+(C[k]||0),0);
+      h+=`<div class="row"><span>Planned <b>${inr(tb)}</b></span><span>Spent <b>${inr(ts)}</b></span></div>`;
+      if(g>0){ const cc=calc(ym), saved=SAVE_CATS.reduce((a,k)=>a+((months[ym]?.expenses||[]).filter(e=>e.cat===k&&!e.from).reduce((x,e)=>x+(+e.amt||0),0)),0); h+=`<div class="row"><span>Savings goal <b>${inr(g)}</b></span><span>Saved <b style="color:${saved>=g?"var(--good)":"inherit"}">${inr(saved)}</b>${cc.sal?` · left ${inr(Math.max(0,cc.remaining))}`:""}</span></div>`; }
+      h+=ks.map(k=>{ const s=C[k]||0, b=B[k], p=s/b, col=p>1?"var(--danger)":p>=0.8?"var(--warn)":"var(--good)";
+        return `<div class="plrow"><div class="row" style="margin:0"><span>${CI(k)} ${esc(k)}</span><span><b style="color:${col}">${inr(s)}</b> / ${inr(b)}</span></div><div class="bar" style="margin:6px 0 2px"><i style="width:${Math.min(100,p*100)}%;background:${col}"></i></div>${p>1?`<small style="color:var(--danger)">${inr(s-b)} over</small>`:(()=>{ const pr=plProj(cons.filter(e=>e.cat===k),ym); return f>1&&pr>b?`<small style="color:var(--warn)">On pace for ${inr(pr)}</small>`:""; })()}</div>`; }).join("");
+      const unb=Object.entries(C).filter(([k,v])=>!(B[k]>0)&&v>=200).sort((a,b)=>b[1]-a[1]); if(unb.length) h+=`<div class="note" style="text-align:left;margin:8px 0 0">Not in plan: ${unb.map(([k,v])=>`${esc(k)} ${inr(v)}`).join(" · ")}</div>`;
+      const day=new Date().getDate(); h+=`<div class="two" style="margin-top:12px"><button class="btn ghost" onclick="openPlan()">${ic("pencil")} Edit plan</button>${ym===nowYM()&&day>=25?`<button class="btn" onclick="openPlan(1,1)">Plan ${ymLabel(shiftYM(ym,1))}</button>`:`<button class="btn ghost" onclick="openPlan(1)">Suggest again</button>`}</div>`; } }
+  else { const W=plWeek(), cc=calc(nowYM()), L=plLeaks(nowYM()), diff=W.total-W.prev, sun=new Date().getDay()===0;
+    h+=`${sun?`<div class="note" style="text-align:left;margin:0 0 8px;color:var(--accent)">🗓️ Sunday check-in</div>`:""}<div class="sgrid three"><div class="stat"><div class="k">Last 7 days</div><div class="v">${inr(W.total)}</div></div><div class="stat"><div class="k">vs week before</div><div class="v" style="color:${diff>0?"var(--warn)":"var(--good)"}">${diff>0?"+":"−"}${inr(Math.abs(diff))}</div></div><div class="stat"><div class="k">Left · days</div><div class="v">${cc.sal?inr(Math.max(0,cc.remaining)):"—"} · ${cc.daysLeft}</div></div></div>
+      ${W.byCat.slice(0,4).map(([k,v])=>`<div class="row" style="margin-top:8px"><span>${CI(k)} ${esc(k)}</span><b>${inr(v)}</b></div>`).join("")}
+      ${L[0]?`<div class="pltip" style="margin-top:12px"><div class="pln">💡</div><div><b>One thing to try this week</b><small>${esc(L[0].tip)}</small></div></div>`:""}`; }
+  el.innerHTML=h+`</div>`; }
+function openPlan(suggest,next){ const B=plBudgets(), S=suggest?plSuggest():{}, P=plCfg(), all=new Set([...Object.keys(B),...Object.keys(S),...Object.keys(plCatSpent(cur))]); PL_FLEX.forEach(k=>{ if(ICON[k]) all.add(k); });
+  const ks=[...all].filter(k=>ICON[k]&&!PL_NONCONS.has(k)).sort((a,b)=>((S[b]??B[b])||0)-((S[a]??B[a])||0));
+  openForm(`${ic("target")} ${next?`Plan for ${ymLabel(shiftYM(cur,1))}`:"Monthly plan"}`,`<label>Savings goal for the month ₹ (optional)</label><input id="plGoal" type="text" inputmode="decimal" autocomplete="off" value="${P.goal||""}" placeholder="e.g. 70000">
+   ${suggest?`<p class="note" style="text-align:left;margin:6px 0 0">Suggested from your recent spending, trimmed about 15% on food, smoke, alcohol, shopping and other. Change anything you like.</p>`:""}
+   <div id="plList">${ks.map(k=>`<div class="two plin" style="margin-top:8px;align-items:center"><div>${CI(k)} ${esc(k)}${k==="Smoke"||k==="Alcohol"?` <small style="color:var(--muted)">(your limit)</small>`:""}</div><input data-k="${esc(k)}" type="text" inputmode="decimal" autocomplete="off" placeholder="No budget" value="${(S[k]??B[k])||""}"></div>`).join("")}</div>
+   <p class="note" style="text-align:left">Leave a box empty for no budget. Rent, EMI, loans and savings are not part of the plan. Smoke and Alcohol budgets are the same as your limits.</p>`,()=>{
+    const nb={}; let bad=false; document.querySelectorAll("#plList input[data-k]").forEach(i=>{ const v=i.value.trim(); if(v==="") return; const n=+v; if(!(n>0)||n>1e7){ bad=true; return; } nb[i.dataset.k]=Math.round(n); });
+    if(bad) return fmErr("Check the amounts — numbers only"); const g=$("#plGoal").value.trim(); if(g!==""&&!(+g>0)) return fmErr("Enter the savings goal as a number");
+    ["Smoke","Alcohol"].forEach(k=>{ targets[k]=nb[k]||0; delete nb[k]; });
+    targets.plan={...plCfg(),budgets:nb,goal:g?Math.round(+g):0,updated:todayStr()}; saveTargets(); closeSheets(); PL_TAB="plan"; render(); toast("Plan saved"); }); }
+function openPlGroups(){ const G=plGroups(cur), K=plKinds(cur);
+  openForm(`${ic("notes")} What you spend on · ${ymLabel(cur,true)}`,`<div class="note" style="text-align:left;margin:0 0 8px">Grouped from your notes — similar spellings count as one. Tap an item to change its group.</div>
+   ${K.map(k=>{ const [l,e]=plKindLabel(k.id); return `<div class="row" style="margin-top:6px"><span>${e} ${esc(l)} <small style="color:var(--muted)">× ${k.n}</small></span><b>${inr(k.amt)}</b></div>`; }).join("")}
+   <h4 style="margin:16px 0 6px">By item</h4>${G.slice(0,40).map(g=>{ const [l,e]=plKindLabel(g.kind); return `<div class="lender" onclick="openPlTag('${encQ(g.key)}','${encQ(g.name)}')" style="cursor:pointer"><div class="tx"><b>${esc(g.name)} <small style="color:var(--muted)">× ${g.n}</small></b><small>${e} ${esc(l)}${Object.keys(g.names).length>1?` · ${Object.keys(g.names).map(esc).join(", ")}`:""}</small></div><div class="am">${inr(g.amt)}</div><span class="del">›</span></div>`; }).join("")}`,null); }
+function openPlTag(enc,nenc){ const key=decodeURIComponent(enc), name=decodeURIComponent(nenc), curK=plTags()[key]||"";
+  const opts=[["","Automatic"],...PL_KINDS.map(k=>[k[0],k[2]+" "+k[1]]),["ignore","🚫 Don't count in Planner"]];
+  openForm(`${ic("notes")} ${esc(name)}`,`<p class="note" style="text-align:left;margin:0 0 8px">Choose a group for “${esc(name)}”. The app remembers it for future entries with this note.</p>
+   <div class="chips" id="plTagOpts">${opts.map(([k,l])=>`<button type="button" class="chip ${k===curK?"on":""}" data-tk="${k}">${esc(l)}</button>`).join("")}</div>`,null);
+  $("#plTagOpts").onclick=e=>{ const b=e.target.closest("[data-tk]"); if(!b) return; const T={...plTags()}; if(b.dataset.tk) T[key]=b.dataset.tk; else delete T[key]; targets.planTags=T; saveTargets(); render(); toast("Saved"); openPlGroups(); }; }
+// alerts: categories over budget
+SETDEF.alerts.plan=1; ALERT_T.push(["plan","target","Budget over"]);
+const _plAlerts=computeAlerts;
+computeAlerts=function(){ const A=_plAlerts(); try{ if(ST().alerts.plan){ const ym=nowYM(), B=plBudgets(), C=plCatSpent(ym), over=Object.keys(B).filter(k=>k!=="Smoke"&&k!=="Alcohol"&&B[k]>0&&(C[k]||0)>B[k]);
+  if(over.length){ A.push({lvl:"med",icon:"target",title:`Over budget: ${over.join(", ")}`,detail:over.map(k=>`${k} ${inr(C[k])} of ${inr(B[k])}`).join(" · "),label:"See Planner",act:"PL_TAB='plan';goTab('home','tg')"}); const o={high:0,med:1,low:2}; A.sort((a,b)=>o[a.lvl]-o[b.lvl]); } } }catch(e){} return A; };
+
 /* ---------- v42 render hook ---------- */
 function renderV42(c){
-  renderHero(c); renderDetBtn(); renderDonut(c); renderSavings(c); renderLoans(c); renderSplit(); renderSettings();
+  renderHero(c); renderDetBtn(); renderDonut(c); renderSavings(c); renderLoans(c); renderSplit(); renderSettings(); renderPlanner(c);
 }
 // backups carry the calendar photo too
 const _backupJSON=backupJSON;
