@@ -3684,9 +3684,21 @@ function openPlan(suggest,next){ const B=plBudgets(), S=suggest?plSuggest():{}, 
     ["Smoke","Alcohol"].forEach(k=>{ targets[k]=nb[k]||0; delete nb[k]; });
     targets.plan={...plCfg(),budgets:nb,goal:g?Math.round(+g):0,updated:todayStr()}; saveTargets(); closeSheets(); PL_TAB="plan"; render(); toast("Plan saved"); }); }
 function openPlGroups(){ const G=plGroups(cur), K=plKinds(cur);
-  openForm(`${ic("notes")} What you spend on · ${ymLabel(cur,true)}`,`<div class="note" style="text-align:left;margin:0 0 8px">Grouped from your notes — similar spellings count as one. Tap an item to change its group.</div>
+  openForm(`${ic("notes")} What you spend on · ${ymLabel(cur,true)}`,`<div class="two" style="margin:0 0 10px"><button type="button" class="btn ghost" onclick="plExport('csv')">${ic("download")} Save as CSV</button><button type="button" class="btn ghost" onclick="plExport('share')">${ic("share")} Share as text</button></div>
+   <div class="note" style="text-align:left;margin:0 0 8px">Grouped from your notes — similar spellings count as one. Tap an item to change its group.</div>
    ${K.map(k=>{ const [l,e]=plKindLabel(k.id); return `<div class="row" style="margin-top:6px"><span>${e} ${esc(l)} <small style="color:var(--muted)">× ${k.n}</small></span><b>${inr(k.amt)}</b></div>`; }).join("")}
    <h4 style="margin:16px 0 6px">By item</h4>${G.slice(0,40).map(g=>{ const [l,e]=plKindLabel(g.kind); return `<div class="lender" onclick="openPlTag('${encQ(g.key)}','${encQ(g.name)}')" style="cursor:pointer"><div class="tx"><b>${esc(g.name)} <small style="color:var(--muted)">× ${g.n}</small></b><small>${e} ${esc(l)}${Object.keys(g.names).length>1?` · ${Object.keys(g.names).map(esc).join(", ")}`:""}</small></div><div class="am">${inr(g.amt)}</div><span class="del">›</span></div>`; }).join("")}`,null); }
+function plExport(mode){ const ym=cur, G=plGroups(ym), K=plKinds(ym), tot=K.reduce((a,k)=>a+k.amt,0), lbl=ymLabel(ym);
+  if(mode==="csv"){ const q=v=>{ v=String(v??""); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+    const rows=[["Section","Name","Group","Category","Times","Amount","Share %","Spellings"]];
+    K.forEach(k=>rows.push(["Group",plKindLabel(k.id)[0],"","",k.n,Math.round(k.amt),tot?(k.amt/tot*100).toFixed(1):"0",""]));
+    G.forEach(g=>rows.push(["Item",g.name,plKindLabel(g.kind)[0],g.mainCat,g.n,Math.round(g.amt),tot?(g.amt/tot*100).toFixed(1):"0",Object.keys(g.names).join(" / ")]));
+    rows.push(["Total","","","",K.reduce((a,k)=>a+k.n,0),Math.round(tot),"100",""]);
+    saveFile(`BYREDDY-spend-groups-${ym}.csv`,"\uFEFF"+rows.map(r=>r.map(q).join(",")).join("\n"),"text/csv;charset=utf-8"); toast("CSV saved to Downloads"); return; }
+  const txt=`What I spent on · ${lbl}\nTotal ${inr(tot)}\n\nBy group\n`+K.map(k=>{ const [l,e]=plKindLabel(k.id); return `${e} ${l} × ${k.n} — ${inr(k.amt)}`; }).join("\n")
+    +`\n\nTop items\n`+G.slice(0,15).map(g=>`• ${g.name} × ${g.n} — ${inr(g.amt)}`).join("\n")+`\n\n— BYREDDY EXPENSES`;
+  try{ if(navigator.share){ navigator.share({title:`Spending · ${lbl}`,text:txt}).catch(()=>{}); return; } }catch(e){}
+  try{ navigator.clipboard.writeText(txt).then(()=>toast("Copied — paste it anywhere"),()=>toast("Couldn't share on this phone")); }catch(e){ toast("Couldn't share on this phone"); } }
 function openPlTag(enc,nenc){ const key=decodeURIComponent(enc), name=decodeURIComponent(nenc), curK=plTags()[key]||"";
   const opts=[["","Automatic"],...PL_KINDS.map(k=>[k[0],k[2]+" "+k[1]]),["ignore","🚫 Don't count in Planner"]];
   openForm(`${ic("notes")} ${esc(name)}`,`<p class="note" style="text-align:left;margin:0 0 8px">Choose a group for “${esc(name)}”. The app remembers it for future entries with this note.</p>
