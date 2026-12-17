@@ -1236,7 +1236,7 @@ function showLock(msg){
   $("#lockPinWrap").style.display = cfg && cfg.cred ? "none" : "block"; $("#lockUsePin").style.display = cfg && cfg.cred ? "" : "none";
   $("#lockErr").textContent=""; $("#lockPin").value="";
 }
-function hideLock(){ $("#lockScreen").classList.remove("on"); lockUnlockedAt=Date.now(); try{ goTab("home","ov"); window.scrollTo(0,0); }catch(e){} }
+function hideLock(){ $("#lockScreen").classList.remove("on"); lockUnlockedAt=Date.now(); try{ goTab("home","ov"); window.scrollTo(0,0); }catch(e){} replayCount(); }
 let lockUnlockedAt=0, hiddenAt=0, lockBusy=false;
 async function unlockWithPhone(){
   const cfg=lockCfg(); if(!cfg||!cfg.cred||lockBusy) return; lockBusy=true;
@@ -1595,6 +1595,8 @@ window.addEventListener("load",()=>setTimeout(hideSplash, REDUCED?0:700));
 setTimeout(hideSplash, 2500);
 const prevVals = {};
 function cnt(key,val,fmt){ return `<span data-count="${key}" data-val="${Math.round(val)}" data-fmt="${fmt||"inr"}">${inr(val)}</span>`; }
+function replayCount(){ try{ document.querySelectorAll("#hero [data-count]").forEach(el=>{ prevVals[el.dataset.count]=0; el.textContent=inr(0); }); countUp(); }catch(e){} }
+let _rcHid=0; document.addEventListener("visibilitychange",()=>{ if(document.hidden){ _rcHid=Date.now(); return; } if(_rcHid && Date.now()-_rcHid>30000) setTimeout(()=>{ const L=$("#lockScreen"); if(!(L&&L.classList.contains("on")) && $("#v-home").classList.contains("on") && $("#s-ov").classList.contains("on")) replayCount(); },60); });
 function countUp(){
   document.querySelectorAll("[data-count]").forEach(el=>{
     const k=el.dataset.count, to=+el.dataset.val, from = k in prevVals ? prevVals[k] : 0; prevVals[k]=to;
@@ -2767,8 +2769,8 @@ function renderHero(c){
   $("#hero").innerHTML = `<div class="hrow"><div class="hl">
     <div class="lbl">Remaining ${c.isCur?"this month":"in "+ymLabel(cur)}</div>
     <div class="big ${c.remaining<0||L?"neg":""}">${c.m.salary==null? "—" : cnt("hero",c.remaining)}</div>
-    <div class="row" style="margin-top:2px"><span ${isLocked(cur)?"":`onclick="openSalary('${cur}')" style="cursor:pointer"`}>of <b>${c.m.salary==null?"—":inr(c.sal)}</b> salary ${isLocked(cur)?ic("lock"):""}</span></div>
-    <div class="row" style="margin-top:6px"><span>Spent <b>${inr(spend)}</b></span><span>Saved <b style="color:var(--good)">${inr(sv)}</b></span></div></div>
+    <div class="row" style="margin-top:2px"><span ${isLocked(cur)?"":`onclick="openSalary('${cur}')" style="cursor:pointer"`}>of <b>${c.m.salary==null?"—":cnt("heroSal",c.sal)}</b> salary ${isLocked(cur)?ic("lock"):""}</span></div>
+    <div class="row" style="margin-top:6px"><span>Spent <b>${cnt("heroSp",spend)}</b></span><span>Saved <b style="color:var(--good)">${cnt("heroSv",sv)}</b></span></div></div>
     ${c.m.salary!=null&&c.sal?`<div class="hr">${ringSvg(dp,used,col)}<small style="color:${col}">${L?"Running low":ahead?"Money ahead of days":c.isCur?"On track":""}</small>${c.isCur?`<small>day ${c.dayNow} of ${c.dim}</small>`:""}</div>`:""}</div>
     ${L?`<div class="lowline">${ic("alert-triangle")} Only ${inr(Math.max(0,L.left))} left with ${L.days} day${L.days==1?"":"s"} to go</div>`:""}`;
 }
