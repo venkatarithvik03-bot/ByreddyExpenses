@@ -445,6 +445,9 @@ html[data-theme=light] .greet p.quote{color:#8a6a10}
 .calleg .fe,.cdot.fe{background:#ff8c3a}.calleg .bd,.cdot.bd{background:#ff4f9a}.calleg .an,.cdot.an{background:#9b6bff}.calleg .tt{background:#ffc83d}
 .cdot{flex:0 0 10px;width:10px;height:10px;border-radius:3px;margin-right:4px}
 .mcg i.mk.ho{background:#22c55e;color:#04210f;text-shadow:none;font-weight:800}.calleg .ho,.cdot.ho{background:#22c55e}
+.bcal .mcg i[data-d]{cursor:pointer}.bcal .mcg i.sel{outline:2px solid #fff;outline-offset:-2px}
+.dayrow{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.dayrow:first-of-type{border-top:0}.dd{flex:0 0 38px;text-align:center}.dd b{display:block;font-size:18px}.dd small{color:var(--muted);font-size:11px}
+.de{flex:1;display:flex;flex-direction:column;gap:6px}.dev{display:flex;gap:8px;align-items:flex-start;padding:4px 0}.dev b{display:block;font-size:14px}.dev small{color:var(--muted);font-size:12px}.dev .cdot{margin-top:4px}
 </style>
 </head>
 <body>
@@ -2679,7 +2682,7 @@ function calPhoto(){ try{ return localStorage.getItem(CAL_KEY)||""; }catch(e){ r
 function calGrid(big){ const t=new Date(), y=t.getFullYear(), m=t.getMonth(), td=t.getDate(), first=(new Date(y,m,1).getDay()+6)%7, dim=new Date(y,m+1,0).getDate();
   const mk = typeof dayMarks==="function" ? dayMarks(y,m+1) : {};
   let h=["M","T","W","T","F","S","S"].map(w=>`<i class="w">${w}</i>`).join(""); for(let i=0;i<first;i++) h+="<i></i>";
-  for(let d=1;d<=dim;d++){ const k=mk[d]; h+=`<i class="${d===td?"t":d<td?"p":"f"}${k?" mk "+k.join(" "):""}">${d}</i>`; } return h; }
+  for(let d=1;d<=dim;d++){ const k=mk[d]; h+=`<i class="${d===td?"t":d<td?"p":"f"}${k?" mk "+k[0]:""}"${big?` data-d="${d}" onclick="calDay(${y},${m+1},${d})"`:""}>${d}</i>`; } return h; }
 // important days: festivals, birthdays, anniversaries
 function dayMarks(y,m){ const o={}, dim=new Date(y,m,0).getDate(), add=(d,c)=>{ (o[d]=o[d]||[]); if(!o[d].includes(c)) o[d].push(c); };
   try{ for(let d=1;d<=dim;d++){ if(festToday(`${y}-${pad(m)}-${pad(d)}`).length) add(d,"fe"); } }catch(e){}
@@ -2692,7 +2695,7 @@ function miniCal(){ const p=calPhoto(), mn=new Date().toLocaleDateString("en-IN"
 function openCal(){ const p=calPhoto(), t=new Date();
   $("#calBody").innerHTML=`<div class="bcal"><div class="mcbg" ${p?`style="background-image:url(${p})"`:""}></div><div class="mcsh"></div><div class="mcin"><div class="mct">${t.toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</div><div class="mcg">${calGrid(true)}</div></div></div>${CAL_LEGEND}
    ${typeof bdayMonthList==="function"?bdayMonthList(t.getFullYear(),t.getMonth()+1):""}`;
-  openSheet("#calSheet"); }
+  openSheet("#calSheet"); try{ calDay(t.getFullYear(),t.getMonth()+1,t.getDate()); }catch(e){} }
 function pickCalPhoto(f){ if(!f){ toast("No photo received — please try again"); return; }
   if(f.type && !/^image\//.test(f.type)){ toast("Please choose a photo (JPG or PNG)"); return; }
   toast("Loading photo…"); const u=URL.createObjectURL(f), im=new Image();
@@ -3343,11 +3346,20 @@ function festToday(t){ const y=+t.slice(0,4), md=t.slice(5), L=FEST[y]||{}, out=
 const RELS=[["me","Me"],["wife","Wife"],["husband","Husband"],["son","Son"],["daughter","Daughter"],["mother","Mother"],["father","Father"],["brother","Brother"],["sister","Sister"],["friend","Friend"],["other","Other"]];
 function bdList(){ return Array.isArray(targets.birthdays)?targets.birthdays:[]; }
 function bdaysOn(y,m){ const o={}; bdList().forEach(b=>{ if(+b.date.slice(0,2)===m) o[+b.date.slice(3,5)]=1; }); return o; }
-function bdayMonthList(y,m){ const L=bdList().filter(b=>+b.date.slice(0,2)===m).sort((a,b)=>a.date.localeCompare(b.date)); const F=[]; const dim=new Date(y,m,0).getDate(); for(let d=1;d<=dim;d++){ const md=`${pad(m)}-${pad(d)}`; festToday(`${y}-${md}`).forEach(k=>{ if(!F.some(x=>x[0]===k)) F.push([k,md]); }); } try{ const hd=new Set(holOn(y,m).map(h=>h.date.slice(5))); for(let i=F.length-1;i>=0;i--) if(hd.has(F[i][1])) F.splice(i,1); }catch(e){}
-  const items=L.map(b=>`<div class="lender"><span class="cdot ${b.kind==="anniv"?"an":"bd"}"></span><div class="tx"><b>${b.kind==="anniv"?"💍":"🎂"} ${esc(b.name)}</b><small>${+b.date.slice(3)} ${new Date(2000,m-1,1).toLocaleDateString("en-IN",{month:"short"})} · ${b.kind==="anniv"?"anniversary":"birthday"}</small></div></div>`)
-   .concat(F.map(([k,v])=>`<div class="lender"><span class="cdot fe"></span><div class="tx"><b>${FNAME[k]?FNAME[k].replace(/^Happy |^Merry /,""):k}</b><small>${+v.slice(3)} ${new Date(2000,m-1,1).toLocaleDateString("en-IN",{month:"short"})}</small></div></div>`));
-  let hl=[]; try{ hl=holOn(y,m).map(h=>`<div class="lender"><span class="cdot ho"></span><div class="tx"><b>${esc(h.name)}</b><small>${+h.date.slice(8)} ${new Date(2000,m-1,1).toLocaleDateString("en-IN",{month:"short"})} · office holiday</small></div></div>`); }catch(e){}
-  const all=items.concat(hl); return all.length?`<div class="card" style="margin-top:12px"><h4>This month</h4>${all.join("")}</div>`:""; }
+// everything on one day: birthdays, anniversaries, office holidays, festivals
+function dayEvents(y,m,d){ const md=`${pad(m)}-${pad(d)}`, ds=`${y}-${md}`, E=[];
+  try{ bdList().filter(b=>b.date===md).forEach(b=>E.push({t:b.kind==="anniv"?"an":"bd", name:`${b.kind==="anniv"?"💍":"🎂"} ${b.name}`, sub:b.kind==="anniv"?"Anniversary":"Birthday"})); }catch(e){}
+  try{ holOn(y,m).filter(h=>h.date===ds).forEach(h=>E.push({t:"ho", name:h.name, sub:"Office holiday"})); }catch(e){}
+  try{ festToday(ds).forEach(k=>E.push({t:"fe", name:FNAME[k]?FNAME[k].replace(/^Happy |^Merry /,""):k, sub:"Festival / special day"})); }catch(e){}
+  return E; }
+function dayRow(y,m,d,E,hl){ const dt=new Date(y,m-1,d), lbl=dt.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+  return `<div class="dayrow${hl?" hl":""}"><div class="dd"><b>${d}</b><small>${dt.toLocaleDateString("en-IN",{weekday:"short"})}</small></div><div class="de">${E.map(e=>`<div class="dev"><span class="cdot ${e.t}"></span><div><b>${esc(e.name)}</b><small>${e.sub}</small></div></div>`).join("")}</div></div>`; }
+function calDay(y,m,d){ const box=$("#calDayBox"); if(!box) return; const E=dayEvents(y,m,d), t=new Date(), isT=t.getFullYear()===y&&t.getMonth()+1===m&&t.getDate()===d;
+  document.querySelectorAll("#calBody .mcg i[data-d]").forEach(x=>x.classList.toggle("sel",+x.dataset.d===d));
+  const dt=new Date(y,m-1,d).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"});
+  box.innerHTML=`<div class="card" style="margin-top:12px"><h4>${isT?"Today · ":""}${dt}</h4>${E.length?E.map(e=>`<div class="dev"><span class="cdot ${e.t}"></span><div><b>${esc(e.name)}</b><small>${e.sub}</small></div></div>`).join(""):`<div class="note" style="text-align:left;margin:0">Nothing special on this day.</div>`}</div>`; }
+function bdayMonthList(y,m){ const dim=new Date(y,m,0).getDate(), rows=[]; for(let d=1;d<=dim;d++){ const E=dayEvents(y,m,d); if(E.length) rows.push(dayRow(y,m,d,E,false)); }
+  return `<div id="calDayBox"></div>`+(rows.length?`<div class="card" style="margin-top:12px"><h4>This month</h4>${rows.join("")}</div>`:""); }
 const WISH={me:["Many happy returns! Here's to a richer year in every way.","Happy birthday! Health, wealth and happiness always.","Cheers to you — another year of good choices!"],
  wife:["Happy birthday to the heart of our home. Make her day special!","To my partner in everything — happy birthday, with all my love.","Happy birthday! Thank you for making every day brighter."],
  husband:["Happy birthday to my partner in everything.","Happy birthday! Thank you for being our strength.","Wishing you joy, health and success always."],
