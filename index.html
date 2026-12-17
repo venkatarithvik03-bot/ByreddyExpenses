@@ -448,6 +448,7 @@ html[data-theme=light] .greet p.quote{color:#8a6a10}
 .bcal .mcg i[data-d]{cursor:pointer}.bcal .mcg i.sel{outline:2px solid #fff;outline-offset:-2px}
 .dayrow{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.dayrow:first-of-type{border-top:0}.dd{flex:0 0 38px;text-align:center}.dd b{display:block;font-size:18px}.dd small{color:var(--muted);font-size:11px}
 .de{flex:1;display:flex;flex-direction:column;gap:6px}.dev{display:flex;gap:8px;align-items:flex-start;padding:4px 0}.dev b{display:block;font-size:14px}.dev small{color:var(--muted);font-size:12px}.dev .cdot{margin-top:4px}
+.calhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.calhd .mct{margin:0}.calnv{border:0;background:rgba(255,255,255,.12);color:#fff;width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
 </style>
 </head>
 <body>
@@ -2679,7 +2680,7 @@ function dailyQuote(){ const d=new Date(), s=new Date(d.getFullYear(),0,0), n=Ma
 /* ---------- mini calendar with photo ---------- */
 const CAL_KEY="byreddy.calPhoto";
 function calPhoto(){ try{ return localStorage.getItem(CAL_KEY)||""; }catch(e){ return ""; } }
-function calGrid(big){ const t=new Date(), y=t.getFullYear(), m=t.getMonth(), td=t.getDate(), first=(new Date(y,m,1).getDay()+6)%7, dim=new Date(y,m+1,0).getDate();
+function calGrid(big,Y,M){ const t=new Date(), y=Y??t.getFullYear(), m=M??t.getMonth(), cmp=(y-t.getFullYear())*12+(m-t.getMonth()), td= cmp===0? t.getDate() : cmp<0? 99 : 0, first=(new Date(y,m,1).getDay()+6)%7, dim=new Date(y,m+1,0).getDate();
   const mk = typeof dayMarks==="function" ? dayMarks(y,m+1) : {};
   let h=["M","T","W","T","F","S","S"].map(w=>`<i class="w">${w}</i>`).join(""); for(let i=0;i<first;i++) h+="<i></i>";
   for(let d=1;d<=dim;d++){ const k=mk[d]; h+=`<i class="${d===td?"t":d<td?"p":"f"}${k?" mk "+k[0]:""}"${big?` data-d="${d}" onclick="calDay(${y},${m+1},${d})"`:""}>${d}</i>`; } return h; }
@@ -2692,10 +2693,14 @@ function dayMarks(y,m){ const o={}, dim=new Date(y,m,0).getDate(), add=(d,c)=>{ 
 const CAL_LEGEND=`<div class="calleg"><span><i class="fe"></i>Festival</span><span><i class="bd"></i>Birthday</span><span><i class="an"></i>Anniversary</span><span><i class="ho"></i>Holiday</span><span><i class="tt"></i>Today</span></div>`;
 function miniCal(){ const p=calPhoto(), mn=new Date().toLocaleDateString("en-IN",{month:"long"}).toUpperCase();
   return `<div class="mcal" onclick="openCal()" role="button" aria-label="Open calendar"><div class="mcbg" ${p?`style="background-image:url(${p})"`:""}></div><div class="mcsh"></div><div class="mcin"><div class="mct">${mn}</div><div class="mcg">${calGrid(false)}</div></div></div>`; }
-function openCal(){ const p=calPhoto(), t=new Date();
-  $("#calBody").innerHTML=`<div class="bcal"><div class="mcbg" ${p?`style="background-image:url(${p})"`:""}></div><div class="mcsh"></div><div class="mcin"><div class="mct">${t.toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</div><div class="mcg">${calGrid(true)}</div></div></div>${CAL_LEGEND}
-   ${typeof bdayMonthList==="function"?bdayMonthList(t.getFullYear(),t.getMonth()+1):""}`;
-  openSheet("#calSheet"); try{ calDay(t.getFullYear(),t.getMonth()+1,t.getDate()); }catch(e){} }
+let CALV=null;
+function openCal(){ const t=new Date(); CALV={y:t.getFullYear(),m:t.getMonth()}; calDraw(); openSheet("#calSheet"); }
+function calNav(n){ if(!CALV) return; const d=new Date(CALV.y,CALV.m+n,1); CALV={y:d.getFullYear(),m:d.getMonth()}; calDraw(); }
+function calDraw(){ const p=calPhoto(), t=new Date(), {y,m}=CALV, isCur=y===t.getFullYear()&&m===t.getMonth();
+  $("#calBody").innerHTML=`<div class="bcal"><div class="mcbg" ${p?`style="background-image:url(${p})"`:""}></div><div class="mcsh"></div><div class="mcin"><div class="calhd"><button type="button" class="calnv" aria-label="Previous month" onclick="calNav(-1)">‹</button><div class="mct">${new Date(y,m,1).toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</div><button type="button" class="calnv" aria-label="Next month" onclick="calNav(1)">›</button></div><div class="mcg">${calGrid(true,y,m)}</div></div></div>${CAL_LEGEND}
+   ${isCur?"":`<button type="button" class="btn ghost block" style="margin-top:10px" onclick="openCal()">Back to ${t.toLocaleDateString("en-IN",{month:"long"})}</button>`}
+   ${typeof bdayMonthList==="function"?bdayMonthList(y,m+1):""}`;
+  try{ let d=isCur?t.getDate():1; if(!isCur){ const dim=new Date(y,m+1,0).getDate(); for(let i=1;i<=dim;i++) if(dayEvents(y,m+1,i).length){ d=i; break; } } calDay(y,m+1,d); }catch(e){} }
 function pickCalPhoto(f){ if(!f){ toast("No photo received — please try again"); return; }
   if(f.type && !/^image\//.test(f.type)){ toast("Please choose a photo (JPG or PNG)"); return; }
   toast("Loading photo…"); const u=URL.createObjectURL(f), im=new Image();
