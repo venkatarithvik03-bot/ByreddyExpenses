@@ -2479,7 +2479,7 @@ $("#sSave").onclick=()=>{ const a=+$("#sAmt").value; if(!(a>0)){ badAmt("#sAmt")
   closeSheets(); celebrateSave();
   toast(salYM>nowYM() ? `${ymLabel(salYM)} salary saved · expenses from now count in ${ymLabel(salYM,true)}` : `Salary saved for ${ymLabel(salYM)}`); render(); };
 
-$("#addTab").onclick=openExpense;
+$("#addTab").onclick=()=>openExpense();
 $("#prevM").onclick=()=>{ cur=shiftYM(cur,-1); render(); };
 $("#nextM").onclick=()=>{ if(cur<viewMax()){ cur=shiftYM(cur,1); render(); } };
 document.querySelectorAll("nav.tabs [data-v]").forEach(b=>b.onclick=()=>{
