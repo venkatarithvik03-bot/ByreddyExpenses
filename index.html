@@ -444,6 +444,7 @@ html[data-theme=light] .greet p.quote{color:#8a6a10}
 .calleg{display:flex;flex-wrap:wrap;gap:12px;margin:10px 2px 0;font-size:12px;color:var(--muted)}.calleg span{display:flex;align-items:center;gap:5px}.calleg i{width:11px;height:11px;border-radius:3px;display:inline-block}
 .calleg .fe,.cdot.fe{background:#ff8c3a}.calleg .bd,.cdot.bd{background:#ff4f9a}.calleg .an,.cdot.an{background:#9b6bff}.calleg .tt{background:#ffc83d}
 .cdot{flex:0 0 10px;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.mcg i.mk.ho{background:#22c55e;color:#04210f;text-shadow:none;font-weight:800}.calleg .ho,.cdot.ho{background:#22c55e}
 </style>
 </head>
 <body>
@@ -2683,8 +2684,9 @@ function calGrid(big){ const t=new Date(), y=t.getFullYear(), m=t.getMonth(), td
 function dayMarks(y,m){ const o={}, dim=new Date(y,m,0).getDate(), add=(d,c)=>{ (o[d]=o[d]||[]); if(!o[d].includes(c)) o[d].push(c); };
   try{ for(let d=1;d<=dim;d++){ if(festToday(`${y}-${pad(m)}-${pad(d)}`).length) add(d,"fe"); } }catch(e){}
   try{ bdList().forEach(b=>{ if(+b.date.slice(0,2)===m) add(+b.date.slice(3,5), b.kind==="anniv"?"an":"bd"); }); }catch(e){}
-  Object.values(o).forEach(a=>a.sort((x,y)=>"an bd fe".indexOf(x)-"an bd fe".indexOf(y))); return o; }
-const CAL_LEGEND=`<div class="calleg"><span><i class="fe"></i>Festival</span><span><i class="bd"></i>Birthday</span><span><i class="an"></i>Anniversary</span><span><i class="tt"></i>Today</span></div>`;
+  try{ holOn(y,m).forEach(h=>add(+h.date.slice(8,10),"ho")); }catch(e){}
+  Object.values(o).forEach(a=>a.sort((x,y)=>"an bd ho fe".indexOf(x)-"an bd ho fe".indexOf(y))); return o; }
+const CAL_LEGEND=`<div class="calleg"><span><i class="fe"></i>Festival</span><span><i class="bd"></i>Birthday</span><span><i class="an"></i>Anniversary</span><span><i class="ho"></i>Holiday</span><span><i class="tt"></i>Today</span></div>`;
 function miniCal(){ const p=calPhoto(), mn=new Date().toLocaleDateString("en-IN",{month:"long"}).toUpperCase();
   return `<div class="mcal" onclick="openCal()" role="button" aria-label="Open calendar"><div class="mcbg" ${p?`style="background-image:url(${p})"`:""}></div><div class="mcsh"></div><div class="mcin"><div class="mct">${mn}</div><div class="mcg">${calGrid(false)}</div></div></div>`; }
 function openCal(){ const p=calPhoto(), t=new Date();
@@ -3341,10 +3343,11 @@ function festToday(t){ const y=+t.slice(0,4), md=t.slice(5), L=FEST[y]||{}, out=
 const RELS=[["me","Me"],["wife","Wife"],["husband","Husband"],["son","Son"],["daughter","Daughter"],["mother","Mother"],["father","Father"],["brother","Brother"],["sister","Sister"],["friend","Friend"],["other","Other"]];
 function bdList(){ return Array.isArray(targets.birthdays)?targets.birthdays:[]; }
 function bdaysOn(y,m){ const o={}; bdList().forEach(b=>{ if(+b.date.slice(0,2)===m) o[+b.date.slice(3,5)]=1; }); return o; }
-function bdayMonthList(y,m){ const L=bdList().filter(b=>+b.date.slice(0,2)===m).sort((a,b)=>a.date.localeCompare(b.date)); const F=[]; const dim=new Date(y,m,0).getDate(); for(let d=1;d<=dim;d++){ const md=`${pad(m)}-${pad(d)}`; festToday(`${y}-${md}`).forEach(k=>{ if(!F.some(x=>x[0]===k)) F.push([k,md]); }); }
+function bdayMonthList(y,m){ const L=bdList().filter(b=>+b.date.slice(0,2)===m).sort((a,b)=>a.date.localeCompare(b.date)); const F=[]; const dim=new Date(y,m,0).getDate(); for(let d=1;d<=dim;d++){ const md=`${pad(m)}-${pad(d)}`; festToday(`${y}-${md}`).forEach(k=>{ if(!F.some(x=>x[0]===k)) F.push([k,md]); }); } try{ const hd=new Set(holOn(y,m).map(h=>h.date.slice(5))); for(let i=F.length-1;i>=0;i--) if(hd.has(F[i][1])) F.splice(i,1); }catch(e){}
   const items=L.map(b=>`<div class="lender"><span class="cdot ${b.kind==="anniv"?"an":"bd"}"></span><div class="tx"><b>${b.kind==="anniv"?"💍":"🎂"} ${esc(b.name)}</b><small>${+b.date.slice(3)} ${new Date(2000,m-1,1).toLocaleDateString("en-IN",{month:"short"})} · ${b.kind==="anniv"?"anniversary":"birthday"}</small></div></div>`)
    .concat(F.map(([k,v])=>`<div class="lender"><span class="cdot fe"></span><div class="tx"><b>${FNAME[k]?FNAME[k].replace(/^Happy |^Merry /,""):k}</b><small>${+v.slice(3)} ${new Date(2000,m-1,1).toLocaleDateString("en-IN",{month:"short"})}</small></div></div>`));
-  return items.length?`<div class="card" style="margin-top:12px"><h4>This month</h4>${items.join("")}</div>`:""; }
+  let hl=[]; try{ hl=holOn(y,m).map(h=>`<div class="lender"><span class="cdot ho"></span><div class="tx"><b>${esc(h.name)}</b><small>${+h.date.slice(8)} ${new Date(2000,m-1,1).toLocaleDateString("en-IN",{month:"short"})} · office holiday</small></div></div>`); }catch(e){}
+  const all=items.concat(hl); return all.length?`<div class="card" style="margin-top:12px"><h4>This month</h4>${all.join("")}</div>`:""; }
 const WISH={me:["Many happy returns! Here's to a richer year in every way.","Happy birthday! Health, wealth and happiness always.","Cheers to you — another year of good choices!"],
  wife:["Happy birthday to the heart of our home. Make her day special!","To my partner in everything — happy birthday, with all my love.","Happy birthday! Thank you for making every day brighter."],
  husband:["Happy birthday to my partner in everything.","Happy birthday! Thank you for being our strength.","Wishing you joy, health and success always."],
@@ -3461,7 +3464,7 @@ function renderSettings(){ const el=$("#setCard"); if(!el) return; const S=ST(),
    ${setRow("shield-check","LIC policy",Lc?`${Lc.policy?`Policy ••••${String(Lc.policy).slice(-4)} · `:""}${inr(Lc.premium)} × ${Lc.count} · matures ${fmtD(Lc.maturity||Lc.first)}`:"Premium, dates and maturity",Lc?"":"Set up","openLIC()")}
    ${setRow("pig-money","Savings balances","Starting balance of each savings tile","","openBalList()")}
    ${setRow("file-text","Mutual fund & gold scheme numbers",[(targets.accts||{})["Mutual Funds"]?"Folio ••••"+String(targets.accts["Mutual Funds"]).slice(-4):"",(targets.accts||{})["Gold Scheme"]?"Gold ••••"+String(targets.accts["Gold Scheme"]).slice(-4):""].filter(Boolean).join(" · ")||"Folio and scheme numbers (optional)","","openAccts()")}</div>
-  <div class="sec2">People & dates</div><div class="card">${setRow("cake","Birthdays & anniversaries",`${bdList().length} saved · tap to add or edit`,"","openBdays()")}</div>
+  <div class="sec2">People & dates</div><div class="card">${setRow("cake","Birthdays & anniversaries",`${bdList().length} saved · tap to add or edit`,"","openBdays()")}${setRow("calendar","Office holidays",`${holList().length} holidays · green on the calendar`,"","openHolidays()")}</div>
   <div class="sec2">Alerts</div><div class="card">${ALERT_T.map(([k,icn,t])=>`<div class="lender srow" onclick="togAlert('${k}')" style="cursor:pointer"><div class="ic" style="${tint(S.alerts[k]?"#ffc83d":"#888888")}">${ic(icn)}</div><div class="tx"><b>${t}</b><small>${S.alerts[k]?"On":"Off — hidden from Alerts"}</small></div><div class="tg ${S.alerts[k]?"on":""}" role="switch" aria-checked="${!!S.alerts[k]}"></div></div>`).join("")}</div>
   <div class="sec2">Appearance</div><div class="card">${setRow("photo","Calendar photo",calPhoto()?"Tap to change or remove":"Pick a photo for the mini calendar",calPhoto()?"✓":"","openCal()")}</div>
   <div class="sec2">Security, backup & export</div>`;
@@ -3770,6 +3773,19 @@ const _rbGold=renderBkind; renderBkind=function(){ _rbGold(); renderGoldBox(); }
 $("#eSave").addEventListener("click",()=>{ const w=$("#eGoldWrap"); if(!w || w.style.display==="none") return; const r=$("#eGRate").value.trim(), g=$("#eGGrams").value.trim();
   if(!r && !g) return; const rv=+r, gv=+g; if((r && !(rv>1000&&rv<100000)) || (g && !(gv>=0&&gv<10000))) return;
   setTimeout(()=>{ if($("#expSheet").classList.contains("on")) return; const G=targets.gold; if(!G) return; targets.gold={...G,...(r?{rate:Math.round(rv)}:{}),...(g?{grams:+gv.toFixed(3)}:{}),upd:todayStr()}; saveTargets(); render(); },60); }, true);
+
+/* ---------- office holidays (green on the calendars) ---------- */
+const HOL_PRESET=[["2027-01-01","New Year's Day"],["2027-01-15","Pongal / Makar Sankranti"],["2027-01-26","Republic Day"],["2027-03-10","Eid ul-Fitr"],["2027-04-07","Gudi Padwa / Ugadi"],["2027-06-02","Telangana Formation Day"],["2027-08-17","Raksha Bandhan"],["2027-08-25","Janmashtami"],["2027-10-08","Maha Navami"],["2027-10-29","Diwali"]];
+function holList(){ return Array.isArray(targets.holidays) ? targets.holidays : HOL_PRESET.map(([d,n],i)=>({id:"hp"+i,date:d,name:n})); }
+function holOn(y,m){ const pre=`${y}-${pad(m)}-`; return holList().filter(h=>h.date.startsWith(pre)).sort((a,b)=>a.date.localeCompare(b.date)); }
+function openHolidays(){ const L=holList().slice().sort((a,b)=>a.date.localeCompare(b.date)), yrs=[...new Set(L.map(h=>h.date.slice(0,4)))];
+  openForm(`${ic("calendar")} Office holidays`,`<p class="note" style="text-align:left;margin:0 0 8px">Shown in green on your calendars. Tap × to remove one.</p>
+   ${yrs.map(y=>`<h4 style="margin:12px 0 4px">${y}</h4>`+L.filter(h=>h.date.startsWith(y)).map(h=>`<div class="lender"><span class="cdot ho"></span><div class="tx"><b>${esc(h.name)}</b><small>${new Date(h.date+"T00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})}</small></div><button class="del" aria-label="Remove" onclick="delHoliday('${h.id}')">×</button></div>`).join("")).join("")||`<div class="empty">No holidays added.</div>`}
+   <h4 style="margin:16px 0 4px">Add a holiday</h4><div class="two"><div><label>Date</label><input type="date" id="hoD"></div><div><label>Name</label><input id="hoN" maxlength="40" autocomplete="off" placeholder="e.g. Christmas"></div></div>`,()=>{
+    const d=$("#hoD").value, n=$("#hoN").value.trim(); if(!d) return fmErr("Pick the date"); if(!n) return fmErr("Enter a name");
+    const L2=holList().filter(h=>h.date!==d); L2.push({id:uid(),date:d,name:n.slice(0,40)}); targets.holidays=L2; saveTargets(); render(); toast("Holiday added"); openHolidays(); }); $("#fmSave").textContent="Add"; }
+function delHoliday(id){ targets.holidays=holList().filter(h=>h.id!==id); saveTargets(); render(); toast("Removed"); openHolidays(); }
+
 /* ---------- v42 render hook ---------- */
 function renderV42(c){
   renderHero(c); renderDetBtn(); renderDonut(c); renderSavings(c); renderLoans(c); renderSplit(); renderSettings(); renderPlanner(c);
