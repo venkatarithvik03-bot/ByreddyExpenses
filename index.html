@@ -458,6 +458,9 @@ nav.tabs .in{grid-template-columns:repeat(4,1fr)!important}
 html[data-theme=light] .fab span{background:linear-gradient(135deg,#ffd54f,#ffb300);color:#1a1200}
 body:has(.scrim.on) .fab{display:none}
 main,.wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 160px)}
+#subtabs [data-s="sp"]{display:none}#subtabs.subtabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.brandrow{display:flex;align-items:center;gap:8px;min-width:0}.menuBtn{border:0;background:none;color:var(--text,#fff);width:36px;height:36px;margin-left:-6px;border-radius:10px;display:grid;place-items:center;cursor:pointer}.menuBtn .i{width:24px;height:24px}.menuBtn:active{background:rgba(255,255,255,.08)}
+body.inSettings .menuBtn{background:rgba(255,200,61,.15);color:var(--accent)}
 </style>
 </head>
 <body>
@@ -477,7 +480,7 @@ main,.wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 160px)}
 </div>
 <div class="wrap">
   <header>
-    <div class="brand"><span>₹</span> BYREDDY</div>
+    <div class="brandrow"><button class="menuBtn" id="menuBtn" aria-label="Open settings" onclick="openSettingsView()"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button><div class="brand"><span>₹</span> BYREDDY</div></div>
     <button class="thBtn" id="thBtn" aria-label="Switch light or dark theme" onclick="toggleTheme()"></button>
     <div class="month-nav">
       <button id="prevM" aria-label="Previous month">‹</button>
@@ -601,7 +604,7 @@ main,.wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 160px)}
   <button data-v="home" class="on"><span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/> <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/> <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></span>Home</button>
   <button data-v="hist"><span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"/> <path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"/> <path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"/> <path d="M4 20h14"/></svg></span>History</button>
   <button data-v="alerts"><span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/> <path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg></span>Alerts<i class="nbadge" id="alBadge"></i></button>
-  <button data-v="backup"><span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z"/> <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/></svg></span>Settings</button>
+  <button data-v="split"><span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg></span>Split</button>
 </div></nav>
 <button class="fab" id="addTab" aria-label="Add expense"><span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14"/> <path d="M5 12l14 0"/></svg></span></button>
 
@@ -1419,7 +1422,7 @@ $("#nmSave").onclick=()=>{
 $("#nameSheet").addEventListener("click",e=>{ if($("#nameSheet").dataset.first && e.target===$("#nameSheet")) e.stopImmediatePropagation(); }, true);
 
 /* ---------- alerts ---------- */
-function goTab(v, sub){ const b=document.querySelector(`nav.tabs [data-v="${v}"]`); if(b) b.click(); if(sub) setSub(sub); }
+function goTab(v, sub){ if(v==="backup"){ openSettingsView(); return; } if(v==="home" && sub==="sp") v="split"; const b=document.querySelector(`nav.tabs [data-v="${v}"]`); if(b) b.click(); if(sub && sub!=="sp") setSub(sub); }
 function addFor(cat, loan){ cur=nowYM(); render(); openExpense(); userPickedCat=true; selectCat(cat); if(loan){ $("#eLoan").value=loan; } }
 window.goTab=goTab; window.addFor=addFor;
 function computeAlerts(){
@@ -1547,6 +1550,7 @@ $("#afAdd").onclick=()=>{
 
 /* sub-tabs */
 function setSub(s){
+  if(document.getElementById("v-home")?.classList.contains("on")){ document.querySelectorAll("nav.tabs [data-v]").forEach(x=>x.classList.toggle("on",x.dataset.v===(s==="sp"?"split":"home"))); }
   document.querySelectorAll("#subtabs button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));
   document.querySelectorAll(".sub").forEach(x=>x.classList.toggle("on",x.id==="s-"+s));
   try{ localStorage.setItem("ui.sub",s); }catch(e){}
@@ -2491,10 +2495,14 @@ $("#addTab").onclick=()=>openExpense();
 $("#prevM").onclick=()=>{ cur=shiftYM(cur,-1); render(); };
 $("#nextM").onclick=()=>{ if(cur<viewMax()){ cur=shiftYM(cur,1); render(); } };
 document.querySelectorAll("nav.tabs [data-v]").forEach(b=>b.onclick=()=>{
+  const v=b.dataset.v==="split"?"home":b.dataset.v;
   document.querySelectorAll("nav.tabs [data-v]").forEach(x=>x.classList.toggle("on",x===b));
-  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));
-  window.scrollTo(0,0); if(b.dataset.v==="backup") storeInfo(); if(b.dataset.v==="alerts") renderAlerts();
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
+  document.body.classList.toggle("inSettings",false);
+  if(b.dataset.v==="split") setSub("sp"); else if(v==="home" && document.querySelector("#s-sp.on")) setSub("ov");
+  window.scrollTo(0,0); if(v==="alerts") renderAlerts();
 });
+function openSettingsView(){ document.querySelectorAll("nav.tabs [data-v]").forEach(x=>x.classList.remove("on")); document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-backup")); document.body.classList.add("inSettings"); window.scrollTo(0,0); try{ storeInfo(); }catch(e){} }
 
 /* ---------- CSV export ---------- */
 let xType="exp";
