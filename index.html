@@ -480,7 +480,7 @@ body.inSettings .menuBtn{background:rgba(255,200,61,.15);color:var(--accent)}
 </div>
 <div class="wrap">
   <header>
-    <div class="brandrow"><button class="menuBtn" id="menuBtn" aria-label="Open settings" onclick="openSettingsView()"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button><div class="brand"><span>₹</span> BYREDDY</div></div>
+    <div class="brandrow"><button class="menuBtn" id="menuBtn" aria-label="Open settings" onclick="toggleSettingsView()"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button><div class="brand"><span>₹</span> BYREDDY</div></div>
     <button class="thBtn" id="thBtn" aria-label="Switch light or dark theme" onclick="toggleTheme()"></button>
     <div class="month-nav">
       <button id="prevM" aria-label="Previous month">‹</button>
@@ -2504,6 +2504,17 @@ document.querySelectorAll("nav.tabs [data-v]").forEach(b=>b.onclick=()=>{
 });
 function openSettingsView(){ document.querySelectorAll("nav.tabs [data-v]").forEach(x=>x.classList.remove("on")); document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-backup")); document.body.classList.add("inSettings"); window.scrollTo(0,0); try{ storeInfo(); }catch(e){} }
 
+let _setPrev=null;
+function toggleSettingsView(){
+  if(document.body.classList.contains("inSettings")){
+    document.body.classList.remove("inSettings");
+    const t=_setPrev && document.querySelector('nav.tabs [data-v="'+_setPrev+'"]');
+    (t||document.querySelector('nav.tabs [data-v="home"]')).click();
+    return;
+  }
+  const on=document.querySelector("nav.tabs [data-v].on"); _setPrev=on?on.dataset.v:"home";
+  openSettingsView();
+}
 /* ---------- CSV export ---------- */
 let xType="exp";
 function saveFile(name, text, type){
