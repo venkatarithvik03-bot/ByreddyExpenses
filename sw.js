@@ -1,5 +1,5 @@
 // BYREDDY Expenses – offline cache. Bump VERSION when you upload a new index.html.
-const VERSION = "byreddy-v42w";
+const VERSION = "byreddy-v42v";
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => Promise.all(FILES.map(f => c.add(new Request(f, { cache: "reload" })).catch(() => {}))))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
