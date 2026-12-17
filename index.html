@@ -1217,7 +1217,7 @@ function showLock(msg){
   $("#lockPinWrap").style.display = cfg && cfg.cred ? "none" : "block"; $("#lockUsePin").style.display = cfg && cfg.cred ? "" : "none";
   $("#lockErr").textContent=""; $("#lockPin").value="";
 }
-function hideLock(){ $("#lockScreen").classList.remove("on"); lockUnlockedAt=Date.now(); }
+function hideLock(){ $("#lockScreen").classList.remove("on"); lockUnlockedAt=Date.now(); try{ goTab("home","ov"); window.scrollTo(0,0); }catch(e){} }
 let lockUnlockedAt=0, hiddenAt=0, lockBusy=false;
 async function unlockWithPhone(){
   const cfg=lockCfg(); if(!cfg||!cfg.cred||lockBusy) return; lockBusy=true;
@@ -3797,7 +3797,8 @@ sheetHeads();
 // bank loans: a deleted loan must not come back from old repayments
 (function(){ const del=$("#lDel"); const h=del.onclick; del.onclick=()=>{ const b=del; if(b.dataset.armed){ const L=editLoanId; if(L){ targets.loansDel=[...new Set([...(targets.loansDel||[]),L])]; } } h(); }; })();
 
-try{ const s=localStorage.getItem("ui.sub"); if(s && document.getElementById("s-"+s)) setSub(s); }catch(e){}
+// always open on Home → Overview (the last tab is not restored)
+try{ setSub("ov"); }catch(e){}
 lockInit();
 initStore();
 dfInit();
