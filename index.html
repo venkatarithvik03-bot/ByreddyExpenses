@@ -461,6 +461,7 @@ main,.wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 160px)}
 #subtabs [data-s="sp"]{display:none}#subtabs.subtabs{grid-template-columns:repeat(5,minmax(0,1fr))}
 .brandrow{display:flex;align-items:center;gap:8px;min-width:0}.menuBtn{border:0;background:none;color:var(--text,#fff);width:36px;height:36px;margin-left:-6px;border-radius:10px;display:grid;place-items:center;cursor:pointer}.menuBtn .i{width:24px;height:24px}.menuBtn:active{background:rgba(255,255,255,.08)}
 body.inSettings .menuBtn{background:rgba(255,200,61,.15);color:var(--accent)}
+.pfTag{font-size:10px;font-weight:700;color:var(--muted);border:1px solid var(--line,#333);border-radius:20px;padding:2px 7px;margin-left:6px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -2988,6 +2989,7 @@ function renderSavings(c){
     ${FD.map(x=>`<div class="lender"><div class="tx"><b>${esc(x.f.name||"FD")} · ${inr(x.f.amt)} at ${x.f.rate}%</b><small>${fmtD(x.f.start)} → ${fmtD(x.f.maturity)} · ${x.type==="cum"?"compounded every 3 months":"interest paid out"}${x.done?" · <b style='color:var(--good)'>Matured ✓</b>":""}</small><small>Matures to <b>${inr(x.mat)}</b>${x.type!=="cum"?` · interest received so far ~${inr(x.int)}`:""}</small>${x.f.acct?`<small>${acTag(x.f.acct,"FD no.")}</small>`:""}</div><div class="am" style="color:var(--accent)">${inr(x.value)}</div></div>`).join("")}
     <button class="btn ghost block" style="margin-top:10px" onclick="openFD()">${ic("circle-plus")} Add FD</button></div>`; }
   if(typeof goldCard==="function") h+=goldCard();
+  if(typeof pfCard==="function") h+=pfCard();
   if(Lc){ const L=Lc.L; h+=`<div class="card ${Lc.overdue?"lowcard":""}"><h4>${CI("LIC")} LIC policy</h4>${acctOf("LIC")?`<div style="margin:-4px 0 8px">${acTag(acctOf("LIC"),"Policy")}</div>`:""}
     <div class="row"><span>Premiums paid <b>${Lc.paid} of ${Lc.cnt}</b></span><span>${inr(L.premium)} each</span></div><div class="bar"><i style="width:${Lc.paid/Lc.cnt*100}%"></i></div>
     ${Lc.paid>=Lc.cnt?`<div class="row" style="margin-top:8px"><b style="color:var(--good)">All premiums paid ✓</b></div>`:
@@ -3511,6 +3513,7 @@ function renderSettings(){ const el=$("#setCard"); if(!el) return; const S=ST(),
    ${setRow("building-bank","PPF",P?`${ppfRate(todayStr())}% · balance on ${fmtD(P.fyBal.d)}${P.acct?` · A/c ••••${String(P.acct).slice(-4)}`:""}`:"Rate, opening balance and deposits",P?inr(ppfCalc().bal):"Set up","openPPF()")}
    ${setRow("certificate","Fixed deposits",fdList().length?`${fdList().length} FD${fdList().length>1?"s":""} · tap to add or edit`:"Add each FD from its receipt",fdList().length?inr(fdList().reduce((a,f)=>a+ +f.amt,0)):"Add","openFDList()")}
    ${setRow("coin","Gold scheme",(()=>{ const S=goldStat(); return S?`${inr(S.amt)} × ${S.cnt} · ${S.paid} paid${S.G.maturity?` · matures ${fmtD(S.G.maturity)}`:""}`:"Monthly instalments, dates and benefit"; })(),goldCfg()?"":"Set up","openGold()")}
+   ${setRow("file-certificate","PF account",(()=>{ const S=typeof pfStat==="function"&&pfStat(); return S?`${inr(S.dep)} a month · ${S.P.rate}% · matched ${ymLabel(S.P.asOf)}`:"Balance, monthly deposit and interest — kept separate"; })(),(()=>{ const S=typeof pfStat==="function"&&pfStat(); return S?inr(S.N.bal):"Set up"; })(),"openPF()")}
    ${setRow("shield-check","LIC policy",Lc?`${Lc.policy?`Policy ••••${String(Lc.policy).slice(-4)} · `:""}${inr(Lc.premium)} × ${Lc.count} · matures ${fmtD(Lc.maturity||Lc.first)}`:"Premium, dates and maturity",Lc?"":"Set up","openLIC()")}
    ${setRow("pig-money","Savings balances","Starting balance of each savings tile","","openBalList()")}
    ${setRow("file-text","Mutual fund & gold scheme numbers",[(targets.accts||{})["Mutual Funds"]?"Folio ••••"+String(targets.accts["Mutual Funds"]).slice(-4):"",(targets.accts||{})["Gold Scheme"]?"Gold ••••"+String(targets.accts["Gold Scheme"]).slice(-4):""].filter(Boolean).join(" · ")||"Folio and scheme numbers (optional)","","openAccts()")}</div>
@@ -3874,6 +3877,46 @@ function openFixed(id){ const f=fpList().find(x=>x.id===id)||{}; FP_CAT=f.cat||"
   draw(); $("#fpCats").onclick=e=>{ const b=e.target.closest("[data-k]"); if(b){ FP_CAT=b.dataset.k; draw(); } }; $("#fpSrc").onclick=e=>{ const b=e.target.closest("[data-s]"); if(b){ FP_SRC=b.dataset.s; draw(); } }; }
 function delFixed(id,btn){ if(!btn.dataset.ok){ btn.dataset.ok="1"; btn.textContent="Tap again to delete"; return; } targets.fixed=fpList().filter(x=>x.id!==id); saveTargets(); render(); toast("Deleted"); closeSheets(); setTimeout(openFixedList,350); }
 
+
+/* ---------- PF (Provident Fund) — standalone, not in salary or savings ---------- */
+const pfCfg=()=> (targets.pf && targets.pf.asOf && (+targets.pf.mBal>0 || +targets.pf.cBal>0)) ? targets.pf : null;
+const pfR=P=> (+P.rate||8.25)/1200;
+function pfFyStart(ym){ const [y,m]=ym.split("-").map(Number); return (m>=4? y : y-1)+"-04"; }
+function pfEstAccr(bal,dep,asOf,r){ const m=+asOf.slice(5), n=((m-4+12)%12)+1, open=bal-n*dep; if(open<0) return 0; let a=0; for(let k=0;k<n;k++) a+=(open+k*dep)*r; return a; }
+function pfRun(P,endYM){ const r=pfR(P); let mB=+P.mBal||0, cB=+P.cBal||0, aM=+P.accrM||0, aC=+P.accrC||0, ym=P.asOf, credit=null, n=0;
+  while(ym<endYM){ ym=shiftYM(ym,1); aM+=mB*r; aC+=cB*r; mB+=+P.mDep||0; cB+=+P.cDep||0; n++;
+    if(ym.slice(5)==="03"){ credit={ym,amt:aM+aC}; mB+=aM; cB+=aC; aM=0; aC=0; } }
+  return {mB,cB,aM,aC,bal:mB+cB,accr:aM+aC,credit,n,ym}; }
+function pfStat(){ const P=pfCfg(); if(!P) return null; const t=todayStr(), now=nowYM(), day=Math.min(28,Math.max(1,+P.day||5)), d=+t.slice(8,10);
+  const curEnd= d>=day ? now : shiftYM(now,-1), end= curEnd<P.asOf ? P.asOf : curEnd;
+  const N=pfRun(P,end), [y,m]=now.split("-").map(Number), fyEnd=(m>=4?y+1:y)+"-03", F=pfRun(P, fyEnd<end? end : fyEnd);
+  const nextYM= d>=day? shiftYM(now,1) : now, next=nextYM+"-"+String(day).padStart(2,"0");
+  return {P,N,F,dep:(+P.mDep||0)+(+P.cDep||0),next,days:dayDiff(t,next),fyEnd,yrInt:F.credit?F.credit.amt:N.accr}; }
+function pfCard(){ const S=pfStat(); if(!S) return ""; const P=S.P, N=S.N, F=S.F;
+  return `<div class="card"><h4>${ic("file-certificate")} Provident Fund (PF) <small class="pfTag">Not in savings</small></h4>${P.acct?`<div style="margin:-4px 0 8px">${acTag(P.acct,"UAN")}</div>`:""}
+   <div class="sgrid three"><div class="stat"><div class="k">Balance now</div><div class="v">${inr(N.bal)}</div></div><div class="stat"><div class="k">Interest this year</div><div class="v" style="color:var(--good)">${inr(N.accr)}</div></div><div class="stat"><div class="k">On 31 Mar ${S.fyEnd.slice(0,4)}</div><div class="v" style="color:var(--accent)">${inr(F.bal)}</div></div></div>
+   <div class="row" style="margin-top:10px"><span>Your share <b>${inr(N.mB)}</b></span><span>Company <b>${inr(N.cB)}</b></span></div>
+   <div class="row" style="margin-top:6px"><span>${inr(S.dep)} a month · next on <b>${fmtD(S.next)}</b></span><span>${+P.rate||8.25}% a year</span></div>
+   <div class="note" style="text-align:left;margin:8px 0 0">Interest builds up every month on last month's balance and is added once a year on 31 March — about <b style="color:var(--good)">${inr(S.yrInt)}</b> this year. Last matched with statement: ${ymLabel(P.asOf)}.</div>
+   <button class="btn ghost block" style="margin-top:10px" onclick="openPF()">${ic("pencil")} Match statement</button></div>`; }
+function openPF(){ const P=targets.pf||{}, cur=P.asOf||nowYM();
+  openForm(`${ic("file-certificate")} PF account`,`<p class="note" style="text-align:left;margin-top:0">Copy these from your latest PF statement. PF stays separate — it isn't taken from salary or added to savings.</p>
+   <label>Statement month (last deposit included)</label><input type="month" id="pfAs" value="${cur}">
+   <div class="two"><div><label>Your share balance ₹</label><input id="pfMB" type="text" inputmode="decimal" autocomplete="off" value="${P.mBal??""}"></div><div><label>Company share balance ₹</label><input id="pfCB" type="text" inputmode="decimal" autocomplete="off" value="${P.cBal??""}"></div></div>
+   <div class="two"><div><label>Your monthly deposit ₹</label><input id="pfMD" type="text" inputmode="decimal" autocomplete="off" value="${P.mDep??""}"></div><div><label>Company monthly deposit ₹</label><input id="pfCD" type="text" inputmode="decimal" autocomplete="off" value="${P.cDep??""}"></div></div>
+   <div class="two"><div><label>Interest rate % a year</label><input id="pfRt" type="text" inputmode="decimal" autocomplete="off" value="${P.rate??8.25}"></div><div><label>Deposit comes around day</label><input id="pfDy" type="text" inputmode="numeric" autocomplete="off" value="${P.day??5}"></div></div>
+   <label>Interest built up this year so far ₹ <small style="color:var(--muted)">(not yet added)</small></label><input id="pfAc" type="text" inputmode="decimal" autocomplete="off" value="${P.accrSet??""}" placeholder="Leave blank to estimate">
+   <div class="note" id="pfEst" style="text-align:left;margin:4px 0 0"></div>
+   <label>UAN / PF number <small style="color:var(--muted)">(optional, stays on this phone)</small></label><input id="pfAcN" maxlength="30" autocomplete="off" value="${esc(P.acct||"")}">`,()=>{
+    const as=$("#pfAs").value, mb=+$("#pfMB").value.replace(/,/g,""), cb=+$("#pfCB").value.replace(/,/g,""), md=+$("#pfMD").value.replace(/,/g,"")||0, cd=+$("#pfCD").value.replace(/,/g,"")||0, rt=+$("#pfRt").value, dy=Math.round(+$("#pfDy").value||5), ac=$("#pfAc").value.replace(/,/g,"").trim();
+    if(!/^\d{4}-\d{2}$/.test(as)) return fmErr("Pick the statement month"); if(!(mb>=0&&cb>=0&&mb+cb>0)) return fmErr("Enter the balances from the statement");
+    if(!(rt>0&&rt<20)) return fmErr("Interest rate looks wrong"); if(!(dy>=1&&dy<=28)) return fmErr("Day should be 1 to 28"); if(ac!==""&&!(+ac>=0)) return fmErr("Interest should be a number");
+    const r=rt/1200, aM= ac!==""? +ac/2 : pfEstAccr(mb,md,as,r), aC= ac!==""? +ac/2 : pfEstAccr(cb,cd,as,r);
+    targets.pf={mBal:Math.round(mb),cBal:Math.round(cb),asOf:as,mDep:Math.round(md),cDep:Math.round(cd),rate:rt,day:dy,accrM:aM,accrC:aC,accrSet: ac!==""? Math.round(+ac) : "",acct:acClean?acClean($("#pfAcN").value):$("#pfAcN").value.trim().slice(0,30),upd:todayStr()};
+    saveTargets(); closeSheets(); render(); toast("PF saved"); });
+  const est=()=>{ const as=$("#pfAs").value, r=(+$("#pfRt").value||8.25)/1200, g=id=>+($(id).value||"").replace(/,/g,"")||0; if(!/^\d{4}-\d{2}$/.test(as)) return;
+    const e=pfEstAccr(g("#pfMB"),g("#pfMD"),as,r)+pfEstAccr(g("#pfCB"),g("#pfCD"),as,r); $("#pfEst").innerHTML= e>0? `Estimate from April to ${ymLabel(as)}: <b>${inr(e)}</b> — used if you leave it blank.` : ""; };
+  ["#pfAs","#pfMB","#pfCB","#pfMD","#pfCD","#pfRt"].forEach(id=>$(id).addEventListener("input",est)); est(); }
 /* ---------- v42 render hook ---------- */
 function renderV42(c){
   renderHero(c); renderDetBtn(); renderDonut(c); renderSavings(c); renderLoans(c); renderSplit(); renderSettings(); renderPlanner(c);
