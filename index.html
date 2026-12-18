@@ -497,6 +497,8 @@ header .alBtn{margin-right:8px}header #alBtn + .thBtn{margin-right:6px}
 .wotdEx{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.35);border-radius:12px;padding:9px 11px;margin-top:7px;font-size:13.5px;color:#1a1200}
 .wotdEx .n{flex:none;width:20px;height:20px;border-radius:50%;background:#1a1200;color:#ffd24d;font-size:11px;font-weight:800;display:grid;place-items:center;margin-top:1px}
 .wotdEx .te{color:#7a2e00;font-weight:600;margin-top:3px}
+#appBg{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center;pointer-events:none}
+html:has(body.hasBg){background:#0b0904!important}body.hasBg,body.hasBg:has(#v-home.on),html[data-theme=light] body.hasBg:has(#v-home.on){background:transparent!important}
 </style>
 </head>
 <body>
@@ -3568,7 +3570,7 @@ function renderSettings(){ const el=$("#setCard"); if(!el) return; const S=ST(),
    ${setRow("file-text","Mutual fund & gold scheme numbers",[(targets.accts||{})["Mutual Funds"]?"Folio ••••"+String(targets.accts["Mutual Funds"]).slice(-4):"",(targets.accts||{})["Gold Scheme"]?"Gold ••••"+String(targets.accts["Gold Scheme"]).slice(-4):""].filter(Boolean).join(" · ")||"Folio and scheme numbers (optional)","","openAccts()")}</div>
   <div class="sec2">People & dates</div><div class="card">${setRow("cake","Birthdays & anniversaries",`${bdList().length} saved · tap to add or edit`,"","openBdays()")}${setRow("calendar","Office holidays",`${holList().length} holidays · green on the calendar`,"","openHolidays()")}</div>
   <div class="sec2">Alerts</div><div class="card">${ALERT_T.map(([k,icn,t])=>`<div class="lender srow" onclick="togAlert('${k}')" style="cursor:pointer"><div class="ic" style="${tint(S.alerts[k]?"#ffc83d":"#888888")}">${ic(icn)}</div><div class="tx"><b>${t}</b><small>${S.alerts[k]?"On":"Off — hidden from Alerts"}</small></div><div class="tg ${S.alerts[k]?"on":""}" role="switch" aria-checked="${!!S.alerts[k]}"></div></div>`).join("")}</div>
-  <div class="sec2">Appearance</div><div class="card">${setRow("photo","Calendar photo",calPhoto()?"Tap to change or remove":"Pick a photo for the mini calendar",calPhoto()?"✓":"","openCal()")}</div>
+  <div class="sec2">Appearance</div><div class="card">${setRow("photo","App background",bgPhoto()?"Your photo — tap to change or remove":"Gold coins — tap to use your own photo",bgPhoto()?"✓":"","openBgPhoto()")}${setRow("photo","Calendar photo",calPhoto()?"Tap to change or remove":"Pick a photo for the mini calendar",calPhoto()?"✓":"","openCal()")}</div>
   <div class="sec2">Security, backup & export</div>`;
   const v=$("#appVer"); if(v) v.textContent=`BYREDDY EXPENSES · ${APP_VER}`; }
 function togAlert(k){ const S=ST(); setST({alerts:{...S.alerts,[k]:S.alerts[k]?0:1}}); render(); }
@@ -4014,16 +4016,43 @@ function renderWord(){ const el=$("#wordCard"); if(!el) return; const {w}=wordOf
   el.innerHTML=`<div class="card wotd pop"><div class="wotdK">${ic("bulb")} Word of the day</div><div class="wotdW"><span>${esc(w[0])} <small>${esc(w[1])}</small></span>${("speechSynthesis" in window)?`<button class="wotdSay" aria-label="Pronounce" onclick="sayWord(event)"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 8a5 5 0 0 1 0 8"/><path d="M17.7 5a9 9 0 0 1 0 14"/><path d="M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"/></svg></button>`:""}</div><div class="wotdM">${esc(w[2])}</div><div class="wotdT">${esc(w[3])}</div><div class="wotdE">“${esc(w[4])}”</div>${(()=>{ if(!qzDue()) return ""; const n=qzWords().length; if(!n) return ""; return `<button class="wotdQuiz due" onclick="openQuiz(event)">📝 Weekly quiz is ready — ${n} word${n>1?"s":""}</button>`; })()}${w[5]?`<button class="wotdMore" onclick="wotdToggle(event)">${window._wotdOpen?"Hide examples ▴":"More examples ▾"}</button><div class="wotdX" ${window._wotdOpen?"":"hidden"}><div class="wotdS"><b>Similar words:</b> ${esc(w[5])}</div>${[[w[4],w[8]],[w[6],w[9]],[w[7],w[10]]].map((x,k)=>`<div class="wotdEx"><span class="n">${k+1}</span><div><div>${esc(x[0])}</div><div class="te">${esc(x[1])}</div></div></div>`).join("")}</div>`:""}</div>`; }
 function wotdToggle(ev){ ev&&ev.stopPropagation(); window._wotdOpen=!window._wotdOpen; renderWord(); const c=document.querySelector(".wotd"); if(c) c.classList.remove("pop"); }
 window.wotdToggle=wotdToggle;
+
+/* ---------- App background photo (chosen on the phone, never in the code) ---------- */
+const BG_KEY="byreddy.bgPhoto";
+function bgPhoto(){ try{ return localStorage.getItem(BG_KEY)||""; }catch(e){ return ""; } }
+function applyBg(){ let el=document.getElementById("appBg"); const p=bgPhoto();
+  if(!p){ if(el) el.remove(); document.body.classList.remove("hasBg"); return; }
+  if(!el){ el=document.createElement("div"); el.id="appBg"; el.setAttribute("aria-hidden","true"); document.body.prepend(el); }
+  el.style.backgroundImage=`linear-gradient(rgba(8,6,2,.62),rgba(8,6,2,.80)),url(${p})`; document.body.classList.add("hasBg"); }
+function pickBgPhoto(f){ if(!f){ toast("No photo received — please try again"); return; }
+  if(f.type && !/^image\//.test(f.type)){ toast("Please choose a photo (JPG or PNG)"); return; }
+  toast("Loading photo…"); const u=URL.createObjectURL(f), im=new Image();
+  const fail=()=>{ URL.revokeObjectURL(u); toast("Couldn't read this photo — try another one"); };
+  im.onerror=fail;
+  im.onload=()=>{ try{ const W=1000, sc=Math.min(1,W/Math.max(im.width,im.height)), cv=document.createElement("canvas"); cv.width=Math.max(1,Math.round(im.width*sc)); cv.height=Math.max(1,Math.round(im.height*sc));
+    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height); URL.revokeObjectURL(u); let url=cv.toDataURL("image/jpeg",0.7);
+    if(url.length<100){ fail(); return; }
+    try{ localStorage.removeItem(BG_KEY); localStorage.setItem(BG_KEY,url); }catch(e){ try{ url=cv.toDataURL("image/jpeg",0.45); localStorage.setItem(BG_KEY,url); }catch(e2){ toast("Phone storage is full — photo not saved"); return; } }
+    if(typeof fileSaveSoon==="function") fileSaveSoon(); applyBg(); closeSheets(); render(); toast("Background updated"); }catch(e){ fail(); } };
+  im.src=u; }
+function clearBgPhoto(){ try{ localStorage.removeItem(BG_KEY); }catch(e){} if(typeof fileSaveSoon==="function") fileSaveSoon(); applyBg(); closeSheets(); render(); toast("Background removed"); }
+function openBgPhoto(){ const p=bgPhoto();
+  openForm(`${ic("photo")} App background`, `<p class="note" style="text-align:left;margin-top:0">Pick any photo from your phone. It's darkened so your numbers stay easy to read, and it stays only on this phone (and in your backup).</p>
+   ${p?`<div style="height:160px;border-radius:14px;background:linear-gradient(rgba(8,6,2,.62),rgba(8,6,2,.80)),url(${p}) center/cover;margin-bottom:12px"></div>`:""}
+   <label class="btn block" style="text-align:center">${ic("photo")} ${p?"Change photo":"Choose photo"}<input type="file" accept="image/*" hidden onclick="this.value=''" onchange="pickBgPhoto(this.files&&this.files[0])"></label>
+   ${p?`<button type="button" class="btn ghost block" style="margin-top:8px" onclick="clearBgPhoto()">Remove photo (back to gold coins)</button>`:""}`, null); }
+Object.assign(window,{pickBgPhoto,clearBgPhoto,openBgPhoto});
+applyBg();
 /* ---------- v42 render hook ---------- */
 function renderV42(c){
   renderHero(c); try{ renderWord(); }catch(e){} renderDetBtn(); renderDonut(c); renderSavings(c); renderLoans(c); renderSplit(); renderSettings(); renderPlanner(c);
 }
 // backups carry the calendar photo too
 const _backupJSON=backupJSON;
-backupJSON=function(){ const o=JSON.parse(_backupJSON()); o.version=2; o.app_ver=APP_VER; const p=calPhoto(); if(p) o.calPhoto=p; return JSON.stringify(o,null,1); };
+backupJSON=function(){ const o=JSON.parse(_backupJSON()); o.version=2; o.app_ver=APP_VER; const p=calPhoto(); if(p) o.calPhoto=p; try{ const b=localStorage.getItem("byreddy.bgPhoto"); if(b) o.bgPhoto=b; }catch(e){} return JSON.stringify(o,null,1); };
 const _importText=importText;
 importText=async function(text){ let x=null; try{ if(/^\s*\{/.test(text)) x=JSON.parse(text); }catch(e){}
-  if(x && x.calPhoto && !calPhoto()){ try{ localStorage.setItem(CAL_KEY,x.calPhoto); }catch(e){} }
+  if(x && x.calPhoto && !calPhoto()){ try{ localStorage.setItem(CAL_KEY,x.calPhoto); }catch(e){} } if(x && x.bgPhoto && !localStorage.getItem("byreddy.bgPhoto")){ try{ localStorage.setItem("byreddy.bgPhoto",x.bgPhoto); if(typeof applyBg==="function") applyBg(); }catch(e){} }
   if(x && x.targets && typeof x.targets==="object"){ const T=x.targets;
     if(T.split && Array.isArray(T.split.groups)){ const curS=targets.split, fresh=!curS || !Array.isArray(curS.groups) || (curS.groups.length<=1 && !curS.groups.some(g=>g.bills.length||g.sets.length));
       if(fresh) targets.split=JSON.parse(JSON.stringify(T.split)); else { const have=new Set(curS.groups.map(g=>g.id)); T.split.groups.forEach(g=>{ if(!have.has(g.id)) curS.groups.push(g); }); (T.split.people||[]).forEach(p=>{ if(!curS.people.includes(p)) curS.people.push(p); }); } }
