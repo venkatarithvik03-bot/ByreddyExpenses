@@ -3974,7 +3974,9 @@ function wordOfDay(){ return wordFor(new Date()); }
 /* ---------- Weekly word quiz ---------- */
 function qzData(){ targets.quiz=targets.quiz||{hist:[],missed:[]}; return targets.quiz; }
 function qzWeekKey(d){ const x=new Date(d); x.setHours(12,0,0,0); x.setDate(x.getDate()-x.getDay()); return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0"); }
-function qzDone(){ const Q=qzData(), k=qzWeekKey(new Date()); return Q.hist.find(h=>h.wk===k); }
+function wqShared(){ try{ return JSON.parse(localStorage.getItem("wotd.quiz"))||{hist:[]}; }catch(e){ return {hist:[]}; } }
+function qzDone(){ const Q=qzData(), k=qzWeekKey(new Date()); return Q.hist.find(h=>h.wk===k) || (wqShared().hist||[]).find(h=>h.wk===k); }
+window.addEventListener("storage",e=>{ if(e.key==="wotd.quiz"){ try{ renderWord(); }catch(x){} } });
 const WORD_START="2026-12-18";
 function qzDue(){ return !qzDone(); }
 function qzWords(){ const out=[], seen=new Set(), sun=new Date(); sun.setHours(12,0,0,0); sun.setDate(sun.getDate()-sun.getDay());
@@ -3997,7 +3999,7 @@ function qzDraw(){ const B=$("#qzBox"); if(!B||!QZ) return; const n=QZ.qs.length
    ${ans?`<div class="qzExp"><b>${esc(q.w[0])}</b> — ${esc(q.w[2])} · <span class="te">${esc(q.w[3])}</span><div class="ex">“${esc(q.w[4])}”</div></div><button class="btn block" style="margin-top:12px" onclick="qzNext()">${QZ.i+1<n?"Next →":"See score"}</button>`:""}`; }
 function qzPick(k){ if(!QZ||QZ.picked!=null) return; const q=QZ.qs[QZ.i]; QZ.picked=k; if(q.opts[k].ok) QZ.score++; else QZ.missed.push(q.w); qzDraw(); }
 function qzNext(){ if(!QZ) return; QZ.i++; QZ.picked=null;
-  if(QZ.i>=QZ.qs.length){ const Q=qzData(), wk=qzWeekKey(new Date()); Q.hist=Q.hist.filter(h=>h.wk!==wk); Q.hist.push({wk,d:todayStr(),score:QZ.score,of:QZ.qs.length}); Q.hist=Q.hist.slice(-20);
+  if(QZ.i>=QZ.qs.length){ const Q=qzData(), wk=qzWeekKey(new Date()); Q.hist=Q.hist.filter(h=>h.wk!==wk); Q.hist.push({wk,d:todayStr(),score:QZ.score,of:QZ.qs.length}); Q.hist=Q.hist.slice(-20); try{ const o=wqShared(); o.hist=(o.hist||[]).filter(h=>h.wk!==wk); o.hist.push({wk,d:todayStr(),score:QZ.score,of:QZ.qs.length,app:"byreddy"}); o.hist=o.hist.slice(-30); localStorage.setItem("wotd.quiz",JSON.stringify(o)); }catch(e){}
     const right=new Set(QZ.qs.map(q=>q.w[0]).filter(n=>!QZ.missed.some(m=>m[0]===n))); Q.missed=[...new Set([...(Q.missed||[]).filter(n=>!right.has(n)),...QZ.missed.map(w=>w[0])])].slice(-10);
     saveTargets(); try{ renderWord(); }catch(e){} }
   qzDraw(); }
