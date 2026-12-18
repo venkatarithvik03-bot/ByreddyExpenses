@@ -451,17 +451,27 @@ html[data-theme=light] .greet p.quote{color:#8a6a10}
 .calhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.calhd .mct{margin:0}.calnv{border:0;background:rgba(255,255,255,.12);color:#fff;width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
 .fpbtn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:12px;border:1px dashed rgba(255,200,61,.5);background:rgba(255,200,61,.08);color:var(--accent);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}.fpbtn span{color:var(--muted);font-weight:600;font-size:12px}.fpbtn .i{width:18px;height:18px}
 nav.tabs .in{grid-template-columns:repeat(4,1fr)!important}
-.fab{position:fixed;right:max(16px,calc(50% - 260px + 16px));bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:25;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fab{position:fixed;left:max(16px,calc(50% - 260px + 16px));right:auto;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:25;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fab span{display:grid;place-items:center;width:60px;height:60px;border-radius:20px;background:linear-gradient(135deg,var(--gold2),var(--accent));color:var(--on-accent);box-shadow:0 8px 24px rgba(255,200,61,.45),0 2px 6px rgba(0,0,0,.4)}
 .fab span .i{width:28px;height:28px;stroke-width:2.4}.fab:active span{transform:scale(.94)}
 .fab>:not(span){display:none}
 html[data-theme=light] .fab span{background:linear-gradient(135deg,#ffd54f,#ffb300);color:#1a1200}
 body:has(.scrim.on) .fab{display:none}
 main,.wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 160px)}
-#subtabs [data-s="sp"]{display:none}#subtabs.subtabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+#subtabs [data-s="sp"],#subtabs [data-s="tg"]{display:none}#subtabs.subtabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 .brandrow{display:flex;align-items:center;gap:8px;min-width:0}.menuBtn{border:0;background:none;color:var(--text,#fff);width:36px;height:36px;margin-left:-6px;border-radius:10px;display:grid;place-items:center;cursor:pointer}.menuBtn .i{width:24px;height:24px}.menuBtn:active{background:rgba(255,255,255,.08)}
 body.inSettings .menuBtn{background:rgba(255,200,61,.15);color:var(--accent)}
 .pfTag{font-size:10px;font-weight:700;color:var(--muted);border:1px solid var(--line,#333);border-radius:20px;padding:2px 7px;margin-left:6px;vertical-align:middle}
+.alBtn{position:relative;width:36px;height:36px;border-radius:50%;border:1px solid var(--glass-line);background:var(--glass);color:var(--accent);display:grid;place-items:center;cursor:pointer;margin-left:auto;margin-right:8px;padding:0}
+.alBtn .i{width:19px;height:19px}
+.alBtn .nbadge{top:-5px;left:auto;right:-6px}
+#alBtn + .thBtn{margin-left:0}
+body.inAlerts .alBtn{background:rgba(255,200,61,.15);border-color:var(--accent)}
+header .alBtn,header .thBtn{width:32px;height:32px}
+header .alBtn{margin-right:8px}header #alBtn + .thBtn{margin-right:6px}
+.month-nav b{min-width:52px}.month-nav button{width:26px;height:26px}
+.brandrow{gap:4px}
+@media (max-width:420px){.brand{font-size:18px}}
 </style>
 </head>
 <body>
@@ -482,7 +492,7 @@ body.inSettings .menuBtn{background:rgba(255,200,61,.15);color:var(--accent)}
 <div class="wrap">
   <header>
     <div class="brandrow"><button class="menuBtn" id="menuBtn" aria-label="Open settings" onclick="toggleSettingsView()"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button><div class="brand"><span>₹</span> BYREDDY</div></div>
-    <button class="thBtn" id="thBtn" aria-label="Switch light or dark theme" onclick="toggleTheme()"></button>
+    <button class="alBtn" id="alBtn" aria-label="Alerts" onclick="toggleAlertsView()"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/> <path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg><i class="nbadge" id="alBadge"></i></button>
     <div class="month-nav">
       <button id="prevM" aria-label="Previous month">‹</button>
       <b id="mLabel">—</b>
@@ -604,7 +614,7 @@ body.inSettings .menuBtn{background:rgba(255,200,61,.15);color:var(--accent)}
 <nav class="tabs"><div class="in">
   <button data-v="home" class="on"><span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/> <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/> <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></span>Home</button>
   <button data-v="hist"><span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"/> <path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"/> <path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"/> <path d="M4 20h14"/></svg></span>History</button>
-  <button data-v="alerts"><span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/> <path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg></span>Alerts<i class="nbadge" id="alBadge"></i></button>
+  <button data-v="targets"><span><span data-ic="target"></span></span>Targets</button>
   <button data-v="split"><span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg></span>Split</button>
 </div></nav>
 <button class="fab" id="addTab" aria-label="Add expense"><span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14"/> <path d="M5 12l14 0"/></svg></span></button>
@@ -1423,7 +1433,7 @@ $("#nmSave").onclick=()=>{
 $("#nameSheet").addEventListener("click",e=>{ if($("#nameSheet").dataset.first && e.target===$("#nameSheet")) e.stopImmediatePropagation(); }, true);
 
 /* ---------- alerts ---------- */
-function goTab(v, sub){ if(v==="backup"){ openSettingsView(); return; } if(v==="home" && sub==="sp") v="split"; const b=document.querySelector(`nav.tabs [data-v="${v}"]`); if(b) b.click(); if(sub && sub!=="sp") setSub(sub); }
+function goTab(v, sub){ if(v==="backup"){ openSettingsView(); return; } if(v==="alerts"){ if(!document.body.classList.contains("inAlerts")) toggleAlertsView(); return; } if(v==="home" && sub==="sp") v="split"; if(v==="home" && sub==="tg") v="targets"; if(v==="targets"||v==="tg") v="targets"; const b=document.querySelector(`nav.tabs [data-v="${v}"]`); if(b) b.click(); if(sub && sub!=="sp" && sub!=="tg") setSub(sub); }
 function addFor(cat, loan){ cur=nowYM(); render(); openExpense(); userPickedCat=true; selectCat(cat); if(loan){ $("#eLoan").value=loan; } }
 window.goTab=goTab; window.addFor=addFor;
 function computeAlerts(){
@@ -1551,7 +1561,7 @@ $("#afAdd").onclick=()=>{
 
 /* sub-tabs */
 function setSub(s){
-  if(document.getElementById("v-home")?.classList.contains("on")){ document.querySelectorAll("nav.tabs [data-v]").forEach(x=>x.classList.toggle("on",x.dataset.v===(s==="sp"?"split":"home"))); }
+  if(document.getElementById("v-home")?.classList.contains("on")){ document.querySelectorAll("nav.tabs [data-v]").forEach(x=>x.classList.toggle("on",x.dataset.v===(s==="sp"?"split":s==="tg"?"targets":"home"))); }
   document.querySelectorAll("#subtabs button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));
   document.querySelectorAll(".sub").forEach(x=>x.classList.toggle("on",x.id==="s-"+s));
   try{ localStorage.setItem("ui.sub",s); }catch(e){}
@@ -2498,15 +2508,28 @@ $("#addTab").onclick=()=>openExpense();
 $("#prevM").onclick=()=>{ cur=shiftYM(cur,-1); render(); };
 $("#nextM").onclick=()=>{ if(cur<viewMax()){ cur=shiftYM(cur,1); render(); } };
 document.querySelectorAll("nav.tabs [data-v]").forEach(b=>b.onclick=()=>{
-  const v=b.dataset.v==="split"?"home":b.dataset.v;
+  if(b.dataset.v==="targets"){ const B=document.body, inT=b.classList.contains("on") && $("#v-home").classList.contains("on") && !B.classList.contains("inAlerts") && !B.classList.contains("inSettings");
+    if(inT && !b._back){ const P=window._tgPrev||{v:"home",s:"ov"}; window._tgPrev=null; b._back=1; const t=document.querySelector('nav.tabs [data-v="'+P.v+'"]'); if(t){ t.click(); if(P.v==="home") setSub(P.s); } b._back=0; return; }
+    if(!inT){ const on=document.querySelector("nav.tabs [data-v].on"), sub=(document.querySelector("#subtabs button.on")||{dataset:{}}).dataset.s; window._tgPrev= on? {v:on.dataset.v, s:sub||"ov"} : {v:"home",s:"ov"}; } }
+  const v=(b.dataset.v==="split"||b.dataset.v==="targets")?"home":b.dataset.v;
   document.querySelectorAll("nav.tabs [data-v]").forEach(x=>x.classList.toggle("on",x===b));
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
-  document.body.classList.toggle("inSettings",false);
-  if(b.dataset.v==="split") setSub("sp"); else if(v==="home" && document.querySelector("#s-sp.on")) setSub("ov");
+  document.body.classList.toggle("inSettings",false); document.body.classList.toggle("inAlerts",false);
+  if(b.dataset.v==="split") setSub("sp"); else if(b.dataset.v==="targets") setSub("tg"); else if(v==="home" && document.querySelector("#s-sp.on,#s-tg.on")) setSub("ov");
   window.scrollTo(0,0); if(v==="alerts") renderAlerts();
 });
-function openSettingsView(){ document.querySelectorAll("nav.tabs [data-v]").forEach(x=>x.classList.remove("on")); document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-backup")); document.body.classList.add("inSettings"); window.scrollTo(0,0); try{ storeInfo(); }catch(e){} }
+function openSettingsView(){ document.querySelectorAll("nav.tabs [data-v]").forEach(x=>x.classList.remove("on")); document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-backup")); document.body.classList.add("inSettings"); document.body.classList.remove("inAlerts"); window.scrollTo(0,0); try{ storeInfo(); }catch(e){} }
 
+let _alPrev=null;
+function toggleAlertsView(){
+  const B=document.body;
+  if(B.classList.contains("inAlerts")){ B.classList.remove("inAlerts"); const t=_alPrev && document.querySelector('nav.tabs [data-v="'+_alPrev+'"]'); (t||document.querySelector('nav.tabs [data-v="home"]')).click(); return; }
+  const on=document.querySelector("nav.tabs [data-v].on"); _alPrev=on?on.dataset.v:(B.classList.contains("inSettings")&&_setPrev)||"home";
+  document.querySelectorAll("nav.tabs [data-v]").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-alerts"));
+  B.classList.remove("inSettings"); B.classList.add("inAlerts"); window.scrollTo(0,0); try{ renderAlerts(); }catch(e){}
+}
+window.toggleAlertsView=toggleAlertsView;
 let _setPrev=null;
 function toggleSettingsView(){
   if(document.body.classList.contains("inSettings")){
