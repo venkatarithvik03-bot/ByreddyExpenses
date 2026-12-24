@@ -3131,26 +3131,32 @@ function ccDates(){ const S=ST(), t=todayStr(), y=+t.slice(0,4), m=+t.slice(5,7)
   const st2=addMonths(st,1), n2=new Date(+st2.slice(0,4),+st2.slice(5,7),1), due2=clamp(n2.getFullYear(),n2.getMonth()+1,S.ccDue);
   return {st,due,st2,due2}; }
 function ccStats(ym){
-  const start=0, D=ccDates(); let spent=0, paid=0, mSpent=0, mPaid=0, billedSp=0, lastPaid=0, lastOn="", cyc=0; const prev=addMonths(D.st,-1);
+  const D=ccDates(), prev=addMonths(D.st,-1); let spent=0, billed=0, cyc=0, oldPaid=0, oldOn="", mSpent=0, mPaid=0; const pays=[];
   Object.entries(months).forEach(([k,m])=>(m?.expenses||[]).forEach(e=>{ const a=+e.amt||0;
-    if(e.from===CC_FROM && e.date>=CC_SINCE){ spent+=a; if(k===ym) mSpent+=a; if(e.date<D.st){ billedSp+=a; if(e.date>=prev) cyc+=a; } }
-    if(e.cat===CC_BILL && e.date>=D.st){ lastPaid+=a; if(e.date>lastOn) lastOn=e.date; } // paid since the last bill was made (display only)
-    if(e.cat===CC_BILL && e.date>CC_OLD_PAY){ paid+=a; if(k===ym) mPaid+=a; } }));
-  const billed=start+billedSp, curDue=Math.max(0,billed-paid), credit=Math.max(0,paid-billed), unbilled=spent-billedSp, nextSoFar=Math.max(0,unbilled-credit);
-  return {start, spent, paid, due:start+spent-paid, mSpent, mPaid, billed, lastPaid, lastOn, cyc, curDue, nextSoFar, credit:Math.max(0,credit-unbilled), ...D, overdue: curDue>0 && todayStr()>D.due};
+    if(e.from===CC_FROM && e.date>=CC_SINCE){ spent+=a; if(k===ym) mSpent+=a; if(e.date<D.st){ billed+=a; if(e.date>=prev) cyc+=a; } }
+    if(e.cat===CC_BILL && e.date>=CC_SINCE){ if(k===ym) mPaid+=a;
+      if(e.date<=CC_OLD_PAY){ oldPaid+=a; if(e.date>oldOn) oldOn=e.date; } else pays.push([e.date,a]); } }));
+  pays.sort((a,b)=>a[0].localeCompare(b[0]));
+  // payments clear the oldest dues first; anything paid before a bill is made comes off that next bill
+  const sum=L=>L.reduce((x,p)=>x+p[1],0), paid=sum(pays), before=sum(pays.filter(p=>p[0]<D.st)), dueAt=Math.max(0,billed-before);
+  let run=0, lastOn=""; for(const [d,a] of pays){ if(d<D.st) continue; if(run>=dueAt) break; run+=a; lastOn=d; }
+  const unbilled=spent-billed, curDue=Math.max(0,billed-paid), over=Math.max(0,paid-billed), nextSoFar=Math.max(0,unbilled-over);
+  return {spent, paid, mSpent, mPaid, billed, cyc, dueAt, lastOn, oldPaid, oldOn, unbilled, curDue, nextSoFar, early:Math.min(over,unbilled), credit:Math.max(0,over-unbilled), ...D, overdue: curDue>0 && todayStr()>D.due};
 }
 function renderCC(){
   const el=$("#ccCard"); if(!el) return; const C=ccStats(cur), first=C.st<=CC_SINCE; // first: no bill has been made since the fresh start
   const dl=dayDiff(todayStr(),C.due), dm=d=>fmtD(d,{day:"numeric",month:"short"}), box=(k,v,t,c="")=>`<div class="stat ${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${t}</div></div>`;
-  // unpaid bill → "Current bill"; once paid → "Last bill paid" with the amount and date
-  const left = C.curDue>0 ? box(`Current bill · ${dm(C.st)}`,inr(C.curDue),C.overdue?`<b style="color:var(--danger)">Overdue since ${dm(C.due)}</b>`:`pay by ${dm(C.due)} · ${dl} day${dl==1?"":"s"}`,C.overdue?"over":"")
-    : C.lastPaid>0 ? box("Last bill paid",`<span style="color:var(--good)">${inr(C.lastPaid)} ✓</span>`,`paid on ${dm(C.lastOn)}<br>bill of ${dm(C.st)}`)
-    : first ? "" : C.cyc>0 ? box("Last bill paid",`<span style="color:var(--good)">${inr(C.cyc)} ✓</span>`,`bill of ${dm(C.st)}`) : box("Last bill","No dues",`bill of ${dm(C.st)}`);
+  const ok=a=>`<span style="color:var(--good)">${inr(a)} ✓</span>`, pre=Math.max(0,C.cyc-C.dueAt);
+  // unpaid bill → "Current bill"; once paid → "Last bill paid"
+  const left = C.curDue>0 ? box(`Current bill · ${dm(C.st)}`,inr(C.curDue),(C.overdue?`<b style="color:var(--danger)">Overdue since ${dm(C.due)}</b>`:`pay by ${dm(C.due)} · ${dl} day${dl==1?"":"s"}`)+(C.curDue<C.cyc?`<br>spent ${inr(C.cyc)} − paid ${inr(C.cyc-C.curDue)}`:C.curDue>C.cyc?`<br>incl. ${inr(C.curDue-C.cyc)} from earlier`:""),C.overdue?"over":"")
+    : first ? (C.oldPaid>0 ? box("Last bill paid",ok(C.oldPaid),`paid on ${dm(C.oldOn)}<br>bill of ${dm(C.st)}`) : "")
+    : Math.max(C.dueAt,C.cyc)>0 ? box("Last bill paid",ok(Math.max(C.dueAt,C.cyc)),`${C.lastOn?`paid on ${dm(C.lastOn)}`:"paid early"}<br>bill of ${dm(C.st)}${pre>0&&C.lastOn?`<br>incl. ${inr(pre)} paid early`:""}`) : box("Last bill","No dues",`bill of ${dm(C.st)}`);
+  const canPay = C.curDue>0 || (first && !C.oldPaid); // greyed out once the bill is paid, until the next bill is made
   el.innerHTML=`<div class="card"><h4>${ic("credit-card")} Credit card</h4>
     <div class="sgrid"${left?"":` style="grid-template-columns:1fr"`}>${left}
-    <div class="stat"><div class="k">Next bill amount</div><div class="v" style="color:var(--warn)">${inr(C.nextSoFar)}</div><div class="s">bill on ${fmtD(C.st2,{day:"numeric",month:"short"})} · pay by ${fmtD(C.due2,{day:"numeric",month:"short"})}</div>${first?`<div class="s">card spends from 18 Dec</div>`:""}</div></div>
-    ${C.credit>0?`<div class="note" style="text-align:left;margin:8px 0 0">${inr(C.credit)} paid more than the card spends recorded here.</div>`:""}
-    <button class="btn block" style="margin-top:12px" onclick="addFor('${CC_BILL}')">${ic("credit-card-pay")} Pay bill</button></div>`;
+    <div class="stat"><div class="k">Next bill amount</div><div class="v" style="color:var(--warn)">${inr(C.nextSoFar)}</div><div class="s">bill on ${dm(C.st2)} · pay by ${dm(C.due2)}${C.early>0?`<br>spent ${inr(C.unbilled)} − paid ${inr(C.early)}`:""}</div>${first&&!C.early?`<div class="s">card spends from 18 Dec</div>`:""}</div></div>
+    ${C.credit>0?`<div class="note" style="text-align:left;margin:8px 0 0">${inr(C.credit)} paid more than the card spends recorded here. It will come off your next card spends.</div>`:""}
+    <button class="btn block" style="margin-top:12px${canPay?"":";filter:grayscale(1);opacity:.4;cursor:not-allowed"}" ${canPay?"":"disabled"} onclick="addFor('${CC_BILL}')">${ic("credit-card-pay")} Pay bill</button></div>`;
 }
 // Loans tab
 function renderLoans(c){
