@@ -963,7 +963,7 @@ function tint(c){ return `background:${c}1f;border-color:${c}55;color:${isLight(
 function catBox(k){ return tint(CC(k)); }
 const FIXED = new Set(["Rent","EMI","Investments","Bills","Savings","Mutual Funds","PPF","FD","Gold Scheme","Loan Repayment","Borrowed Money","Credit Card Bill","LIC"]);
 const CC_FROM="Credit Card", CC_BILL="Credit Card Bill";
-// Card tile starts fresh: only card spends after CC_SINCE count. Bill payments up to CC_OLD_PAY were for the older bill, so they don't reduce the new one. No expense is changed.
+// Card tile starts fresh: only card spends on or after CC_SINCE count. Spends on the bill day go into the next bill. Bill payments up to CC_OLD_PAY were for the older bill, so they don't reduce the new one. No expense is changed.
 const CC_SINCE="2026-12-18", CC_OLD_PAY="2027-01-02";
 const SAVE_CATS = ["Savings","Mutual Funds","PPF","FD","Gold Scheme"];
 const INS_CATS = ["LIC"];
@@ -2413,7 +2413,7 @@ function renderFrom(){
 function fromBalNow(){ let b=potBal(eFrom); if(editing){ const o=(months[editing.ym]?.expenses||[]).find(x=>x.id===editing.id); if(o && o.from===eFrom) b+=o.amt; } return b; }
 function fromWarn(){
   const n=$("#eFromNote"); if(!eFrom){ n.textContent=""; n.style.color=""; return; }
-  if(eFrom===CC_FROM){ const C0=ccStats(); let d=C0.curDue+C0.nextSoFar; if(editing){ const o=(months[editing.ym]?.expenses||[]).find(x=>x.id===editing.id); if(o && o.from===CC_FROM && o.date>CC_SINCE) d=Math.max(0,d-o.amt); } const a=$("#eDate").value>CC_SINCE?(+$("#eAmt").value||0):0;
+  if(eFrom===CC_FROM){ const C0=ccStats(); let d=C0.curDue+C0.nextSoFar; if(editing){ const o=(months[editing.ym]?.expenses||[]).find(x=>x.id===editing.id); if(o && o.from===CC_FROM && o.date>=CC_SINCE) d=Math.max(0,d-o.amt); } const a=$("#eDate").value>=CC_SINCE?(+$("#eAmt").value||0):0;
     n.textContent=`Won't reduce your salary — added to your credit card dues (${inr(d+a)} after this). Pay the bill later under the Credit Card Bill category.`; n.style.color=""; return; }
   const bal=fromBalNow(), a=+$("#eAmt").value||0;
   if(a>bal){ n.textContent=`Only ${inr(bal)} in ${eFrom} — this would take it to ${inr(bal-a)}. Update the ${eFrom} balance first if it's higher.`; n.style.color="var(--warn)"; }
@@ -3133,7 +3133,7 @@ function ccDates(){ const S=ST(), t=todayStr(), y=+t.slice(0,4), m=+t.slice(5,7)
 function ccStats(ym){
   const start=0, D=ccDates(); let spent=0, paid=0, mSpent=0, mPaid=0, billedSp=0;
   Object.entries(months).forEach(([k,m])=>(m?.expenses||[]).forEach(e=>{ const a=+e.amt||0;
-    if(e.from===CC_FROM && e.date>CC_SINCE){ spent+=a; if(k===ym) mSpent+=a; if(e.date<=D.st) billedSp+=a; }
+    if(e.from===CC_FROM && e.date>=CC_SINCE){ spent+=a; if(k===ym) mSpent+=a; if(e.date<D.st) billedSp+=a; }
     if(e.cat===CC_BILL && e.date>CC_OLD_PAY){ paid+=a; if(k===ym) mPaid+=a; } }));
   const billed=start+billedSp, curDue=Math.max(0,billed-paid), credit=Math.max(0,paid-billed), unbilled=spent-billedSp, nextSoFar=Math.max(0,unbilled-credit);
   return {start, spent, paid, due:start+spent-paid, mSpent, mPaid, billed, curDue, nextSoFar, credit:Math.max(0,credit-unbilled), ...D, overdue: curDue>0 && todayStr()>D.due};
@@ -3143,7 +3143,7 @@ function renderCC(){
   const dl=dayDiff(todayStr(),C.due);
   el.innerHTML=`<div class="card"><h4>${ic("credit-card")} Credit card</h4>
     <div class="sgrid"${first?` style="grid-template-columns:1fr"`:""}>${first?"":`<div class="stat ${C.overdue?"over":""}"><div class="k">Current bill · ${fmtD(C.st,{day:"numeric",month:"short"})}</div><div class="v">${C.curDue>0?inr(C.curDue):"Paid ✓"}</div><div class="s">${C.curDue>0?(C.overdue?`<b style="color:var(--danger)">Overdue since ${fmtD(C.due,{day:"numeric",month:"short"})}</b>`:`pay by ${fmtD(C.due,{day:"numeric",month:"short"})} · ${dl} day${dl==1?"":"s"}`):`was due ${fmtD(C.due,{day:"numeric",month:"short"})}`}</div></div>`}
-    <div class="stat"><div class="k">Next bill so far</div><div class="v" style="color:var(--warn)">${inr(C.nextSoFar)}</div><div class="s">bill on ${fmtD(C.st2,{day:"numeric",month:"short"})} · pay by ${fmtD(C.due2,{day:"numeric",month:"short"})}</div>${first?`<div class="s">card spends from 19 Dec</div>`:""}</div></div>
+    <div class="stat"><div class="k">Next bill so far</div><div class="v" style="color:var(--warn)">${inr(C.nextSoFar)}</div><div class="s">bill on ${fmtD(C.st2,{day:"numeric",month:"short"})} · pay by ${fmtD(C.due2,{day:"numeric",month:"short"})}</div>${first?`<div class="s">card spends from 18 Dec</div>`:""}</div></div>
     ${C.credit>0?`<div class="note" style="text-align:left;margin:8px 0 0">${inr(C.credit)} paid more than the card spends recorded here.</div>`:""}
     <button class="btn block" style="margin-top:12px" onclick="addFor('${CC_BILL}')">${ic("credit-card-pay")} Pay bill</button></div>`;
 }
@@ -3576,7 +3576,7 @@ function renderSettings(){ const el=$("#setCard"); if(!el) return; const S=ST(),
 function togAlert(k){ const S=ST(); setST({alerts:{...S.alerts,[k]:S.alerts[k]?0:1}}); render(); }
 function setLow(){ openForm(`${ic("alert-triangle")} Low-balance warning`,`<input class="amt" id="fmLow" type="text" inputmode="decimal" autocomplete="off" value="${ST().lowLimit}"><p class="note" style="text-align:left">From the 1st to the 24th, the Remaining card turns red when it drops to this amount or less.</p>`,()=>{ const v=+$("#fmLow").value; if(!(v>0)) return badAmt("#fmLow"); setST({lowLimit:Math.round(v)}); closeSheets(); render(); toast("Saved"); }); }
 function setCC(){ const S=ST(), opts=sel=>Array.from({length:28},(_,i)=>i+1).map(d=>`<option value="${d}" ${d==sel?"selected":""}>${ord(d)}</option>`).join("");
-  openForm(`${ic("credit-card")} Credit card bill`,`<div class="two"><div><label>Bill made on</label><select id="fmBill">${opts(S.ccBill)}</select></div><div><label>Pay by (next month)</label><select id="fmDue">${opts(S.ccDue)}</select></div></div><p class="note" style="text-align:left">Card spends up to the bill day go into that bill. Anything after it goes into the next bill.</p>`,()=>{ setST({ccBill:+$("#fmBill").value, ccDue:+$("#fmDue").value}); closeSheets(); render(); toast("Saved"); }); }
+  openForm(`${ic("credit-card")} Credit card bill`,`<div class="two"><div><label>Bill made on</label><select id="fmBill">${opts(S.ccBill)}</select></div><div><label>Pay by (next month)</label><select id="fmDue">${opts(S.ccDue)}</select></div></div><p class="note" style="text-align:left">Card spends before the bill day go into that bill. Spends on the bill day or later go into the next bill.</p>`,()=>{ setST({ccBill:+$("#fmBill").value, ccDue:+$("#fmDue").value}); closeSheets(); render(); toast("Saved"); }); }
 // PPF setup
 function openPPF(){ const p=ppfCfg()||{}, r=(p.rates&&p.rates.length?p.rates[p.rates.length-1]:{r:7.1,from:"2000-01-01"});
   const deps=(p.deps||[]).slice().sort((a,b)=>a.d.localeCompare(b.d));
