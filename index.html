@@ -3131,19 +3131,24 @@ function ccDates(){ const S=ST(), t=todayStr(), y=+t.slice(0,4), m=+t.slice(5,7)
   const st2=addMonths(st,1), n2=new Date(+st2.slice(0,4),+st2.slice(5,7),1), due2=clamp(n2.getFullYear(),n2.getMonth()+1,S.ccDue);
   return {st,due,st2,due2}; }
 function ccStats(ym){
-  const start=0, D=ccDates(); let spent=0, paid=0, mSpent=0, mPaid=0, billedSp=0;
+  const start=0, D=ccDates(); let spent=0, paid=0, mSpent=0, mPaid=0, billedSp=0, lastPaid=0, lastOn="", cyc=0; const prev=addMonths(D.st,-1);
   Object.entries(months).forEach(([k,m])=>(m?.expenses||[]).forEach(e=>{ const a=+e.amt||0;
-    if(e.from===CC_FROM && e.date>=CC_SINCE){ spent+=a; if(k===ym) mSpent+=a; if(e.date<D.st) billedSp+=a; }
+    if(e.from===CC_FROM && e.date>=CC_SINCE){ spent+=a; if(k===ym) mSpent+=a; if(e.date<D.st){ billedSp+=a; if(e.date>=prev) cyc+=a; } }
+    if(e.cat===CC_BILL && e.date>=D.st){ lastPaid+=a; if(e.date>lastOn) lastOn=e.date; } // paid since the last bill was made (display only)
     if(e.cat===CC_BILL && e.date>CC_OLD_PAY){ paid+=a; if(k===ym) mPaid+=a; } }));
   const billed=start+billedSp, curDue=Math.max(0,billed-paid), credit=Math.max(0,paid-billed), unbilled=spent-billedSp, nextSoFar=Math.max(0,unbilled-credit);
-  return {start, spent, paid, due:start+spent-paid, mSpent, mPaid, billed, curDue, nextSoFar, credit:Math.max(0,credit-unbilled), ...D, overdue: curDue>0 && todayStr()>D.due};
+  return {start, spent, paid, due:start+spent-paid, mSpent, mPaid, billed, lastPaid, lastOn, cyc, curDue, nextSoFar, credit:Math.max(0,credit-unbilled), ...D, overdue: curDue>0 && todayStr()>D.due};
 }
 function renderCC(){
   const el=$("#ccCard"); if(!el) return; const C=ccStats(cur), first=C.st<=CC_SINCE; // first: no bill has been made since the fresh start
-  const dl=dayDiff(todayStr(),C.due);
+  const dl=dayDiff(todayStr(),C.due), dm=d=>fmtD(d,{day:"numeric",month:"short"}), box=(k,v,t,c="")=>`<div class="stat ${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${t}</div></div>`;
+  // unpaid bill → "Current bill"; once paid → "Last bill paid" with the amount and date
+  const left = C.curDue>0 ? box(`Current bill · ${dm(C.st)}`,inr(C.curDue),C.overdue?`<b style="color:var(--danger)">Overdue since ${dm(C.due)}</b>`:`pay by ${dm(C.due)} · ${dl} day${dl==1?"":"s"}`,C.overdue?"over":"")
+    : C.lastPaid>0 ? box("Last bill paid",`<span style="color:var(--good)">${inr(C.lastPaid)} ✓</span>`,`paid on ${dm(C.lastOn)}<br>bill of ${dm(C.st)}`)
+    : first ? "" : C.cyc>0 ? box("Last bill paid",`<span style="color:var(--good)">${inr(C.cyc)} ✓</span>`,`bill of ${dm(C.st)}`) : box("Last bill","No dues",`bill of ${dm(C.st)}`);
   el.innerHTML=`<div class="card"><h4>${ic("credit-card")} Credit card</h4>
-    <div class="sgrid"${first?` style="grid-template-columns:1fr"`:""}>${first?"":`<div class="stat ${C.overdue?"over":""}"><div class="k">Current bill · ${fmtD(C.st,{day:"numeric",month:"short"})}</div><div class="v">${C.curDue>0?inr(C.curDue):"Paid ✓"}</div><div class="s">${C.curDue>0?(C.overdue?`<b style="color:var(--danger)">Overdue since ${fmtD(C.due,{day:"numeric",month:"short"})}</b>`:`pay by ${fmtD(C.due,{day:"numeric",month:"short"})} · ${dl} day${dl==1?"":"s"}`):`was due ${fmtD(C.due,{day:"numeric",month:"short"})}`}</div></div>`}
-    <div class="stat"><div class="k">Next bill so far</div><div class="v" style="color:var(--warn)">${inr(C.nextSoFar)}</div><div class="s">bill on ${fmtD(C.st2,{day:"numeric",month:"short"})} · pay by ${fmtD(C.due2,{day:"numeric",month:"short"})}</div>${first?`<div class="s">card spends from 18 Dec</div>`:""}</div></div>
+    <div class="sgrid"${left?"":` style="grid-template-columns:1fr"`}>${left}
+    <div class="stat"><div class="k">Next bill amount</div><div class="v" style="color:var(--warn)">${inr(C.nextSoFar)}</div><div class="s">bill on ${fmtD(C.st2,{day:"numeric",month:"short"})} · pay by ${fmtD(C.due2,{day:"numeric",month:"short"})}</div>${first?`<div class="s">card spends from 18 Dec</div>`:""}</div></div>
     ${C.credit>0?`<div class="note" style="text-align:left;margin:8px 0 0">${inr(C.credit)} paid more than the card spends recorded here.</div>`:""}
     <button class="btn block" style="margin-top:12px" onclick="addFor('${CC_BILL}')">${ic("credit-card-pay")} Pay bill</button></div>`;
 }
