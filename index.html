@@ -941,15 +941,15 @@ html:has(body.hasBg){background:#0b0904!important}body.hasBg,body.hasBg:has(#v-h
 const CATS = [
   ["Food","🍛"],["Groceries","🛒"],["Rent","🏠"],["Bills","💡"],["Transport","🛺"],
   ["Shopping","🛍️"],["EMI","🏦"],["Health","💊"],["Family","👨‍👩‍👧"],["Fun","🎬"],
-  ["Investments","📈"],["Savings","🐷"],["Mutual Funds","📊"],["PPF","🏛️"],["FD","🔒"],["Gold Scheme","🪙"],["Loan Repayment","💰"],["Borrowed Money","🤝"],["Credit Card Bill","💳"],["LIC","🛡️"],["Baby","👶"],["Smoke","🚬"],["Alcohol","🍺"],["Other","📦"]
+  ["Investments","📈"],["Savings","🐷"],["Mutual Funds","📊"],["PPF","🏛️"],["FD","🔒"],["Gold Scheme","🪙"],["Loan Repayment","💰"],["Borrowed Money","🤝"],["Credit Card Bill","💳"],["Credit Card","💳"],["LIC","🛡️"],["Baby","👶"],["Smoke","🚬"],["Alcohol","🍺"],["Other","📦"]
 ];
 const ICON = Object.fromEntries(CATS);
 const SVGI = {
   "pin":'<path d="M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5 -1.5l1.5 -4l4 -4"/><path d="M9 15l-4.5 4.5"/><path d="M14.5 4l5.5 5.5"/>',
   "file-text":'<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 9h1M9 13h6M9 17h6"/>',"alert-triangle": "<path d=\"M12 9v4\"/> <path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0\"/> <path d=\"M12 16h.01\"/>", "baby-carriage": "<path d=\"M6 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M16 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M2 5h2.5l1.632 4.897a6 6 0 0 0 5.693 4.103h2.675a5.5 5.5 0 0 0 0 -11h-.5v6\"/> <path d=\"M6 9h14\"/> <path d=\"M9 17l1 -3\"/> <path d=\"M16 14l1 3\"/>", "ban": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/> <path d=\"M5.7 5.7l12.6 12.6\"/>", "bell": "<path d=\"M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6\"/> <path d=\"M9 17v1a3 3 0 0 0 6 0v-1\"/>", "box": "<path d=\"M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5\"/> <path d=\"M12 12l8 -4.5\"/> <path d=\"M12 12l0 9\"/> <path d=\"M12 12l-8 -4.5\"/>", "building-bank": "<path d=\"M3 21l18 0\"/> <path d=\"M3 10l18 0\"/> <path d=\"M5 6l7 -3l7 3\"/> <path d=\"M4 10l0 11\"/> <path d=\"M20 10l0 11\"/> <path d=\"M8 14l0 3\"/> <path d=\"M12 14l0 3\"/> <path d=\"M16 14l0 3\"/>", "bulb": "<path d=\"M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7\"/> <path d=\"M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3\"/> <path d=\"M9.7 17l4.6 0\"/>", "calculator": "<path d=\"M4 5a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -14\"/> <path d=\"M8 8a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1v1a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1l0 -1\"/> <path d=\"M8 14l0 .01\"/> <path d=\"M12 14l0 .01\"/> <path d=\"M16 14l0 .01\"/> <path d=\"M8 17l0 .01\"/> <path d=\"M12 17l0 .01\"/> <path d=\"M16 17l0 .01\"/>", "calendar-event": "<path d=\"M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"/> <path d=\"M16 3l0 4\"/> <path d=\"M8 3l0 4\"/> <path d=\"M4 11l16 0\"/> <path d=\"M8 15h2v2h-2l0 -2\"/>", "car": "<path d=\"M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5\"/>", "cash": "<path d=\"M7 15h-3a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v3\"/> <path d=\"M7 10a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -8\"/> <path d=\"M12 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/>", "chart-bar": "<path d=\"M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6\"/> <path d=\"M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10\"/> <path d=\"M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14\"/> <path d=\"M4 20h14\"/>", "chart-line": "<path d=\"M4 19l16 0\"/> <path d=\"M4 15l4 -6l4 2l4 -5l4 4\"/>", "check": "<path d=\"M5 12l5 5l10 -10\"/>", "circle-check": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/> <path d=\"M9 12l2 2l4 -4\"/>", "circle-plus": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/> <path d=\"M9 12h6\"/> <path d=\"M12 9v6\"/>", "circle-x": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/> <path d=\"M10 10l4 4m0 -4l-4 4\"/>", "coin": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/> <path d=\"M14.8 9a2 2 0 0 0 -1.8 -1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1 -1.8 -1\"/> <path d=\"M12 7v10\"/>", "confetti": "<path d=\"M4 5h2\"/> <path d=\"M5 4v2\"/> <path d=\"M11.5 4l-.5 2\"/> <path d=\"M18 5h2\"/> <path d=\"M19 4v2\"/> <path d=\"M15 9l-1 1\"/> <path d=\"M18 13l2 -.5\"/> <path d=\"M18 19h2\"/> <path d=\"M19 18v2\"/> <path d=\"M14 16.518l-6.518 -6.518l-4.39 9.58a1 1 0 0 0 1.329 1.329l9.579 -4.39\"/>", "database": "<path d=\"M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0\"/> <path d=\"M4 6v6a8 3 0 0 0 16 0v-6\"/> <path d=\"M4 12v6a8 3 0 0 0 16 0v-6\"/>", "device-floppy": "<path d=\"M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2\"/> <path d=\"M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M14 4l0 4l-6 0l0 -4\"/>", "download": "<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\"/> <path d=\"M7 11l5 5l5 -5\"/> <path d=\"M12 4l0 12\"/>", "file-certificate": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/> <path d=\"M5 8v-3a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5\"/> <path d=\"M3 14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/> <path d=\"M4.5 17l-1.5 5l3 -1.5l3 1.5l-1.5 -5\"/>", "folder": "<path d=\"M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2\"/>", "folder-open": "<path d=\"M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2\"/>", "glass-full": "<path d=\"M8 21l8 0\"/> <path d=\"M12 15l0 6\"/> <path d=\"M17 3l1 7c0 3.012 -2.686 5 -6 5s-6 -1.988 -6 -5l1 -7h10\"/> <path d=\"M6 10a5 5 0 0 1 6 0a5 5 0 0 0 6 0\"/>", "heart-handshake": "<path d=\"M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572\"/> <path d=\"M12 6l-3.293 3.293a1 1 0 0 0 0 1.414l.543 .543c.69 .69 1.81 .69 2.5 0l1 -1a3.182 3.182 0 0 1 4.5 0l2.25 2.25\"/> <path d=\"M12.5 15.5l2 2\"/> <path d=\"M15 13l2 2\"/>", "heartbeat": "<path d=\"M19.5 13.572l-7.5 7.428l-2.896 -2.868m-6.117 -8.104a5 5 0 0 1 9.013 -3.022a5 5 0 1 1 7.5 6.572\"/> <path d=\"M3 13h2l2 3l2 -6l1 3h3\"/>", "home": "<path d=\"M5 12l-2 0l9 -9l9 9l-2 0\"/> <path d=\"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7\"/> <path d=\"M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6\"/>", "info-circle": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/> <path d=\"M12 9h.01\"/> <path d=\"M11 12h1v4h1\"/>", "lock": "<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6\"/> <path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0\"/> <path d=\"M8 11v-4a4 4 0 1 1 8 0v4\"/>", "lock-open": "<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -6\"/> <path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/> <path d=\"M8 11v-5a4 4 0 0 1 8 0\"/>", "movie": "<path d=\"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"/> <path d=\"M8 4l0 16\"/> <path d=\"M16 4l0 16\"/> <path d=\"M4 8l4 0\"/> <path d=\"M4 16l4 0\"/> <path d=\"M4 12l16 0\"/> <path d=\"M16 8l4 0\"/> <path d=\"M16 16l4 0\"/>", "pencil": "<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\"/> <path d=\"M13.5 6.5l4 4\"/>", "pig-money": "<path d=\"M15 11v.01\"/> <path d=\"M5.173 8.378a3 3 0 1 1 4.656 -1.377\"/> <path d=\"M16 4v3.803a6.019 6.019 0 0 1 2.658 3.197h1.341a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-1.342c-.336 .95 -.907 1.8 -1.658 2.473v2.027a1.5 1.5 0 0 1 -3 0v-.583a6.04 6.04 0 0 1 -1 .083h-4a6.04 6.04 0 0 1 -1 -.083v.583a1.5 1.5 0 0 1 -3 0v-2l0 -.027a6 6 0 0 1 4 -10.473h2.5l4.5 -3\"/>", "player-pause": "<path d=\"M6 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12\"/> <path d=\"M14 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12\"/>", "player-play": "<path d=\"M7 4v16l13 -8l-13 -8\"/>", "plus": "<path d=\"M12 5l0 14\"/> <path d=\"M5 12l14 0\"/>", "search": "<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/> <path d=\"M21 21l-6 -6\"/>", "shield-check": "<path d=\"M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06\"/> <path d=\"M15 19l2 2l4 -4\"/>", "shopping-bag": "<path d=\"M6.331 8h11.339a2 2 0 0 1 1.977 2.304l-1.255 8.152a3 3 0 0 1 -2.966 2.544h-6.852a3 3 0 0 1 -2.965 -2.544l-1.255 -8.152a2 2 0 0 1 1.977 -2.304\"/> <path d=\"M9 11v-5a3 3 0 0 1 6 0v5\"/>", "shopping-cart": "<path d=\"M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M17 17h-11v-14h-2\"/> <path d=\"M6 5l14 1l-1 7h-13\"/>", "smoking": "<path d=\"M3 14a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1l0 -2\"/> <path d=\"M8 13l0 4\"/> <path d=\"M16 5v.5a2 2 0 0 0 2 2a2 2 0 0 1 2 2v.5\"/>", "stethoscope": "<path d=\"M6 4h-1a2 2 0 0 0 -2 2v3.5a5.5 5.5 0 0 0 11 0v-3.5a2 2 0 0 0 -2 -2h-1\"/> <path d=\"M8 15a6 6 0 1 0 12 0v-3\"/> <path d=\"M11 3v2\"/> <path d=\"M6 3v2\"/> <path d=\"M18 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/>", "tools-kitchen-2": "<path d=\"M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12m0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3\"/>", "trash": "<path d=\"M4 7l16 0\"/> <path d=\"M10 11l0 6\"/> <path d=\"M14 11l0 6\"/> <path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\"/> <path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\"/>", "trending-up": "<path d=\"M3 17l6 -6l4 4l8 -8\"/> <path d=\"M14 7l7 0l0 7\"/>", "users": "<path d=\"M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/> <path d=\"M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2\"/> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/> <path d=\"M21 21v-2a4 4 0 0 0 -3 -3.85\"/>", "wallet": "<path d=\"M17 8v-3a1 1 0 0 0 -1 -1h-10a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1 -1 1h-12a2 2 0 0 1 -2 -2v-12\"/> <path d=\"M20 12v4h-4a2 2 0 0 1 0 -4h4\"/>", "x": "<path d=\"M18 6l-12 12\"/> <path d=\"M6 6l12 12\"/>"};
-const CAT_IC = {"Credit Card Bill": "credit-card-pay", "Food": "tools-kitchen-2", "Groceries": "shopping-cart", "Rent": "home", "Bills": "bulb", "Transport": "car", "Shopping": "shopping-bag", "EMI": "building-bank", "Health": "heartbeat", "Family": "users", "Fun": "movie", "Investments": "trending-up", "Savings": "pig-money", "Mutual Funds": "chart-line", "PPF": "file-certificate", "FD": "lock", "Gold Scheme": "coin", "Loan Repayment": "cash", "Borrowed Money": "heart-handshake", "LIC": "shield-check", "Health Insurance": "stethoscope", "Baby": "baby-carriage", "Smoke": "smoking", "Alcohol": "glass-full", "Other": "box"};
+const CAT_IC = {"Credit Card Bill": "credit-card-pay", "Credit Card": "credit-card", "Food": "tools-kitchen-2", "Groceries": "shopping-cart", "Rent": "home", "Bills": "bulb", "Transport": "car", "Shopping": "shopping-bag", "EMI": "building-bank", "Health": "heartbeat", "Family": "users", "Fun": "movie", "Investments": "trending-up", "Savings": "pig-money", "Mutual Funds": "chart-line", "PPF": "file-certificate", "FD": "lock", "Gold Scheme": "coin", "Loan Repayment": "cash", "Borrowed Money": "heart-handshake", "LIC": "shield-check", "Health Insurance": "stethoscope", "Baby": "baby-carriage", "Smoke": "smoking", "Alcohol": "glass-full", "Other": "box"};
 function ic(n){ return `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVGI[n]||SVGI.box}</svg>`; }
-const CAT_COL = {"Credit Card Bill": "#38bdf8", "Food": "#ff9f43", "Groceries": "#a3e635", "Rent": "#f472b6", "Bills": "#facc15", "Transport": "#5ea8ff", "Shopping": "#c084fc", "EMI": "#94a3b8", "Health": "#f87171", "Family": "#fda4af", "Fun": "#e879f9", "Investments": "#34d399", "Savings": "#2ee08a", "Mutual Funds": "#22d3ee", "PPF": "#60a5fa", "FD": "#818cf8", "Gold Scheme": "#ffc83d", "Loan Repayment": "#fbbf24", "Borrowed Money": "#fdba74", "LIC": "#38bdf8", "Health Insurance": "#2dd4bf", "Baby": "#f9a8d4", "Smoke": "#a8a29e", "Alcohol": "#fb7185", "Other": "#cbd5e1"};
+const CAT_COL = {"Credit Card Bill": "#38bdf8", "Credit Card": "#7dd3fc", "Food": "#ff9f43", "Groceries": "#a3e635", "Rent": "#f472b6", "Bills": "#facc15", "Transport": "#5ea8ff", "Shopping": "#c084fc", "EMI": "#94a3b8", "Health": "#f87171", "Family": "#fda4af", "Fun": "#e879f9", "Investments": "#34d399", "Savings": "#2ee08a", "Mutual Funds": "#22d3ee", "PPF": "#60a5fa", "FD": "#818cf8", "Gold Scheme": "#ffc83d", "Loan Repayment": "#fbbf24", "Borrowed Money": "#fdba74", "LIC": "#38bdf8", "Health Insurance": "#2dd4bf", "Baby": "#f9a8d4", "Smoke": "#a8a29e", "Alcohol": "#fb7185", "Other": "#cbd5e1"};
 const CC = k => CAT_COL[k] || "#cbd5e1";
 CAT_IC["Money Lent"]="user-dollar"; CAT_COL["Money Lent"]="#ffc83d";
 Object.assign(SVGI,{"shopping-cart": "<path d=\"M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M17 17h-11v-14h-2\"/> <path d=\"M6 5l14 1l-1 7h-13\"/>"});
@@ -961,10 +961,10 @@ function CI(k){ return ic(CAT_IC[k]||"box").replace('class="i"', `class="i ci" s
 function isLight(){ return document.documentElement.getAttribute("data-theme")==="light"; }
 function tint(c){ return `background:${c}1f;border-color:${c}55;color:${isLight()?`color-mix(in srgb, ${c} 62%, #000)`:c}`; }
 function catBox(k){ return tint(CC(k)); }
-const FIXED = new Set(["Rent","EMI","Investments","Bills","Savings","Mutual Funds","PPF","FD","Gold Scheme","Loan Repayment","Borrowed Money","Credit Card Bill","LIC"]);
-const CC_FROM="Credit Card", CC_BILL="Credit Card Bill";
-// Card tile starts fresh: only card spends on or after CC_SINCE count. Spends on the bill day go into the next bill. Bill payments up to CC_OLD_PAY were for the older bill, so they don't reduce the new one. No expense is changed.
-const CC_SINCE="2026-12-18", CC_OLD_PAY="2027-01-02";
+const FIXED = new Set(["Rent","EMI","Investments","Bills","Savings","Mutual Funds","PPF","FD","Gold Scheme","Loan Repayment","Borrowed Money","Credit Card Bill","Credit Card","LIC"]);
+const CC_FROM="Credit Card", CC_BILL="Credit Card Bill", CC_CARD="Credit Card"; // categories: CC_BILL pays the last bill, CC_CARD pays recent card spends
+// Card tile starts fresh: only card spends on or after CC_SINCE count. Spends on the bill day go into the next bill. No expense is changed.
+const CC_SINCE="2026-12-18";
 const SAVE_CATS = ["Savings","Mutual Funds","PPF","FD","Gold Scheme"];
 const INS_CATS = ["LIC"];
 const LOAN_DEFAULT = 225000;
@@ -1693,7 +1693,7 @@ function addExpense({amount, category, note, date, lender, from, loan, month}){
   const ym = (month && month===shiftYM(ymOf(date),1)) ? month : ymOf(date);
   if(isLocked(ym)) throw new Error("That month is closed — past months can't be changed");
   const e = {id:uid(), amt:Math.round(amount*100)/100, cat:category, note:(note||"").slice(0,300), date, ts:Date.now()};
-  if(from && (SAVE_CATS.includes(from) || (from===CC_FROM && category!==CC_BILL)) && from!==category) e.from=from;
+  if(from && (SAVE_CATS.includes(from) || (from===CC_FROM && category!==CC_BILL && category!==CC_CARD)) && from!==category) e.from=from;
   if(category===LOAN_CAT){ const ids=loanList().map(L=>L.id); if(loan && ids.includes(loan)) e.loan=loan; else if(ids.length) e.loan=ids[0]; }
   if(category==="Borrowed Money" && lender){ const L=findLender(lender); if(L) e.lender=L; }
   M(ym).expenses.push(e); persist(ym); render();
@@ -1741,7 +1741,8 @@ const KW = {
   Shopping:["amazon","flipkart","myntra","ajio","meesho","nykaa","croma","reliance digital","clothes","shirt","shoes","dress","mall","gift","shopping"],
   "Borrowed Money":["paid back","pay back","repaid","repay","returned money","return money","borrowed","hand loan","owed","debt"],
   "Loan Repayment":["land loan","land emi","plot loan","plot emi","land repayment","land","loan repayment","loan payment","repaid loan","loan instalment","loan installment"],
-  "Credit Card Bill":["credit card bill","cc bill","card bill","credit card payment","card payment","credit card","hdfc card","icici card","sbi card","axis card","amex"],
+  "Credit Card Bill":["credit card bill","cc bill","card bill","credit card payment","card payment","hdfc card","icici card","sbi card","axis card","amex"],
+  "Credit Card":["credit card","card part payment","card early payment","credit card early","credit card advance"],
   EMI:["emi","loan","bajaj","home loan","car loan","personal loan"],
   Health:["medicine","medicines","medical","pharmacy","apollo","medplus","1mg","pharmeasy","netmeds","doctor","hospital","clinic","lab","blood test","scan","dentist","consultation","tablets","injection","vaccine","vaccination","gym","cult","yoga","protein","fitness"],
   Baby:["baby","diaper","diapers","pampers","huggies","mamypoko","firstcry","cerelac","formula","nan pro","lactogen","baby food","wipes","daycare","creche","toys","pediatrician","baby clothes"],
@@ -2405,14 +2406,14 @@ $("#brSave").onclick=()=>{ const a=+$("#brAmt").value, n=$("#brName").value.trim
   const nm=addBorrowed(n,a,$("#brDate").value,$("#brNote").value); closeSheets(); toast(`Borrowed ${inr(a)} from ${nm} — not counted in salary`); };
 let eFrom="";
 function renderFrom(){
-  if(eFrom===CC_FROM && eCat===CC_BILL) eFrom="";
-  $("#eFrom").innerHTML = [["",ic("wallet"),"Salary"],...(eCat===CC_BILL?[]:[[CC_FROM,ic("credit-card"),"Credit card"]]),...SAVE_CATS.map(k=>[k,CI(k),k])].filter(([k])=>k!==eCat)
+  const isCC=eCat===CC_BILL||eCat===CC_CARD; if(eFrom===CC_FROM && isCC) eFrom="";
+  $("#eFrom").innerHTML = [["",ic("wallet"),"Salary"],...(isCC?[]:[[CC_FROM,ic("credit-card"),"Credit card"]]),...SAVE_CATS.map(k=>[k,CI(k),k])].filter(([k])=>k!==eCat)
     .map(([k,i,l])=>`<button class="chip ${k===eFrom?"on":""}" data-f="${k}">${i} ${l}</button>`).join("");
   fromWarn();
 }
 function fromBalNow(){ let b=potBal(eFrom); if(editing){ const o=(months[editing.ym]?.expenses||[]).find(x=>x.id===editing.id); if(o && o.from===eFrom) b+=o.amt; } return b; }
 function fromWarn(){
-  const n=$("#eFromNote"); if(!eFrom){ n.textContent=""; n.style.color=""; return; }
+  const n=$("#eFromNote"); if(!eFrom){ n.textContent=eCat===CC_BILL?"Pays your last generated card bill.":eCat===CC_CARD?"Early payment: reduces your recent card spends, before the next bill.":""; n.style.color=""; return; }
   if(eFrom===CC_FROM){ const C0=ccStats(); let d=C0.curDue+C0.nextSoFar; if(editing){ const o=(months[editing.ym]?.expenses||[]).find(x=>x.id===editing.id); if(o && o.from===CC_FROM && o.date>=CC_SINCE) d=Math.max(0,d-o.amt); } const a=$("#eDate").value>=CC_SINCE?(+$("#eAmt").value||0):0;
     n.textContent=`Won't reduce your salary — added to your credit card dues (${inr(d+a)} after this). Pay the bill later under the Credit Card Bill category.`; n.style.color=""; return; }
   const bal=fromBalNow(), a=+$("#eAmt").value||0;
@@ -2657,7 +2658,7 @@ function mergeExpense(e, inYM){
   if(m.expenses.some(x=>(e.id && x.id===e.id) || (sig(x)===es && (et===null || tm(x.ts)===et)))) return false;
   if(e.cat==="Land Loan"){ e={...e, cat:LOAN_CAT, loan:e.loan||"land"}; }
   const x={id:(e.id && /^[a-z0-9]{6,20}$/i.test(e.id) && !Object.values(months).some(mm=>(mm?.expenses||[]).some(y=>y.id===e.id)))?e.id:uid(), amt:Math.round(+e.amt*100)/100, cat:ICON[e.cat]?e.cat:"Other", note:String(e.note||"").slice(0,300), date:e.date, ts:e.ts||Date.now()}; if(e.ets) x.ets=e.ets; if(e.bkind) x.bkind=e.bkind;
-  if(e.from && (SAVE_CATS.includes(e.from) || (e.from==="Credit Card" && x.cat!=="Credit Card Bill"))) x.from=e.from; if(e.lender) x.lender=String(e.lender).slice(0,40); if(e.loan) x.loan=String(e.loan).slice(0,40); if(e.fp && /^[a-z0-9]{4,30}$/i.test(e.fp)) x.fp=e.fp;
+  if(e.from && (SAVE_CATS.includes(e.from) || (e.from==="Credit Card" && x.cat!=="Credit Card Bill" && x.cat!=="Credit Card"))) x.from=e.from; if(e.lender) x.lender=String(e.lender).slice(0,40); if(e.loan) x.loan=String(e.loan).slice(0,40); if(e.fp && /^[a-z0-9]{4,30}$/i.test(e.fp)) x.fp=e.fp;
   m.expenses.push(x);
   return true;
 }
@@ -3130,31 +3131,35 @@ function ccDates(){ const S=ST(), t=todayStr(), y=+t.slice(0,4), m=+t.slice(5,7)
   const nx=new Date(+st.slice(0,4),+st.slice(5,7),1), due=clamp(nx.getFullYear(),nx.getMonth()+1,S.ccDue);
   const st2=addMonths(st,1), n2=new Date(+st2.slice(0,4),+st2.slice(5,7),1), due2=clamp(n2.getFullYear(),n2.getMonth()+1,S.ccDue);
   return {st,due,st2,due2}; }
-function ccStats(ym){
-  const D=ccDates(), prev=addMonths(D.st,-1); let spent=0, billed=0, cyc=0, oldPaid=0, oldOn="", mSpent=0, mPaid=0; const pays=[];
-  Object.entries(months).forEach(([k,m])=>(m?.expenses||[]).forEach(e=>{ const a=+e.amt||0;
-    if(e.from===CC_FROM && e.date>=CC_SINCE){ spent+=a; if(k===ym) mSpent+=a; if(e.date<D.st){ billed+=a; if(e.date>=prev) cyc+=a; } }
-    if(e.cat===CC_BILL && e.date>=CC_SINCE){ if(k===ym) mPaid+=a;
-      if(e.date<=CC_OLD_PAY){ oldPaid+=a; if(e.date>oldOn) oldOn=e.date; } else pays.push([e.date,a]); } }));
-  pays.sort((a,b)=>a[0].localeCompare(b[0]));
-  // payments clear the oldest dues first; anything paid before a bill is made comes off that next bill
-  const sum=L=>L.reduce((x,p)=>x+p[1],0), paid=sum(pays), before=sum(pays.filter(p=>p[0]<D.st)), dueAt=Math.max(0,billed-before);
-  let run=0, lastOn=""; for(const [d,a] of pays){ if(d<D.st) continue; if(run>=dueAt) break; run+=a; lastOn=d; }
-  const unbilled=spent-billed, curDue=Math.max(0,billed-paid), over=Math.max(0,paid-billed), nextSoFar=Math.max(0,unbilled-over);
-  return {spent, paid, mSpent, mPaid, billed, cyc, dueAt, lastOn, oldPaid, oldOn, unbilled, curDue, nextSoFar, early:Math.min(over,unbilled), credit:Math.max(0,over-unbilled), ...D, overdue: curDue>0 && todayStr()>D.due};
+function ccStats(){
+  const D=ccDates(), S=[], B=[], E=[], t=L=>L.reduce((x,p)=>x+p[1],0);
+  Object.values(months).forEach(m=>(m?.expenses||[]).forEach(e=>{ if(!(e.date>=CC_SINCE)) return; const p=[e.date,+e.amt||0];
+    if(e.from===CC_FROM) S.push(p); else if(e.cat===CC_BILL) B.push(p); else if(e.cat===CC_CARD) E.push(p); }));
+  B.sort((a,b)=>a[0].localeCompare(b[0]));
+  // go bill by bill: "Credit Card Bill" pays the bill already made, "Credit Card" pays the spends of the running month; any extra carries forward
+  const cuts=[]; for(let d=D.st; d>CC_SINCE; d=addMonths(d,-1)) cuts.unshift(d); cuts.unshift(CC_SINCE);
+  let out=0, credit=0, last={spent:0,early:0,carry:0}, R={};
+  cuts.forEach((from,i)=>{ const to=cuts[i+1]||"9999", inC=p=>p[0]>=from && p[0]<to, sp=t(S.filter(inC)), ea=t(E.filter(inC)), bills=B.filter(inC), bill=out; let on="";
+    bills.forEach(([d,a])=>{ if(!i){ on=d; return; } const x=Math.min(a,out); if(x>0) on=d; out-=x; credit+=a-x; }); // first month: these paid the bill made before the fresh start
+    const less=ea+credit, open=Math.max(0,sp-less);
+    if(i===cuts.length-1) R={first:!i, oldPaid:i?0:t(bills), lastOn:on, bill, last, spent:sp, early:Math.min(sp,less), curDue:out, nextSoFar:open, credit:Math.max(0,less-sp)};
+    else { last={spent:sp,early:Math.min(sp,less),carry:out}; credit=Math.max(0,less-sp); out+=open; } });
+  return {...R, ...D, overdue:R.curDue>0 && todayStr()>D.due};
 }
 function renderCC(){
-  const el=$("#ccCard"); if(!el) return; const C=ccStats(cur), first=C.st<=CC_SINCE; // first: no bill has been made since the fresh start
+  const el=$("#ccCard"); if(!el) return; const C=ccStats(), first=C.first; // first: no bill has been made since the fresh start
   const dl=dayDiff(todayStr(),C.due), dm=d=>fmtD(d,{day:"numeric",month:"short"}), box=(k,v,t,c="")=>`<div class="stat ${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${t}</div></div>`;
-  const ok=a=>`<span style="color:var(--good)">${inr(a)} ✓</span>`, pre=Math.max(0,C.cyc-C.dueAt);
+  const ok=a=>`<span style="color:var(--good)">${inr(a)} ✓</span>`, L=C.last, paidNow=C.bill-C.curDue;
+  const how=[L.early>0||paidNow>0?`spent ${inr(L.spent)}`:"",L.early>0?`− ${inr(L.early)} paid early`:"",paidNow>0&&C.curDue>0?`− ${inr(paidNow)} paid`:""].filter(Boolean).join(" ")+(L.carry>0?`<br>incl. ${inr(L.carry)} from earlier`:"");
   // unpaid bill → "Current bill"; once paid → "Last bill paid"
-  const left = C.curDue>0 ? box(`Current bill · ${dm(C.st)}`,inr(C.curDue),(C.overdue?`<b style="color:var(--danger)">Overdue since ${dm(C.due)}</b>`:`pay by ${dm(C.due)} · ${dl} day${dl==1?"":"s"}`)+(C.curDue<C.cyc?`<br>spent ${inr(C.cyc)} − paid ${inr(C.cyc-C.curDue)}`:C.curDue>C.cyc?`<br>incl. ${inr(C.curDue-C.cyc)} from earlier`:""),C.overdue?"over":"")
-    : first ? (C.oldPaid>0 ? box("Last bill paid",ok(C.oldPaid),`paid on ${dm(C.oldOn)}<br>bill of ${dm(C.st)}`) : "")
-    : Math.max(C.dueAt,C.cyc)>0 ? box("Last bill paid",ok(Math.max(C.dueAt,C.cyc)),`${C.lastOn?`paid on ${dm(C.lastOn)}`:"paid early"}<br>bill of ${dm(C.st)}${pre>0&&C.lastOn?`<br>incl. ${inr(pre)} paid early`:""}`) : box("Last bill","No dues",`bill of ${dm(C.st)}`);
+  const left = C.curDue>0 ? box(`Current bill · ${dm(C.st)}`,inr(C.curDue),(C.overdue?`<b style="color:var(--danger)">Overdue since ${dm(C.due)}</b>`:`pay by ${dm(C.due)} · ${dl} day${dl==1?"":"s"}`)+(how?`<br>${how}`:""),C.overdue?"over":"")
+    : first ? (C.oldPaid>0 ? box("Last bill paid",ok(C.oldPaid),`paid on ${dm(C.lastOn)}<br>bill of ${dm(C.st)}`) : "")
+    : C.bill>0 ? box("Last bill paid",ok(C.bill),`paid on ${dm(C.lastOn)}<br>bill of ${dm(C.st)}${L.early>0?`<br>+ ${inr(L.early)} paid early`:""}`)
+    : L.spent>0 ? box("Last bill paid",ok(L.spent),`paid early<br>bill of ${dm(C.st)}`) : box("Last bill","No dues",`bill of ${dm(C.st)}`);
   const canPay = C.curDue>0 || (first && !C.oldPaid); // greyed out once the bill is paid, until the next bill is made
   el.innerHTML=`<div class="card"><h4>${ic("credit-card")} Credit card</h4>
     <div class="sgrid"${left?"":` style="grid-template-columns:1fr"`}>${left}
-    <div class="stat"><div class="k">Next bill amount</div><div class="v" style="color:var(--warn)">${inr(C.nextSoFar)}</div><div class="s">bill on ${dm(C.st2)} · pay by ${dm(C.due2)}${C.early>0?`<br>spent ${inr(C.unbilled)} − paid ${inr(C.early)}`:""}</div>${first&&!C.early?`<div class="s">card spends from 18 Dec</div>`:""}</div></div>
+    <div class="stat"><div class="k">Next bill amount</div><div class="v" style="color:var(--warn)">${inr(C.nextSoFar)}</div><div class="s">bill on ${dm(C.st2)} · pay by ${dm(C.due2)}${C.early>0?`<br>spent ${inr(C.spent)} − ${inr(C.early)} paid early`:""}</div>${first&&!C.early?`<div class="s">card spends from 18 Dec</div>`:""}</div></div>
     ${C.credit>0?`<div class="note" style="text-align:left;margin:8px 0 0">${inr(C.credit)} paid more than the card spends recorded here. It will come off your next card spends.</div>`:""}
     <button class="btn block" style="margin-top:12px${canPay?"":";filter:grayscale(1);opacity:.4;cursor:not-allowed"}" ${canPay?"":"disabled"} onclick="addFor('${CC_BILL}')">${ic("credit-card-pay")} Pay bill</button></div>`;
 }
@@ -3292,7 +3297,8 @@ function overpayMsg(a){ const k=eCat;
   if(k==="Borrowed Money"){ const n=$("#eLender").value, x=borrowStats().people.find(p=>p.name===n); if(!x) return ""; const owed = BKIND==="int"&&x.I ? x.I.intDue : x.left; let mine=0;
     if(editing){ const o=(months[editing.ym]?.expenses||[]).find(e=>e.id===editing.id); if(o && o.cat===k && o.lender===n) mine=+o.amt; } if(a>owed+mine+0.5) return `That's more than you owe ${n} (${inr(owed+mine)}).`; }
   if(k===LOAN_CAT){ const id=$("#eLoan").value, L=loanList().find(x=>x.id===id); if(L){ const s=loanStats(id,nowYM()), I=loanInt(id), isInt=BKIND==="int"&&I; let mine=0; if(editing){ const o=(months[editing.ym]?.expenses||[]).find(e=>e.id===editing.id); if(o && o.cat===k && (o.bkind==="int")===!!isInt) mine=+o.amt; } const owed=isInt?I.intDue:s.left; if(a>owed+mine+0.5) return isInt?`That's more than the interest due on ${L.name} (${inr(owed+mine)}).`:`That's more than what's left on ${L.name} (${inr(owed+mine)}).`; } }
-  if(k===CC_BILL && $("#eDate").value>CC_OLD_PAY){ const C=ccStats(cur); let mine=0; if(editing){ const o=(months[editing.ym]?.expenses||[]).find(e=>e.id===editing.id); if(o && o.cat===k) mine=+o.amt; } const owed=C.curDue+C.nextSoFar+mine; if(owed>0 && a>owed+0.5) return `That's more than the card dues recorded here (${inr(owed)}).`; }
+  if(k===CC_BILL||k===CC_CARD){ const C=ccStats(), isB=k===CC_BILL; if(isB && C.first || $("#eDate").value<C.st) return ""; let mine=0; if(editing){ const o=(months[editing.ym]?.expenses||[]).find(e=>e.id===editing.id); if(o && o.cat===k && o.date>=C.st) mine=+o.amt; }
+    const owed=(isB?C.curDue:C.nextSoFar)+mine; if(a>owed+0.5) return isB ? (owed>0?`That's more than your last card bill (${inr(owed)}).`:"No card bill is due now. To pay recent card spends, choose Credit Card.") : `That's more than your recent card spends (${inr(owed)}).`; }
   return ""; }
 // interest calculator
 function openCalc(){ $("#icAmt").value=""; $("#icRate").value=""; $("#icM").value=""; $("#icD").value=""; $("#icFrom").value=""; $("#icTo").value=todayStr(); IC_MODE="md"; icRender(); openSheet("#calcSheet"); setTimeout(()=>$("#icAmt").focus(),150); }
@@ -3706,7 +3712,7 @@ window.addEventListener("popstate",()=>{ if(SHEET_HIST){ SHEET_HIST=false; _clos
 
 
 /* ---------- Planner: where to cut · monthly plan · this week ---------- */
-const PL_NONCONS = new Set([...SAVE_CATS,"LIC","Investments","Rent","EMI","Loan Repayment","Borrowed Money","Credit Card Bill","Money Lent"]);
+const PL_NONCONS = new Set([...SAVE_CATS,"LIC","Investments","Rent","EMI","Loan Repayment","Borrowed Money","Credit Card Bill","Credit Card","Money Lent"]);
 const PL_FLEX = new Set(["Food","Smoke","Alcohol","Shopping","Fun","Other","Groceries","Transport","Baby","Family","Health","Bills"]);
 const PL_CUTTABLE = new Set(["snacks","tea","shop","meat","smoke","drinks","meals"]);
 // kinds: [id, label, emoji, keywords]
