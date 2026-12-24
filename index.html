@@ -963,6 +963,8 @@ function tint(c){ return `background:${c}1f;border-color:${c}55;color:${isLight(
 function catBox(k){ return tint(CC(k)); }
 const FIXED = new Set(["Rent","EMI","Investments","Bills","Savings","Mutual Funds","PPF","FD","Gold Scheme","Loan Repayment","Borrowed Money","Credit Card Bill","LIC"]);
 const CC_FROM="Credit Card", CC_BILL="Credit Card Bill";
+// Card tile starts fresh: only card spends after CC_SINCE count. Bill payments up to CC_OLD_PAY were for the older bill, so they don't reduce the new one. No expense is changed.
+const CC_SINCE="2026-12-18", CC_OLD_PAY="2027-01-02";
 const SAVE_CATS = ["Savings","Mutual Funds","PPF","FD","Gold Scheme"];
 const INS_CATS = ["LIC"];
 const LOAN_DEFAULT = 225000;
@@ -2411,7 +2413,7 @@ function renderFrom(){
 function fromBalNow(){ let b=potBal(eFrom); if(editing){ const o=(months[editing.ym]?.expenses||[]).find(x=>x.id===editing.id); if(o && o.from===eFrom) b+=o.amt; } return b; }
 function fromWarn(){
   const n=$("#eFromNote"); if(!eFrom){ n.textContent=""; n.style.color=""; return; }
-  if(eFrom===CC_FROM){ let d=ccStats().due; if(editing){ const o=(months[editing.ym]?.expenses||[]).find(x=>x.id===editing.id); if(o && o.from===CC_FROM) d-=o.amt; } const a=+$("#eAmt").value||0;
+  if(eFrom===CC_FROM){ const C0=ccStats(); let d=C0.curDue+C0.nextSoFar; if(editing){ const o=(months[editing.ym]?.expenses||[]).find(x=>x.id===editing.id); if(o && o.from===CC_FROM && o.date>CC_SINCE) d=Math.max(0,d-o.amt); } const a=$("#eDate").value>CC_SINCE?(+$("#eAmt").value||0):0;
     n.textContent=`Won't reduce your salary — added to your credit card dues (${inr(d+a)} after this). Pay the bill later under the Credit Card Bill category.`; n.style.color=""; return; }
   const bal=fromBalNow(), a=+$("#eAmt").value||0;
   if(a>bal){ n.textContent=`Only ${inr(bal)} in ${eFrom} — this would take it to ${inr(bal-a)}. Update the ${eFrom} balance first if it's higher.`; n.style.color="var(--warn)"; }
@@ -2494,7 +2496,7 @@ $("#eSave").onclick=()=>{
   celebrateSave(); const won=celebrateMilestones(before);
   editing=null; if(was){ if(!won) toast("Expense updated ✓"); return; }
   if(won) return;
-  const c=calc(ym); toast(eFrom===CC_FROM? `On credit card · ${inr(ccStats().due)} due on the card` : eFrom? `Paid from ${eFrom} · ${inr(potBal(eFrom))} left there` : c.m.salary!=null? `Added${ym!==ymOf($("#eDate").value||todayStr())?` to ${ymLabel(ym,true)}`:""} · ${inr(c.remaining)} left` : "Expense added");
+  const c=calc(ym); toast(eFrom===CC_FROM? `On credit card · ${inr((C=>C.curDue+C.nextSoFar)(ccStats()))} due on the card` : eFrom? `Paid from ${eFrom} · ${inr(potBal(eFrom))} left there` : c.m.salary!=null? `Added${ym!==ymOf($("#eDate").value||todayStr())?` to ${ymLabel(ym,true)}`:""} · ${inr(c.remaining)} left` : "Expense added");
 };
 const SAL_EARLY_DAY=25;
 const MAX_AMT=1e7;   // ₹1 crore sanity limit per entry   // salary is credited at month end for the next month
@@ -3129,21 +3131,20 @@ function ccDates(){ const S=ST(), t=todayStr(), y=+t.slice(0,4), m=+t.slice(5,7)
   const st2=addMonths(st,1), n2=new Date(+st2.slice(0,4),+st2.slice(5,7),1), due2=clamp(n2.getFullYear(),n2.getMonth()+1,S.ccDue);
   return {st,due,st2,due2}; }
 function ccStats(ym){
-  const start=+targets.ccStart||0, D=ccDates(); let spent=0, paid=0, mSpent=0, mPaid=0, billedSp=0;
+  const start=0, D=ccDates(); let spent=0, paid=0, mSpent=0, mPaid=0, billedSp=0;
   Object.entries(months).forEach(([k,m])=>(m?.expenses||[]).forEach(e=>{ const a=+e.amt||0;
-    if(e.from===CC_FROM){ spent+=a; if(k===ym) mSpent+=a; if(e.date<=D.st) billedSp+=a; }
-    if(e.cat===CC_BILL){ paid+=a; if(k===ym) mPaid+=a; } }));
+    if(e.from===CC_FROM && e.date>CC_SINCE){ spent+=a; if(k===ym) mSpent+=a; if(e.date<=D.st) billedSp+=a; }
+    if(e.cat===CC_BILL && e.date>CC_OLD_PAY){ paid+=a; if(k===ym) mPaid+=a; } }));
   const billed=start+billedSp, curDue=Math.max(0,billed-paid), credit=Math.max(0,paid-billed), unbilled=spent-billedSp, nextSoFar=Math.max(0,unbilled-credit);
   return {start, spent, paid, due:start+spent-paid, mSpent, mPaid, billed, curDue, nextSoFar, credit:Math.max(0,credit-unbilled), ...D, overdue: curDue>0 && todayStr()>D.due};
 }
 function renderCC(){
-  const el=$("#ccCard"); if(!el) return; const C=ccStats(cur), any=C.start||C.spent||C.paid;
-  if(!any){ el.innerHTML=""; return; }
+  const el=$("#ccCard"); if(!el) return; const C=ccStats(cur), first=C.st<=CC_SINCE; // first: no bill has been made since the fresh start
   const dl=dayDiff(todayStr(),C.due);
   el.innerHTML=`<div class="card"><h4>${ic("credit-card")} Credit card</h4>
-    <div class="sgrid"><div class="stat ${C.overdue?"over":""}"><div class="k">Current bill · ${fmtD(C.st,{day:"numeric",month:"short"})}</div><div class="v">${C.curDue>0?inr(C.curDue):"Paid ✓"}</div><div class="s">${C.curDue>0?(C.overdue?`<b style="color:var(--danger)">Overdue since ${fmtD(C.due,{day:"numeric",month:"short"})}</b>`:`pay by ${fmtD(C.due,{day:"numeric",month:"short"})} · ${dl} day${dl==1?"":"s"}`):`was due ${fmtD(C.due,{day:"numeric",month:"short"})}`}</div></div>
-    <div class="stat"><div class="k">Next bill so far</div><div class="v" style="color:var(--warn)">${inr(C.nextSoFar)}</div><div class="s">bill on ${fmtD(C.st2,{day:"numeric",month:"short"})} · pay by ${fmtD(C.due2,{day:"numeric",month:"short"})}</div></div></div>
-    ${C.credit>0?`<div class="note" style="text-align:left;margin:8px 0 0">${inr(C.credit)} paid more than the card spends recorded here. If that was for dues from before you started, set them in Settings → Money rules.</div>`:""}
+    <div class="sgrid"${first?` style="grid-template-columns:1fr"`:""}>${first?"":`<div class="stat ${C.overdue?"over":""}"><div class="k">Current bill · ${fmtD(C.st,{day:"numeric",month:"short"})}</div><div class="v">${C.curDue>0?inr(C.curDue):"Paid ✓"}</div><div class="s">${C.curDue>0?(C.overdue?`<b style="color:var(--danger)">Overdue since ${fmtD(C.due,{day:"numeric",month:"short"})}</b>`:`pay by ${fmtD(C.due,{day:"numeric",month:"short"})} · ${dl} day${dl==1?"":"s"}`):`was due ${fmtD(C.due,{day:"numeric",month:"short"})}`}</div></div>`}
+    <div class="stat"><div class="k">Next bill so far</div><div class="v" style="color:var(--warn)">${inr(C.nextSoFar)}</div><div class="s">bill on ${fmtD(C.st2,{day:"numeric",month:"short"})} · pay by ${fmtD(C.due2,{day:"numeric",month:"short"})}</div>${first?`<div class="s">card spends from 19 Dec</div>`:""}</div></div>
+    ${C.credit>0?`<div class="note" style="text-align:left;margin:8px 0 0">${inr(C.credit)} paid more than the card spends recorded here.</div>`:""}
     <button class="btn block" style="margin-top:12px" onclick="addFor('${CC_BILL}')">${ic("credit-card-pay")} Pay bill</button></div>`;
 }
 // Loans tab
@@ -3280,7 +3281,7 @@ function overpayMsg(a){ const k=eCat;
   if(k==="Borrowed Money"){ const n=$("#eLender").value, x=borrowStats().people.find(p=>p.name===n); if(!x) return ""; const owed = BKIND==="int"&&x.I ? x.I.intDue : x.left; let mine=0;
     if(editing){ const o=(months[editing.ym]?.expenses||[]).find(e=>e.id===editing.id); if(o && o.cat===k && o.lender===n) mine=+o.amt; } if(a>owed+mine+0.5) return `That's more than you owe ${n} (${inr(owed+mine)}).`; }
   if(k===LOAN_CAT){ const id=$("#eLoan").value, L=loanList().find(x=>x.id===id); if(L){ const s=loanStats(id,nowYM()), I=loanInt(id), isInt=BKIND==="int"&&I; let mine=0; if(editing){ const o=(months[editing.ym]?.expenses||[]).find(e=>e.id===editing.id); if(o && o.cat===k && (o.bkind==="int")===!!isInt) mine=+o.amt; } const owed=isInt?I.intDue:s.left; if(a>owed+mine+0.5) return isInt?`That's more than the interest due on ${L.name} (${inr(owed+mine)}).`:`That's more than what's left on ${L.name} (${inr(owed+mine)}).`; } }
-  if(k===CC_BILL){ const C=ccStats(cur); let mine=0; if(editing){ const o=(months[editing.ym]?.expenses||[]).find(e=>e.id===editing.id); if(o && o.cat===k) mine=+o.amt; } const owed=C.curDue+C.nextSoFar+mine; if(owed>0 && a>owed+0.5) return `That's more than the card dues recorded here (${inr(owed)}).`; }
+  if(k===CC_BILL && $("#eDate").value>CC_OLD_PAY){ const C=ccStats(cur); let mine=0; if(editing){ const o=(months[editing.ym]?.expenses||[]).find(e=>e.id===editing.id); if(o && o.cat===k) mine=+o.amt; } const owed=C.curDue+C.nextSoFar+mine; if(owed>0 && a>owed+0.5) return `That's more than the card dues recorded here (${inr(owed)}).`; }
   return ""; }
 // interest calculator
 function openCalc(){ $("#icAmt").value=""; $("#icRate").value=""; $("#icM").value=""; $("#icD").value=""; $("#icFrom").value=""; $("#icTo").value=todayStr(); IC_MODE="md"; icRender(); openSheet("#calcSheet"); setTimeout(()=>$("#icAmt").focus(),150); }
@@ -3549,7 +3550,7 @@ function openForm(title,html,onSave,saveTxt){ $("#fmTitle").innerHTML=title; $("
 function fmErr(t){ $("#fmErr").textContent=t; }
 const setRow=(icn,t,s,v,click)=>`<div class="lender srow" ${click?`onclick="${click}" style="cursor:pointer"`:""}><div class="ic" style="${tint("#ffc83d")}">${ic(icn)}</div><div class="tx"><b>${t}</b>${s?`<small>${s}</small>`:""}</div>${v!=null?`<div class="am" style="color:var(--accent)">${v}</div>`:""}${click?`<span class="del">›</span>`:""}</div>`;
 const ALERT_T=[["smoke","smoking","Smoke limit"],["alc","glass-full","Alcohol limit"],["sal","wallet","Salary not entered"],["bday","cake","Birthdays & anniversaries"],["card","credit-card","Card bill due"],["lic","shield-check","LIC premium"],["low","alert-triangle","Low balance"],["bk","device-floppy","Backup reminder"],["fd","certificate","FD maturity"]];
-function renderSettings(){ const el=$("#setCard"); if(!el) return; const S=ST(), P=ppfCfg(), Lc=licCfg(), C=+targets.ccStart||0;
+function renderSettings(){ const el=$("#setCard"); if(!el) return; const S=ST(), P=ppfCfg(), Lc=licCfg();
   el.innerHTML=`<h2 class="settitle">${ic("settings")} Settings</h2>
   <div class="sec2">Profile</div><div class="card">${setRow("user","Name","Shown in the greeting",esc(getName()||"—"),"openName()")}</div>
   <div class="sec2">Money rules</div><div class="card">
@@ -3558,8 +3559,7 @@ function renderSettings(){ const el=$("#setCard"); if(!el) return; const S=ST(),
    ${setRow("smoking","Smoke limit","Per month",+targets.Smoke>0?inr(targets.Smoke):"Off","openTarget('Smoke')")}
    ${setRow("glass-full","Alcohol limit","Per month",+targets.Alcohol>0?inr(targets.Alcohol):"Off","openTarget('Alcohol')")}
    ${setRow("credit-card","Card bill made on","Every month",ord(S.ccBill),"setCC()")}
-   ${setRow("calendar","Card bill pay by","Next month",ord(S.ccDue),"setCC()")}
-   ${setRow("credit-card-pay","Card dues before tracking","Counted in your first bill",inr(C),"openCCStart()")}</div>
+   ${setRow("calendar","Card bill pay by","Next month",ord(S.ccDue),"setCC()")}</div>
   <div class="sec2">Savings setup</div><div class="card">
    ${setRow("building-bank","PPF",P?`${ppfRate(todayStr())}% · balance on ${fmtD(P.fyBal.d)}${P.acct?` · A/c ••••${String(P.acct).slice(-4)}`:""}`:"Rate, opening balance and deposits",P?inr(ppfCalc().bal):"Set up","openPPF()")}
    ${setRow("certificate","Fixed deposits",fdList().length?`${fdList().length} FD${fdList().length>1?"s":""} · tap to add or edit`:"Add each FD from its receipt",fdList().length?inr(fdList().reduce((a,f)=>a+ +f.amt,0)):"Add","openFDList()")}
