@@ -3521,9 +3521,13 @@ const AN={
  father:{c:`<div class="diyas"><span>🪔</span><span>🪔</span><span>🪔</span><span>🪔</span><span>🪔</span></div>`,ca:"none",p:"fall",items:["🌼","✨"],n:26,delay:1.3,tint:"#ffd75e"},
  anniv:{c:`<div class="rings"><span>💍</span><span>💍</span></div>`,ca:"none",p:"rise",items:["❤️","💕"],n:20,delay:1}};
 const AN_BD={brother:"husband",sister:"husband",friend:"husband",other:"husband"};
-function greetAnimate(force){ const G=todaysGreeting(); if(!G) return; const t=todayStr(), key=`${t}|${G.key}`;
-  let seen=""; try{ seen=localStorage.getItem("byreddy.greetSeen")||""; }catch(e){}
-  if(!force && (seen===key || REDUCED)) return; try{ localStorage.setItem("byreddy.greetSeen",key); }catch(e){}
+// plays on every open of the app on a special day: waits for the splash and app lock, and never covers an open form
+let greetWait=0;
+function greetOnOpen(){ clearInterval(greetWait); if(REDUCED || !todaysGreeting()) return; let n=0;
+  greetWait=setInterval(()=>{ const sp=$("#splash"), busy=(sp && !sp.classList.contains("gone") && getComputedStyle(sp).display!=="none") || $("#lockScreen")?.classList.contains("on");
+    if(busy){ if(++n>1200) clearInterval(greetWait); return; } clearInterval(greetWait); if(!document.hidden && !document.querySelector(".scrim.on")) greetAnimate(); },250); }
+let greetHid=0; document.addEventListener("visibilitychange",()=>{ if(document.hidden){ greetHid=Date.now(); return; } if(greetHid && Date.now()-greetHid>60000 && getName()) greetOnOpen(); });
+function greetAnimate(){ const G=todaysGreeting(); if(!G || document.querySelector(".gaOv")) return;
   // relation animations for birthdays use the relation; festivals use their own
   const A = AN[G.anim] || AN[AN_BD[G.anim]] || AN.husband;
   const ov=document.createElement("div"); ov.className="gaOv"; if(A.bg) ov.style.background=A.bg;
@@ -4092,7 +4096,7 @@ try{ setSub("ov"); }catch(e){}
 lockInit();
 initStore();
 dfInit();
-if(!getName()) setTimeout(()=>openName(true),400); else setTimeout(()=>greetAnimate(false),900);
+if(!getName()) setTimeout(()=>openName(true),400); else greetOnOpen();
 setTimeout(()=>growBars(document.querySelector(".sub.on")),60);
 if("serviceWorker" in navigator){ window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{})); }
 </script>
