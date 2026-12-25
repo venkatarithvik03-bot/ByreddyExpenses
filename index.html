@@ -941,15 +941,15 @@ html:has(body.hasBg){background:#0b0904!important}body.hasBg,body.hasBg:has(#v-h
 const CATS = [
   ["Food","🍛"],["Groceries","🛒"],["Rent","🏠"],["Bills","💡"],["Transport","🛺"],
   ["Shopping","🛍️"],["EMI","🏦"],["Health","💊"],["Family","👨‍👩‍👧"],["Fun","🎬"],
-  ["Investments","📈"],["Savings","🐷"],["Mutual Funds","📊"],["PPF","🏛️"],["FD","🔒"],["Gold Scheme","🪙"],["Loan Repayment","💰"],["Borrowed Money","🤝"],["Credit Card Bill","💳"],["Credit Card","💳"],["LIC","🛡️"],["Baby","👶"],["Smoke","🚬"],["Alcohol","🍺"],["Other","📦"]
+  ["Investments","📈"],["Savings","🐷"],["Mutual Funds","📊"],["PPF","🏛️"],["FD","🔒"],["Gold Scheme","🪙"],["Loan Repayment","💰"],["Borrowed Money","🤝"],["Credit Card Bill","💳"],["Credit Card","💳"],["Paid to Expenses Account","🔁"],["LIC","🛡️"],["Baby","👶"],["Smoke","🚬"],["Alcohol","🍺"],["Other","📦"]
 ];
 const ICON = Object.fromEntries(CATS);
 const SVGI = {
   "pin":'<path d="M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5 -1.5l1.5 -4l4 -4"/><path d="M9 15l-4.5 4.5"/><path d="M14.5 4l5.5 5.5"/>',
   "file-text":'<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 9h1M9 13h6M9 17h6"/>',"alert-triangle": "<path d=\"M12 9v4\"/> <path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0\"/> <path d=\"M12 16h.01\"/>", "baby-carriage": "<path d=\"M6 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M16 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M2 5h2.5l1.632 4.897a6 6 0 0 0 5.693 4.103h2.675a5.5 5.5 0 0 0 0 -11h-.5v6\"/> <path d=\"M6 9h14\"/> <path d=\"M9 17l1 -3\"/> <path d=\"M16 14l1 3\"/>", "ban": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/> <path d=\"M5.7 5.7l12.6 12.6\"/>", "bell": "<path d=\"M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6\"/> <path d=\"M9 17v1a3 3 0 0 0 6 0v-1\"/>", "box": "<path d=\"M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5\"/> <path d=\"M12 12l8 -4.5\"/> <path d=\"M12 12l0 9\"/> <path d=\"M12 12l-8 -4.5\"/>", "building-bank": "<path d=\"M3 21l18 0\"/> <path d=\"M3 10l18 0\"/> <path d=\"M5 6l7 -3l7 3\"/> <path d=\"M4 10l0 11\"/> <path d=\"M20 10l0 11\"/> <path d=\"M8 14l0 3\"/> <path d=\"M12 14l0 3\"/> <path d=\"M16 14l0 3\"/>", "bulb": "<path d=\"M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7\"/> <path d=\"M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3\"/> <path d=\"M9.7 17l4.6 0\"/>", "calculator": "<path d=\"M4 5a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -14\"/> <path d=\"M8 8a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1v1a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1l0 -1\"/> <path d=\"M8 14l0 .01\"/> <path d=\"M12 14l0 .01\"/> <path d=\"M16 14l0 .01\"/> <path d=\"M8 17l0 .01\"/> <path d=\"M12 17l0 .01\"/> <path d=\"M16 17l0 .01\"/>", "calendar-event": "<path d=\"M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"/> <path d=\"M16 3l0 4\"/> <path d=\"M8 3l0 4\"/> <path d=\"M4 11l16 0\"/> <path d=\"M8 15h2v2h-2l0 -2\"/>", "car": "<path d=\"M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5\"/>", "cash": "<path d=\"M7 15h-3a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v3\"/> <path d=\"M7 10a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -8\"/> <path d=\"M12 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/>", "chart-bar": "<path d=\"M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6\"/> <path d=\"M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10\"/> <path d=\"M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14\"/> <path d=\"M4 20h14\"/>", "chart-line": "<path d=\"M4 19l16 0\"/> <path d=\"M4 15l4 -6l4 2l4 -5l4 4\"/>", "check": "<path d=\"M5 12l5 5l10 -10\"/>", "circle-check": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/> <path d=\"M9 12l2 2l4 -4\"/>", "circle-plus": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/> <path d=\"M9 12h6\"/> <path d=\"M12 9v6\"/>", "circle-x": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/> <path d=\"M10 10l4 4m0 -4l-4 4\"/>", "coin": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/> <path d=\"M14.8 9a2 2 0 0 0 -1.8 -1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1 -1.8 -1\"/> <path d=\"M12 7v10\"/>", "confetti": "<path d=\"M4 5h2\"/> <path d=\"M5 4v2\"/> <path d=\"M11.5 4l-.5 2\"/> <path d=\"M18 5h2\"/> <path d=\"M19 4v2\"/> <path d=\"M15 9l-1 1\"/> <path d=\"M18 13l2 -.5\"/> <path d=\"M18 19h2\"/> <path d=\"M19 18v2\"/> <path d=\"M14 16.518l-6.518 -6.518l-4.39 9.58a1 1 0 0 0 1.329 1.329l9.579 -4.39\"/>", "database": "<path d=\"M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0\"/> <path d=\"M4 6v6a8 3 0 0 0 16 0v-6\"/> <path d=\"M4 12v6a8 3 0 0 0 16 0v-6\"/>", "device-floppy": "<path d=\"M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2\"/> <path d=\"M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M14 4l0 4l-6 0l0 -4\"/>", "download": "<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\"/> <path d=\"M7 11l5 5l5 -5\"/> <path d=\"M12 4l0 12\"/>", "file-certificate": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/> <path d=\"M5 8v-3a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5\"/> <path d=\"M3 14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/> <path d=\"M4.5 17l-1.5 5l3 -1.5l3 1.5l-1.5 -5\"/>", "folder": "<path d=\"M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2\"/>", "folder-open": "<path d=\"M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2\"/>", "glass-full": "<path d=\"M8 21l8 0\"/> <path d=\"M12 15l0 6\"/> <path d=\"M17 3l1 7c0 3.012 -2.686 5 -6 5s-6 -1.988 -6 -5l1 -7h10\"/> <path d=\"M6 10a5 5 0 0 1 6 0a5 5 0 0 0 6 0\"/>", "heart-handshake": "<path d=\"M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572\"/> <path d=\"M12 6l-3.293 3.293a1 1 0 0 0 0 1.414l.543 .543c.69 .69 1.81 .69 2.5 0l1 -1a3.182 3.182 0 0 1 4.5 0l2.25 2.25\"/> <path d=\"M12.5 15.5l2 2\"/> <path d=\"M15 13l2 2\"/>", "heartbeat": "<path d=\"M19.5 13.572l-7.5 7.428l-2.896 -2.868m-6.117 -8.104a5 5 0 0 1 9.013 -3.022a5 5 0 1 1 7.5 6.572\"/> <path d=\"M3 13h2l2 3l2 -6l1 3h3\"/>", "home": "<path d=\"M5 12l-2 0l9 -9l9 9l-2 0\"/> <path d=\"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7\"/> <path d=\"M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6\"/>", "info-circle": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/> <path d=\"M12 9h.01\"/> <path d=\"M11 12h1v4h1\"/>", "lock": "<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6\"/> <path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0\"/> <path d=\"M8 11v-4a4 4 0 1 1 8 0v4\"/>", "lock-open": "<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -6\"/> <path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/> <path d=\"M8 11v-5a4 4 0 0 1 8 0\"/>", "movie": "<path d=\"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"/> <path d=\"M8 4l0 16\"/> <path d=\"M16 4l0 16\"/> <path d=\"M4 8l4 0\"/> <path d=\"M4 16l4 0\"/> <path d=\"M4 12l16 0\"/> <path d=\"M16 8l4 0\"/> <path d=\"M16 16l4 0\"/>", "pencil": "<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\"/> <path d=\"M13.5 6.5l4 4\"/>", "pig-money": "<path d=\"M15 11v.01\"/> <path d=\"M5.173 8.378a3 3 0 1 1 4.656 -1.377\"/> <path d=\"M16 4v3.803a6.019 6.019 0 0 1 2.658 3.197h1.341a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-1.342c-.336 .95 -.907 1.8 -1.658 2.473v2.027a1.5 1.5 0 0 1 -3 0v-.583a6.04 6.04 0 0 1 -1 .083h-4a6.04 6.04 0 0 1 -1 -.083v.583a1.5 1.5 0 0 1 -3 0v-2l0 -.027a6 6 0 0 1 4 -10.473h2.5l4.5 -3\"/>", "player-pause": "<path d=\"M6 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12\"/> <path d=\"M14 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12\"/>", "player-play": "<path d=\"M7 4v16l13 -8l-13 -8\"/>", "plus": "<path d=\"M12 5l0 14\"/> <path d=\"M5 12l14 0\"/>", "search": "<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/> <path d=\"M21 21l-6 -6\"/>", "shield-check": "<path d=\"M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06\"/> <path d=\"M15 19l2 2l4 -4\"/>", "shopping-bag": "<path d=\"M6.331 8h11.339a2 2 0 0 1 1.977 2.304l-1.255 8.152a3 3 0 0 1 -2.966 2.544h-6.852a3 3 0 0 1 -2.965 -2.544l-1.255 -8.152a2 2 0 0 1 1.977 -2.304\"/> <path d=\"M9 11v-5a3 3 0 0 1 6 0v5\"/>", "shopping-cart": "<path d=\"M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M17 17h-11v-14h-2\"/> <path d=\"M6 5l14 1l-1 7h-13\"/>", "smoking": "<path d=\"M3 14a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1l0 -2\"/> <path d=\"M8 13l0 4\"/> <path d=\"M16 5v.5a2 2 0 0 0 2 2a2 2 0 0 1 2 2v.5\"/>", "stethoscope": "<path d=\"M6 4h-1a2 2 0 0 0 -2 2v3.5a5.5 5.5 0 0 0 11 0v-3.5a2 2 0 0 0 -2 -2h-1\"/> <path d=\"M8 15a6 6 0 1 0 12 0v-3\"/> <path d=\"M11 3v2\"/> <path d=\"M6 3v2\"/> <path d=\"M18 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/>", "tools-kitchen-2": "<path d=\"M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12m0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3\"/>", "trash": "<path d=\"M4 7l16 0\"/> <path d=\"M10 11l0 6\"/> <path d=\"M14 11l0 6\"/> <path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\"/> <path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\"/>", "trending-up": "<path d=\"M3 17l6 -6l4 4l8 -8\"/> <path d=\"M14 7l7 0l0 7\"/>", "users": "<path d=\"M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/> <path d=\"M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2\"/> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/> <path d=\"M21 21v-2a4 4 0 0 0 -3 -3.85\"/>", "wallet": "<path d=\"M17 8v-3a1 1 0 0 0 -1 -1h-10a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1 -1 1h-12a2 2 0 0 1 -2 -2v-12\"/> <path d=\"M20 12v4h-4a2 2 0 0 1 0 -4h4\"/>", "x": "<path d=\"M18 6l-12 12\"/> <path d=\"M6 6l12 12\"/>"};
-const CAT_IC = {"Credit Card Bill": "credit-card-pay", "Credit Card": "credit-card", "Food": "tools-kitchen-2", "Groceries": "shopping-cart", "Rent": "home", "Bills": "bulb", "Transport": "car", "Shopping": "shopping-bag", "EMI": "building-bank", "Health": "heartbeat", "Family": "users", "Fun": "movie", "Investments": "trending-up", "Savings": "pig-money", "Mutual Funds": "chart-line", "PPF": "file-certificate", "FD": "lock", "Gold Scheme": "coin", "Loan Repayment": "cash", "Borrowed Money": "heart-handshake", "LIC": "shield-check", "Health Insurance": "stethoscope", "Baby": "baby-carriage", "Smoke": "smoking", "Alcohol": "glass-full", "Other": "box"};
+const CAT_IC = {"Credit Card Bill": "credit-card-pay", "Credit Card": "credit-card", "Paid to Expenses Account": "wallet", "Food": "tools-kitchen-2", "Groceries": "shopping-cart", "Rent": "home", "Bills": "bulb", "Transport": "car", "Shopping": "shopping-bag", "EMI": "building-bank", "Health": "heartbeat", "Family": "users", "Fun": "movie", "Investments": "trending-up", "Savings": "pig-money", "Mutual Funds": "chart-line", "PPF": "file-certificate", "FD": "lock", "Gold Scheme": "coin", "Loan Repayment": "cash", "Borrowed Money": "heart-handshake", "LIC": "shield-check", "Health Insurance": "stethoscope", "Baby": "baby-carriage", "Smoke": "smoking", "Alcohol": "glass-full", "Other": "box"};
 function ic(n){ return `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVGI[n]||SVGI.box}</svg>`; }
-const CAT_COL = {"Credit Card Bill": "#38bdf8", "Credit Card": "#7dd3fc", "Food": "#ff9f43", "Groceries": "#a3e635", "Rent": "#f472b6", "Bills": "#facc15", "Transport": "#5ea8ff", "Shopping": "#c084fc", "EMI": "#94a3b8", "Health": "#f87171", "Family": "#fda4af", "Fun": "#e879f9", "Investments": "#34d399", "Savings": "#2ee08a", "Mutual Funds": "#22d3ee", "PPF": "#60a5fa", "FD": "#818cf8", "Gold Scheme": "#ffc83d", "Loan Repayment": "#fbbf24", "Borrowed Money": "#fdba74", "LIC": "#38bdf8", "Health Insurance": "#2dd4bf", "Baby": "#f9a8d4", "Smoke": "#a8a29e", "Alcohol": "#fb7185", "Other": "#cbd5e1"};
+const CAT_COL = {"Credit Card Bill": "#38bdf8", "Credit Card": "#7dd3fc", "Paid to Expenses Account": "#2ee08a", "Food": "#ff9f43", "Groceries": "#a3e635", "Rent": "#f472b6", "Bills": "#facc15", "Transport": "#5ea8ff", "Shopping": "#c084fc", "EMI": "#94a3b8", "Health": "#f87171", "Family": "#fda4af", "Fun": "#e879f9", "Investments": "#34d399", "Savings": "#2ee08a", "Mutual Funds": "#22d3ee", "PPF": "#60a5fa", "FD": "#818cf8", "Gold Scheme": "#ffc83d", "Loan Repayment": "#fbbf24", "Borrowed Money": "#fdba74", "LIC": "#38bdf8", "Health Insurance": "#2dd4bf", "Baby": "#f9a8d4", "Smoke": "#a8a29e", "Alcohol": "#fb7185", "Other": "#cbd5e1"};
 const CC = k => CAT_COL[k] || "#cbd5e1";
 CAT_IC["Money Lent"]="user-dollar"; CAT_COL["Money Lent"]="#ffc83d";
 Object.assign(SVGI,{"shopping-cart": "<path d=\"M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M17 17h-11v-14h-2\"/> <path d=\"M6 5l14 1l-1 7h-13\"/>"});
@@ -961,8 +961,10 @@ function CI(k){ return ic(CAT_IC[k]||"box").replace('class="i"', `class="i ci" s
 function isLight(){ return document.documentElement.getAttribute("data-theme")==="light"; }
 function tint(c){ return `background:${c}1f;border-color:${c}55;color:${isLight()?`color-mix(in srgb, ${c} 62%, #000)`:c}`; }
 function catBox(k){ return tint(CC(k)); }
-const FIXED = new Set(["Rent","EMI","Investments","Bills","Savings","Mutual Funds","PPF","FD","Gold Scheme","Loan Repayment","Borrowed Money","Credit Card Bill","Credit Card","LIC"]);
+const FIXED = new Set(["Rent","EMI","Investments","Bills","Savings","Mutual Funds","PPF","FD","Gold Scheme","Loan Repayment","Borrowed Money","Credit Card Bill","Credit Card","Paid to Expenses Account","LIC"]);
 const CC_FROM="Credit Card", CC_BILL="Credit Card Bill", CC_CARD="Credit Card"; // categories: CC_BILL pays the last bill, CC_CARD pays recent card spends
+const EXP_ACC="Paid to Expenses Account"; // moves money from Savings into the month's balance; never counted as spending
+function movedIn(m){ return (m?.expenses||[]).filter(e=>e.cat===EXP_ACC).reduce((a,e)=>a+(+e.amt||0),0); }
 // Card tile starts fresh: only card spends on or after CC_SINCE count. Spends on the bill day go into the next bill. No expense is changed.
 const CC_SINCE="2026-12-18";
 const SAVE_CATS = ["Savings","Mutual Funds","PPF","FD","Gold Scheme"];
@@ -1038,7 +1040,8 @@ function calc(ym){
   const lentNet = (typeof lentSalaryNet==="function") ? lentSalaryNet(ym) : 0;   // lending paid from salary, minus repayments added back
   const spent = sx.reduce((a,e)=>a+(+e.amt||0),0) + lentNet;
   const sal = m.salary||0;
-  const remaining = sal - spent;
+  const added = movedIn(m);                          // from Savings, via Paid to Expenses Account
+  const remaining = sal + added - spent;
   const dim = daysIn(ym);
   const isCur = ym===nowYM(), isFut = ym>nowYM();
   const dayNow = isCur ? new Date().getDate() : isFut ? 0 : dim;
@@ -1054,7 +1057,7 @@ function calc(ym){
   if(lentNet>0) byCat["Money Lent"]=lentNet;
   const cats = Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
   const biggest = sx.slice().sort((a,b)=>b.amt-a.amt)[0];
-  return {m,spent,sal,remaining,dim,isCur,dayNow,daysLeft,perDayLeft,avgDaily,projected,cats,biggest,count:sx.length};
+  return {m,spent,sal,added,remaining,dim,isCur,dayNow,daysLeft,perDayLeft,avgDaily,projected,cats,biggest,count:sx.length};
 }
 
 /* ---------- render ---------- */
@@ -1102,9 +1105,9 @@ function render(){
   const statsArr = [];
   if(c.isCur){
     statsArr.push(["Safe to spend / day", c.m.salary==null?"—":inr(Math.max(0,c.perDayLeft)), `${c.daysLeft} day${c.daysLeft==1?"":"s"} left`]);
-    statsArr.push(["Month-end forecast", inr(c.projected), c.sal? (c.projected>c.sal? `${inr(c.projected-c.sal)} over` : `${inr(c.sal-c.projected)} to spare`) : "at current pace"]);
+    statsArr.push(["Month-end forecast", inr(c.projected), c.sal? (c.projected>c.sal+c.added? `${inr(c.projected-c.sal-c.added)} over` : `${inr(c.sal+c.added-c.projected)} to spare`) : "at current pace"]);
   } else {
-    statsArr.push(["Saved", c.m.salary==null?"—":inr(c.remaining), c.sal? Math.round(c.remaining/c.sal*100)+"% of salary":""]);
+    statsArr.push(["Saved", c.m.salary==null?"—":inr(c.remaining-c.added), c.sal? Math.round((c.remaining-c.added)/c.sal*100)+"% of salary":""]);
     statsArr.push(["Expenses", c.count, "entries"]);
   }
   [["Alcohol"],["Smoke"]].forEach(([k])=>{
@@ -1225,7 +1228,7 @@ function renderList(){
   let html="", last="";
   ex.forEach(e=>{
     const ym=e._ym||ymOf(e.date);   // the month it's saved in (end-of-month spends can count in next month)
-    if(byDate && e.date!==last){ last=e.date; const d=new Date(e.date+"T00:00"); const dayTot=ex.filter(x=>x.date===e.date).reduce((a,x)=>a+ +x.amt,0);
+    if(byDate && e.date!==last){ last=e.date; const d=new Date(e.date+"T00:00"); const dayTot=ex.filter(x=>x.date===e.date&&cnts(x)).reduce((a,x)=>a+ +x.amt,0);
       html+=`<div class="day">${d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:F.scope==="all"?"numeric":undefined})} · ${dayTot<0?"+"+inr(-dayTot):inr(dayTot)}</div>`; }
     const dateTag = byDate ? "" : ` · ${new Date(e.date+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})}`;
     const lk=isLocked(ym);
@@ -1528,7 +1531,7 @@ function reserves(){
 function avgLeftover(){
   const vals=[]; for(let i=1;i<=3;i++){ const c=calc(shiftYM(nowYM(),-i)); if(c.m.salary) vals.push(c.sal-c.spent); }
   if(vals.length) return vals.reduce((a,b)=>a+b,0)/vals.length;
-  const n=calc(nowYM()); return n.m.salary ? n.sal-n.projected : null;
+  const n=calc(nowYM()); return n.m.salary ? n.sal+n.added-n.projected : null;
 }
 function avgMonthlySpend(){
   const vals=[]; for(let i=1;i<=3;i++){ const c=calc(shiftYM(nowYM(),-i)); if(c.spent) vals.push(c.spent); }
@@ -1553,7 +1556,7 @@ function afford(){
   if(AF.how==="salary" || AF.how==="emi"){
     if(n.m.salary==null){ out.innerHTML=`<div class="verdict tight"><h4>Enter this month's salary first</h4><p>I need your salary to work this out.</p></div>`; return; }
     if(AF.how==="salary"){
-      const leftover=sal-n.projected, free=leftover-reserve-buffer, after=leftover-price;
+      const leftover=sal+n.added-n.projected, free=leftover-reserve-buffer, after=leftover-price;
       rows = vr("Expected left at month-end", inr(leftover)) + R.map(r=>vr("Set aside: "+r.label, "−"+inr(r.amt))).join("") + vr("Safety buffer (10%)", "−"+inr(buffer)) + vr("Free to spend", inr(Math.max(0,free)));
       const newDay = n.daysLeft? (n.remaining-price)/n.daysLeft : 0;
       if(price <= free){ cls="ok"; title=ic("circle-check")+" Yes, comfortably"; msg=`You'll still have about <b>${inr(after)}</b> at month-end. Safe spend drops from ${inr(Math.max(0,n.perDayLeft))} to <b>${inr(Math.max(0,newDay))}/day</b>.`; }
@@ -1694,6 +1697,7 @@ function addExpense({amount, category, note, date, lender, from, loan, month}){
   if(isLocked(ym)) throw new Error("That month is closed — past months can't be changed");
   const e = {id:uid(), amt:Math.round(amount*100)/100, cat:category, note:(note||"").slice(0,300), date, ts:Date.now()};
   if(from && (SAVE_CATS.includes(from) || (from===CC_FROM && category!==CC_BILL && category!==CC_CARD)) && from!==category) e.from=from;
+  if(category===EXP_ACC) e.from="Savings";
   if(category===LOAN_CAT){ const ids=loanList().map(L=>L.id); if(loan && ids.includes(loan)) e.loan=loan; else if(ids.length) e.loan=ids[0]; }
   if(category==="Borrowed Money" && lender){ const L=findLender(lender); if(L) e.lender=L; }
   M(ym).expenses.push(e); persist(ym); render();
@@ -1721,7 +1725,7 @@ function openEdit(ym,id){
   $("#eAmt").value=e.amt; $("#eNote").value=e.note||""; $("#eDate").value=e.date;
   if(typeof userPickedCat!=="undefined"){ userPickedCat=true; $("#eHint").textContent=""; }
   eCat=e.cat; renderCats();
-  eFrom=e.from||""; updateLender(); if(e.lender) $("#eLender").value=e.lender; if(e.loan) $("#eLoan").value=e.loan;
+  eFrom=e.from||""; eaForced=false; updateLender(); if(e.lender) $("#eLender").value=e.lender; if(e.loan) $("#eLoan").value=e.loan;
   eForOrig=ym; eForTouched=false; updateFor();
 }
 window.openEdit=openEdit;
@@ -1742,6 +1746,7 @@ const KW = {
   "Borrowed Money":["paid back","pay back","repaid","repay","returned money","return money","borrowed","hand loan","owed","debt"],
   "Loan Repayment":["land loan","land emi","plot loan","plot emi","land repayment","land","loan repayment","loan payment","repaid loan","loan instalment","loan installment"],
   "Credit Card Bill":["credit card bill","cc bill","card bill","credit card payment","card payment","hdfc card","icici card","sbi card","axis card","amex"],
+  "Paid to Expenses Account":["expenses account","expense account","expenses acc","expense acc","paid to expenses account","to expenses account"],
   "Credit Card":["credit card","card part payment","card early payment","credit card early","credit card advance"],
   EMI:["emi","loan","bajaj","home loan","car loan","personal loan"],
   Health:["medicine","medicines","medical","pharmacy","apollo","medplus","1mg","pharmeasy","netmeds","doctor","hospital","clinic","lab","blood test","scan","dentist","consultation","tablets","injection","vaccine","vaccination","gym","cult","yoga","protein","fitness"],
@@ -2115,7 +2120,7 @@ function rcData(ym){
   const c=calc(ym), sx=c.m.expenses.filter(e=>!e.from), sum=a=>a.reduce((x,e)=>x+(+e.amt||0),0);
   const saveIn=sum(sx.filter(e=>SAVE_CATS.includes(e.cat)));
   const cons=sx.filter(e=>!SAVE_CATS.includes(e.cat));
-  const real=c.spent-saveIn, saved=c.sal? c.remaining+saveIn : null, pct= c.sal? Math.round(saved/c.sal*100) : null;
+  const real=c.spent-saveIn, saved=c.sal? c.remaining-c.added+saveIn : null, pct= c.sal? Math.round(saved/c.sal*100) : null;
   const grade = pct==null ? ["–","na","No salary entered"] : pct>=40?["A+","","Outstanding month"]:pct>=30?["A","","Excellent month"]:pct>=20?["B","","Good month"]:pct>=10?["C","","Okay month"]:pct>=0?["D","low","Tight month"]:["F","low","Overspent"];
   const cats=c.cats.filter(([k])=>!SAVE_CATS.includes(k)).slice(0,3);
   const flex=cons.filter(e=>!FIXED.has(e.cat)), big=flex.slice().sort((a,b)=>b.amt-a.amt)[0];
@@ -2149,6 +2154,7 @@ function rcRender(){
   let h=`<div class="rcTop"><div class="grade ${D.grade[1]}">${D.grade[0]}</div><div class="tx">`+
     (D.saved!=null ? `<b>${inr(D.saved)} saved</b><small>${D.pct}% of your salary · ${D.grade[2]}</small>` : `<b>${inr(D.real)} spent</b><small>Add the salary to get a grade</small>`)+`</div></div>`;
   h+=`<div class="rcGrid"><div><small>Salary</small><b>${c.sal?inr(c.sal):"—"}</b></div><div><small>Spent</small><b>${inr(D.real)}</b></div><div><small>Put into savings</small><b style="color:var(--good)">${inr(D.saveIn)}</b></div><div><small>Left over</small><b style="color:${c.remaining<0?"var(--danger)":"var(--ink)"}">${c.sal?inr(c.remaining):"—"}</b></div></div>`;
+  if(c.added) h+=row("🔁","Moved from Savings","Added to your expenses balance",inr(c.added));
   if(D.vs) h+=row(D.vs.diff<=0?"📉":"📈", D.vs.diff<=0?`Spent less than ${D.vs.lbl}`:`Spent more than ${D.vs.lbl}`, `${Math.abs(D.vs.pct)}% ${D.vs.diff<=0?"lower":"higher"}`, (D.vs.diff<=0?"−":"+")+inr(Math.abs(D.vs.diff)), D.vs.diff<=0?"ok":"bad");
   D.cats.forEach(([k,v],i)=>{ h+=row(["🥇","🥈","🥉"][i], k, `${D.real?Math.round(v/D.real*100):0}% of spending`, inr(v)); });
   if(D.big) h+=row("💸","Biggest one-off expense",`${esc(D.big.note||D.big.cat)} · ${new Date(D.big.date+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})}`,inr(D.big.amt));
@@ -2405,9 +2411,11 @@ $("#brSave").onclick=()=>{ const a=+$("#brAmt").value, n=$("#brName").value.trim
   if(($("#brDate").value||"")>todayStr()){ toast("Future dates aren't allowed"); $("#brDate").value=todayStr(); return; }
   const nm=addBorrowed(n,a,$("#brDate").value,$("#brNote").value); closeSheets(); toast(`Borrowed ${inr(a)} from ${nm} — not counted in salary`); };
 let eFrom="";
+let eaForced=false;
 function renderFrom(){
+  const isEA=eCat===EXP_ACC; if(isEA){ eFrom="Savings"; eaForced=true; } else if(eaForced){ eaForced=false; if(eFrom==="Savings") eFrom=""; }
   const isCC=eCat===CC_BILL||eCat===CC_CARD; if(eFrom===CC_FROM && isCC) eFrom="";
-  $("#eFrom").innerHTML = [["",ic("wallet"),"Salary"],...(isCC?[]:[[CC_FROM,ic("credit-card"),"Credit card"]]),...SAVE_CATS.map(k=>[k,CI(k),k])].filter(([k])=>k!==eCat)
+  $("#eFrom").innerHTML = [["",ic("wallet"),"Salary"],...(isCC?[]:[[CC_FROM,ic("credit-card"),"Credit card"]]),...SAVE_CATS.map(k=>[k,CI(k),k])].filter(([k])=>k!==eCat && (!isEA || k==="Savings"))
     .map(([k,i,l])=>`<button class="chip ${k===eFrom?"on":""}" data-f="${k}">${i} ${l}</button>`).join("");
   fromWarn();
 }
@@ -2418,6 +2426,7 @@ function fromWarn(){
     n.textContent=`Won't reduce your salary — added to your credit card dues (${inr(d+a)} after this). Pay the bill later under the Credit Card Bill category.`; n.style.color=""; return; }
   const bal=fromBalNow(), a=+$("#eAmt").value||0;
   if(a>bal){ n.textContent=`Only ${inr(bal)} in ${eFrom} — this would take it to ${inr(bal-a)}. Update the ${eFrom} balance first if it's higher.`; n.style.color="var(--warn)"; }
+  else if(eCat===EXP_ACC){ n.textContent=`Moves money from Savings into your expenses balance. Savings after this: ${inr(bal-a)}. Not counted as spending.`; n.style.color=""; }
   else { n.textContent=`Won't reduce your salary — taken from ${eFrom} (balance ${inr(bal)}).`; n.style.color=""; }
 }
 $("#eAmt").addEventListener("input",()=>{ if(eFrom) fromWarn(); });
@@ -2474,7 +2483,7 @@ function updateFor(){
   }
   $("#eForWrap").style.display="";
   $("#eFor").innerHTML=[m0,nx].map(ym=>`<button type="button" data-ym="${ym}" class="${ym===eForYM?"on":""}">${ymLabel(ym)}</button>`).join("");
-  $("#eForNote").textContent = eForYM===nx ? `${ymLabel(nx)} salary is in, so this comes out of ${ymLabel(nx,true)}'s budget. The date stays ${new Date(d+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})}.` : `Counts in ${ymLabel(m0)}. Pick ${ymLabel(nx,true)} if it was paid from the new salary.`;
+  $("#eForNote").textContent = eForYM===nx ? `${ymLabel(nx)} salary is in, so this ${eCat===EXP_ACC?"is added to":"comes out of"} ${ymLabel(nx,true)}'s budget. The date stays ${new Date(d+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})}.` : `Counts in ${ymLabel(m0)}. Pick ${ymLabel(nx,true)} if it was paid from the new salary.`;
 }
 $("#eFor").addEventListener("click",e=>{ const b=e.target.closest("[data-ym]"); if(b){ eForYM=b.dataset.ym; eForTouched=true; updateFor(); } });
 $("#eDate").addEventListener("change",()=>{ const v=$("#eDate").value; if(v>todayStr()){ $("#eDate").value=todayStr(); toast("Future dates aren't allowed"); } updateFor(); });
@@ -2488,7 +2497,7 @@ $("#eSave").onclick=()=>{
   updateFor();
   if(isLocked(eForYM||ymOf($("#eDate").value||todayStr()))){ toast("🔒 That month is closed — pick a date from "+new Date(firstOpenDate()+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})+" onwards"); $("#eDate").value=todayStr(); return; }
   let note=$("#eNote").value.trim(); if(note && userPickedCat) learn(note,eCat);
-  if(!note && !editing) note=eCat;
+  if(!note && !editing) note=eCat===EXP_ACC?"Moved from Savings":eCat;
   const before=milestones();
   const was=editing; let old=null; if(was){ old=(months[was.ym]?.expenses||[]).find(x=>x.id===was.id)||null; removeExpense(was.ym,was.id); }
   const {ym,e:ne}=addExpense({amount:a,category:eCat,note,date:$("#eDate").value,lender:$("#eLender").value,from:eFrom,loan:$("#eLoan").value,month:eForYM});
@@ -2497,7 +2506,7 @@ $("#eSave").onclick=()=>{
   celebrateSave(); const won=celebrateMilestones(before);
   editing=null; if(was){ if(!won) toast("Expense updated ✓"); return; }
   if(won) return;
-  const c=calc(ym); toast(eFrom===CC_FROM? `On credit card · ${inr((C=>C.curDue+C.nextSoFar)(ccStats()))} due on the card` : eFrom? `Paid from ${eFrom} · ${inr(potBal(eFrom))} left there` : c.m.salary!=null? `Added${ym!==ymOf($("#eDate").value||todayStr())?` to ${ymLabel(ym,true)}`:""} · ${inr(c.remaining)} left` : "Expense added");
+  const c=calc(ym); toast(eFrom===CC_FROM? `On credit card · ${inr((C=>C.curDue+C.nextSoFar)(ccStats()))} due on the card` : eCat===EXP_ACC? `${inr(a)} moved from Savings${c.m.salary!=null?` · ${inr(c.remaining)} left to spend`:""}` : eFrom? `Paid from ${eFrom} · ${inr(potBal(eFrom))} left there` : c.m.salary!=null? `Added${ym!==ymOf($("#eDate").value||todayStr())?` to ${ymLabel(ym,true)}`:""} · ${inr(c.remaining)} left` : "Expense added");
 };
 const SAL_EARLY_DAY=25;
 const MAX_AMT=1e7;   // ₹1 crore sanity limit per entry   // salary is credited at month end for the next month
@@ -2623,7 +2632,7 @@ function buildCSV(){
     rows.push(["Month","Salary","Total spent","Remaining / saved","Saved %","No. of expenses",...cats]);
     yms.forEach(ym=>{ const c=calc(ym); const by=Object.fromEntries(c.cats);
       rows.push([ymLabel(ym), c.m.salary??"", Math.round(c.spent*100)/100, c.m.salary==null?"":Math.round(c.remaining*100)/100,
-        c.sal? Math.round(c.remaining/c.sal*1000)/10 : "", c.count, ...cats.map(k=>by[k]? Math.round(by[k]*100)/100 : 0)]); });
+        c.sal? Math.round((c.remaining-c.added)/c.sal*1000)/10 : "", c.count, ...cats.map(k=>k===EXP_ACC? c.added : by[k]? Math.round(by[k]*100)/100 : 0)]); });
   }
   return rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
 }
@@ -2658,7 +2667,7 @@ function mergeExpense(e, inYM){
   if(m.expenses.some(x=>(e.id && x.id===e.id) || (sig(x)===es && (et===null || tm(x.ts)===et)))) return false;
   if(e.cat==="Land Loan"){ e={...e, cat:LOAN_CAT, loan:e.loan||"land"}; }
   const x={id:(e.id && /^[a-z0-9]{6,20}$/i.test(e.id) && !Object.values(months).some(mm=>(mm?.expenses||[]).some(y=>y.id===e.id)))?e.id:uid(), amt:Math.round(+e.amt*100)/100, cat:ICON[e.cat]?e.cat:"Other", note:String(e.note||"").slice(0,300), date:e.date, ts:e.ts||Date.now()}; if(e.ets) x.ets=e.ets; if(e.bkind) x.bkind=e.bkind;
-  if(e.from && (SAVE_CATS.includes(e.from) || (e.from==="Credit Card" && x.cat!=="Credit Card Bill" && x.cat!=="Credit Card"))) x.from=e.from; if(e.lender) x.lender=String(e.lender).slice(0,40); if(e.loan) x.loan=String(e.loan).slice(0,40); if(e.fp && /^[a-z0-9]{4,30}$/i.test(e.fp)) x.fp=e.fp;
+  if(e.from && (SAVE_CATS.includes(e.from) || (e.from==="Credit Card" && x.cat!=="Credit Card Bill" && x.cat!=="Credit Card"))) x.from=e.from; if(x.cat===EXP_ACC) x.from="Savings"; if(e.lender) x.lender=String(e.lender).slice(0,40); if(e.loan) x.loan=String(e.loan).slice(0,40); if(e.fp && /^[a-z0-9]{4,30}$/i.test(e.fp)) x.fp=e.fp;
   m.expenses.push(x);
   return true;
 }
@@ -2818,13 +2827,14 @@ function lowState(c){ const S=ST(); if(!S.alerts.low || !c.isCur || c.m.salary==
   if(day>=25 || c.remaining>S.lowLimit) return null; return {left:c.remaining, days:c.daysLeft}; }
 function ringSvg(dp,used,col){ const C1=2*Math.PI*34, C2=2*Math.PI*26; return `<svg class="ring" width="86" height="86" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="34" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="46" cy="46" r="34" fill="none" stroke="var(--muted)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C1*Math.min(1,dp)} ${C1}" transform="rotate(-90 46 46)"/><circle cx="46" cy="46" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="46" cy="46" r="26" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C2*Math.max(0,Math.min(1,used))} ${C2}" transform="rotate(-90 46 46)"/><text x="46" y="51" text-anchor="middle" font-size="15" font-weight="800" fill="${col}">${Math.round(Math.max(0,used)*100)}%</text></svg>`; }
 function renderHero(c){
-  const sv=savedThisMonth(c.m), spend=c.spent-sv, pot=c.sal-sv, used= pot>0? spend/pot : 0, dp=c.isCur? c.dayNow/c.dim : (cur<nowYM()?1:0);
+  const sv=savedThisMonth(c.m), spend=c.spent-sv, pot=c.sal+c.added-sv, used= pot>0? spend/pot : 0, dp=c.isCur? c.dayNow/c.dim : (cur<nowYM()?1:0);
   const L=lowState(c), ahead=c.isCur && used>dp+0.02, col = L||c.remaining<0 ? "var(--danger)" : ahead ? "var(--warn)" : "var(--accent)";
   $("#hero").classList.toggle("low",!!L);
   $("#hero").innerHTML = `<div class="hrow"><div class="hl">
     <div class="lbl">Remaining ${c.isCur?"this month":"in "+ymLabel(cur)}</div>
     <div class="big ${c.remaining<0||L?"neg":""}">${c.m.salary==null? "—" : cnt("hero",c.remaining)}</div>
     <div class="row" style="margin-top:2px"><span ${isLocked(cur)?"":`onclick="openSalary('${cur}')" style="cursor:pointer"`}>of <b>${c.m.salary==null?"—":cnt("heroSal",c.sal)}</b> salary ${isLocked(cur)?ic("lock"):""}</span></div>
+    ${c.added?`<div class="row" style="margin-top:2px"><span>+ <b style="color:var(--good)">${inr(c.added)}</b> from Savings</span></div>`:""}
     <div class="row" style="margin-top:6px"><span>Spent <b>${cnt("heroSp",spend)}</b></span><span>Saved <b style="color:var(--good)">${cnt("heroSv",sv)}</b></span></div></div>
     ${c.m.salary!=null&&c.sal?`<div class="hr">${ringSvg(dp,used,col)}<small style="color:${col}">${L?"Running low":ahead?"Money ahead of days":c.isCur?"On track":""}</small>${c.isCur?`<small>day ${c.dayNow} of ${c.dim}</small>`:""}</div>`:""}</div>
     ${L?`<div class="lowline">${ic("alert-triangle")} Only ${inr(Math.max(0,L.left))} left with ${L.days} day${L.days==1?"":"s"} to go</div>`:""}`;
@@ -2868,7 +2878,7 @@ function renderList(){
     (!q || [e.note,e.cat,e.lender,e.from,e.lname,e.virtual?"lent":"",String(Math.abs(e.amt))].some(v=>v&&String(v).toLowerCase().includes(q))));
   const sorts={new:(a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0), old:(a,b)=>a.date.localeCompare(b.date)||(a.ts||0)-(b.ts||0), hi:(a,b)=>Math.abs(b.amt)-Math.abs(a.amt), lo:(a,b)=>Math.abs(a.amt)-Math.abs(b.amt)};
   ex.sort(sorts[F.sort]);
-  const tot=ex.reduce((a,e)=>a+ +e.amt,0), filtered = !!(F.q||F.cat||F.from||dOn);
+  const cnts=e=>e.cat!==EXP_ACC||F.cat===EXP_ACC, tot=ex.filter(cnts).reduce((a,e)=>a+ +e.amt,0), filtered = !!(F.q||F.cat||F.from||dOn);
   const byDate = F.sort==="new"||F.sort==="old";
   // day-by-day paging (only when nothing is filtered and the list is by date)
   const days=[...new Set(ex.map(e=>e.date))];
@@ -2881,7 +2891,7 @@ function renderList(){
   let html="", last="";
   shown.forEach(e=>{
     const ym=e._ym||ymOf(e.date);
-    if(byDate && e.date!==last){ last=e.date; const d=new Date(e.date+"T00:00"); const dayTot=ex.filter(x=>x.date===e.date).reduce((a,x)=>a+ +x.amt,0);
+    if(byDate && e.date!==last){ last=e.date; const d=new Date(e.date+"T00:00"); const dayTot=ex.filter(x=>x.date===e.date&&cnts(x)).reduce((a,x)=>a+ +x.amt,0);
       const isT=e.date===todayStr(), isY=e.date===addDays(todayStr(),-1);
       html+=`<div class="day">${isT?"Today · ":isY?"Yesterday · ":""}${d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:allMonths?"numeric":undefined})}<span>${dayTot<0?"+"+inr(-dayTot):inr(dayTot)}</span></div>`; }
     const dateTag = byDate ? "" : ` · ${new Date(e.date+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})}`;
@@ -2896,7 +2906,7 @@ function renderList(){
     const t=tm(e.ts);
     html+=`<div class="exp" ${lk?"":`onclick="openEdit('${ym}','${e.id}')" style="cursor:pointer"`}><div class="ic" style="${catBox(e.cat)}">${CI(e.cat)}</div>
       <div class="tx"><b>${hl(e.note||e.cat)}</b><small>${hl(e.cat)}${t?` · ${t}`:""}${e.lender?` · ${hl(e.lender)}`:""}${e.bkind==="int"?" · interest":""}${e.loan?` · ${esc((loanList().find(L=>L.id===e.loan)||{name:""}).name)}`:""}${e.from?` · <span style="color:var(--warn)">${e.from===CC_FROM?"on credit card":"paid from "+esc(e.from)}</span>`:""}${dateTag}${edTxt(e)}</small></div>
-      <div class="am">${inr(e.amt)}</div>
+      <div class="am" ${e.cat===EXP_ACC?`style="color:var(--good)"`:""}>${e.cat===EXP_ACC?"+":""}${inr(e.amt)}</div>
       ${lk?`<span class="del" style="cursor:default;font-size:13px">${ic("lock")}</span>`:`<button class="del" aria-label="Delete" onclick="event.stopPropagation();delExp('${ym}','${e.id}')">×</button>`}</div>`;
   });
   if(paged && EX_DAYS<days.length){ const nx=days[EX_DAYS]; html+=`<button class="btn ghost block" style="margin-top:12px" onclick="EX_DAYS++;renderList()">${ic("chevron-down")} Show more · ${new Date(nx+"T00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})}</button>`; }
@@ -2930,7 +2940,7 @@ function renderCats(){
   const more = CATS.length - show.length;
   $("#eCats").innerHTML = show.map(k=>`<button class="chip ${k===eCat?"on":""}" data-c="${k}">${CI(k)} ${k}</button>`).join("")
     + (catsExpanded ? `<button class="chip" data-more="0" style="border-style:dashed">Fewer ▴</button>` : (more>0 ? `<button class="chip" data-more="1" style="border-style:dashed">More (${more}) ▾</button>` : ""));
-  const n=$("#eNote"); if(n) n.placeholder = editing ? "Note" : `${eCat||"Note"} (used if left empty)`;
+  const n=$("#eNote"); if(n) n.placeholder = editing ? "Note" : `${eCat===EXP_ACC?"Moved from Savings":eCat||"Note"} (used if left empty)`;
   if(typeof renderBkind==="function") renderBkind();
 }
 
@@ -3070,8 +3080,8 @@ function renderHistory(){
   $("#chart").innerHTML = D.map(d=>`<div class="col"><div class="bars">${d.sal?`<div class="sal" style="height:${d.sal/mx*100}%"></div>`:""}<div class="sp ${d.sal&&d.sp>d.sal?"over":""}" style="height:${Math.max(d.sp>0?2:0,Math.max(0,d.sp)/mx*100)}%"></div></div><div class="m">${ymLabel(d.ym,true)}</div></div>`).join("");
   $("#histTable").innerHTML = yms.length ? `<table><tr><th>Month</th><th>Salary</th><th>Spent</th><th>Savings</th><th>Left over</th></tr>
     ${yms.map(ym=>{ const c=calc(ym), sv=savedThisMonth(c.m), sp=c.spent-sv, xe=extraIn(ym);
-      return `<tr><td>${ymLabel(ym,true)} ${ym.slice(2,4)}${xe?`<div class="xnote">+${inr(xe)} extra</div>`:""}</td><td>${c.m.salary==null?"—":inr(c.sal)}</td><td>${inr(sp)}</td><td style="color:var(--good)">${inr(sv)}</td><td style="${c.remaining<0?"color:var(--danger)":""}">${c.m.salary==null?"—":inr(c.remaining)}</td></tr>`; }).join("")}</table>
-    <p class="note" style="text-align:left;margin:8px 0 0">Spent + Savings + Left over = Salary. Extra money goes to Savings and is shown separately.</p>` : `<div class="empty">No months yet</div>`;
+      return `<tr><td>${ymLabel(ym,true)} ${ym.slice(2,4)}${xe?`<div class="xnote">+${inr(xe)} extra</div>`:""}${c.added?`<div class="xnote">+${inr(c.added)} from Savings</div>`:""}</td><td>${c.m.salary==null?"—":inr(c.sal)}</td><td>${inr(sp)}</td><td style="color:var(--good)">${inr(sv)}</td><td style="${c.remaining<0?"color:var(--danger)":""}">${c.m.salary==null?"—":inr(c.remaining)}</td></tr>`; }).join("")}</table>
+    <p class="note" style="text-align:left;margin:8px 0 0">Spent + Savings + Left over = Salary, plus any money moved in from Savings. Extra money goes to Savings and is shown separately.</p>` : `<div class="empty">No months yet</div>`;
 }
 
 /* ---------- Loans: interest, got-back choice, overpay warnings, delete, card cycle ---------- */
@@ -3297,6 +3307,7 @@ function overpayMsg(a){ const k=eCat;
   if(k==="Borrowed Money"){ const n=$("#eLender").value, x=borrowStats().people.find(p=>p.name===n); if(!x) return ""; const owed = BKIND==="int"&&x.I ? x.I.intDue : x.left; let mine=0;
     if(editing){ const o=(months[editing.ym]?.expenses||[]).find(e=>e.id===editing.id); if(o && o.cat===k && o.lender===n) mine=+o.amt; } if(a>owed+mine+0.5) return `That's more than you owe ${n} (${inr(owed+mine)}).`; }
   if(k===LOAN_CAT){ const id=$("#eLoan").value, L=loanList().find(x=>x.id===id); if(L){ const s=loanStats(id,nowYM()), I=loanInt(id), isInt=BKIND==="int"&&I; let mine=0; if(editing){ const o=(months[editing.ym]?.expenses||[]).find(e=>e.id===editing.id); if(o && o.cat===k && (o.bkind==="int")===!!isInt) mine=+o.amt; } const owed=isInt?I.intDue:s.left; if(a>owed+mine+0.5) return isInt?`That's more than the interest due on ${L.name} (${inr(owed+mine)}).`:`That's more than what's left on ${L.name} (${inr(owed+mine)}).`; } }
+  if(k===EXP_ACC){ const b=fromBalNow(); if(a>b+0.5) return `You have only ${inr(b)} in Savings.`; }
   if(k===CC_BILL||k===CC_CARD){ const C=ccStats(), isB=k===CC_BILL; if(isB && C.first || $("#eDate").value<C.st) return ""; let mine=0; if(editing){ const o=(months[editing.ym]?.expenses||[]).find(e=>e.id===editing.id); if(o && o.cat===k && o.date>=C.st) mine=+o.amt; }
     const owed=(isB?C.curDue:C.nextSoFar)+mine; if(a>owed+0.5) return isB ? (owed>0?`That's more than your last card bill (${inr(owed)}).`:"No card bill is due now. To pay recent card spends, choose Credit Card.") : `That's more than your recent card spends (${inr(owed)}).`; }
   return ""; }
@@ -3669,7 +3680,7 @@ function computeAlerts(){
   const add=(lvl,icon,title,detail,label,act)=>A.push({lvl,icon,title,detail,label,act});
   if(on.sal && n.m.salary==null) add("med","wallet",`Salary for ${ymLabel(nowYM())} not entered`,"Remaining money and daily limits can't be worked out until you enter it.","Enter salary",`goTab('home','ov');openSalary('${nowYM()}')`);
   if(on.sal && salDueNext()) add("low","wallet",`Has ${ymLabel(shiftYM(nowYM(),1))} salary come in?`,`Your salary is credited at month end for the next month. Add it when it lands.`,"Add salary",`goTab('home','ov');openSalary('${shiftYM(nowYM(),1)}')`);
-  else if(n.m.salary!=null && n.remaining<0) add("high","alert-triangle","Spent more than your salary",`You've spent ${inr(n.spent)} against a salary of ${inr(n.sal)} — ${inr(-n.remaining)} over.`,"View expenses","goTab('home','ex')");
+  else if(n.m.salary!=null && n.remaining<0) add("high","alert-triangle","Spent more than your salary",`You've spent ${inr(n.spent)} against a salary of ${inr(n.sal)}${n.added?` and ${inr(n.added)} moved from Savings`:""} — ${inr(-n.remaining)} over.`,"View expenses","goTab('home','ex')");
   else { const L=lowState(n); if(L) add("high","alert-triangle",`Only ${inr(Math.max(0,L.left))} left`,`${L.days} day${L.days==1?"":"s"} to go this month · your warning is set at ${inr(S.lowLimit)}.`,"See Overview","goTab('home','ov')"); }
   [["Alcohol","glass-full","alcohol","alc"],["Smoke","smoking","smoking","smoke"]].forEach(([k,icn,w,t2])=>{ if(!on[t2]) return; const t=+targets[k]; if(!(t>0)) return; const s=catSum(n.m,k);
     if(s>t) add("high",icn,`Exceeded ${w} limit`,`${inr(s)} spent this month — ${inr(s-t)} over your ${inr(t)} limit.`,"See Overview","goTab('home','ov')");
@@ -3716,7 +3727,7 @@ window.addEventListener("popstate",()=>{ if(SHEET_HIST){ SHEET_HIST=false; _clos
 
 
 /* ---------- Planner: where to cut · monthly plan · this week ---------- */
-const PL_NONCONS = new Set([...SAVE_CATS,"LIC","Investments","Rent","EMI","Loan Repayment","Borrowed Money","Credit Card Bill","Credit Card","Money Lent"]);
+const PL_NONCONS = new Set([...SAVE_CATS,"LIC","Investments","Rent","EMI","Loan Repayment","Borrowed Money","Credit Card Bill","Credit Card","Paid to Expenses Account","Money Lent"]);
 const PL_FLEX = new Set(["Food","Smoke","Alcohol","Shopping","Fun","Other","Groceries","Transport","Baby","Family","Health","Bills"]);
 const PL_CUTTABLE = new Set(["snacks","tea","shop","meat","smoke","drinks","meals"]);
 // kinds: [id, label, emoji, keywords]
@@ -3914,7 +3925,7 @@ function delHoliday(id){ targets.holidays=holList().filter(h=>h.id!==id); saveTa
 
 /* ---------- fixed payments: set once in Settings, add each month in one tap ---------- */
 const fpList=()=>Array.isArray(targets.fixed)?targets.fixed:[];
-const FP_CATS=()=>Object.keys(ICON).filter(k=>!["Savings","Mutual Funds","PPF","FD","Gold Scheme","Money Lent","Borrowed Money"].includes(k));
+const FP_CATS=()=>Object.keys(ICON).filter(k=>!["Savings","Mutual Funds","PPF","FD","Gold Scheme","Money Lent","Borrowed Money","Paid to Expenses Account"].includes(k));
 function fpPaid(f,ym){ const ex=(months[ym]?.expenses)||[]; return ex.find(e=>e.fp===f.id) || ex.find(e=>!e.fp && e.cat===f.cat && Math.abs(+e.amt-f.amt)<1); }
 function fpState(ym){ const L=fpList().slice().sort((a,b)=>(a.day||31)-(b.day||31)); const rows=L.map(f=>({f,paid:fpPaid(f,ym)})); return {rows,pending:rows.filter(r=>!r.paid)}; }
 function fpBtnRender(){ const b=$("#eFpBtn"); if(!b) return; const L=fpList(); if(!L.length || editing){ b.style.display="none"; return; }
