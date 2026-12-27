@@ -904,12 +904,15 @@ html:has(body.hasBg){background:#0b0904!important}body.hasBg,body.hasBg:has(#v-h
 
 <!-- v42 sheets -->
 <div class="scrim" id="extraSheet"><div class="sheet">
-  <h3>Extra money</h3>
+  <h3>Money received</h3>
   <input class="amt" id="xtAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="₹0">
   <label>What is it?</label><div class="chips" id="xtKinds"></div>
+  <label>Add it to</label><div class="chips" id="xtTo"></div>
+  <div id="xtForWrap" style="display:none"><label>Count in</label><div class="chips" id="xtFor"></div></div>
+  <div class="note" id="xtToNote" style="text-align:left;margin:6px 0 0"></div>
   <div class="two"><div><label>Date</label><input id="xtDate" type="date"></div><div><label>Note</label><input id="xtNote" placeholder="optional" maxlength="80" autocomplete="off"></div></div>
-  <p class="note" style="text-align:left">Goes into your Savings tile. Your salary and report-card grade don't change.</p>
-  <div class="actions"><button class="btn ghost" data-close>Cancel</button><button class="btn" onclick="saveExtra()">Add to savings</button></div>
+  <style>#xtList .del{background:none;border:0;color:var(--muted);font-size:20px;min-width:44px;min-height:44px}</style><div id="xtList"></div>
+  <div class="actions"><button class="btn ghost" data-close>Cancel</button><button class="btn" onclick="saveExtra()">Add</button></div>
 </div></div>
 <div class="scrim" id="calcSheet"><div class="sheet">
   <h3>Interest calculator</h3>
@@ -1040,7 +1043,8 @@ function calc(ym){
   const lentNet = (typeof lentSalaryNet==="function") ? lentSalaryNet(ym) : 0;   // lending paid from salary, minus repayments added back
   const spent = sx.reduce((a,e)=>a+(+e.amt||0),0) + lentNet;
   const sal = m.salary||0;
-  const added = movedIn(m);                          // from Savings, via Paid to Expenses Account
+  const added0 = movedIn(m);                         // from Savings, via Paid to Expenses Account
+  const moved = added0, gift = giftIn(ym), added = moved + gift;   // gift: money received and put straight into the expenses account
   const remaining = sal + added - spent;
   const dim = daysIn(ym);
   const isCur = ym===nowYM(), isFut = ym>nowYM();
@@ -1057,7 +1061,7 @@ function calc(ym){
   if(lentNet>0) byCat["Money Lent"]=lentNet;
   const cats = Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
   const biggest = sx.slice().sort((a,b)=>b.amt-a.amt)[0];
-  return {m,spent,sal,added,remaining,dim,isCur,dayNow,daysLeft,perDayLeft,avgDaily,projected,cats,biggest,count:sx.length};
+  return {m,spent,sal,added,moved,gift,remaining,dim,isCur,dayNow,daysLeft,perDayLeft,avgDaily,projected,cats,biggest,count:sx.length};
 }
 
 /* ---------- render ---------- */
@@ -2154,7 +2158,8 @@ function rcRender(){
   let h=`<div class="rcTop"><div class="grade ${D.grade[1]}">${D.grade[0]}</div><div class="tx">`+
     (D.saved!=null ? `<b>${inr(D.saved)} saved</b><small>${D.pct}% of your salary · ${D.grade[2]}</small>` : `<b>${inr(D.real)} spent</b><small>Add the salary to get a grade</small>`)+`</div></div>`;
   h+=`<div class="rcGrid"><div><small>Salary</small><b>${c.sal?inr(c.sal):"—"}</b></div><div><small>Spent</small><b>${inr(D.real)}</b></div><div><small>Put into savings</small><b style="color:var(--good)">${inr(D.saveIn)}</b></div><div><small>Left over</small><b style="color:${c.remaining<0?"var(--danger)":"var(--ink)"}">${c.sal?inr(c.remaining):"—"}</b></div></div>`;
-  if(c.added) h+=row("🔁","Moved from Savings","Added to your expenses balance",inr(c.added));
+  if(c.moved) h+=row("🔁","Moved from Savings","Added to your expenses balance",inr(c.moved));
+  if(c.gift) h+=row("🎁","Money received","Gifts and other money added to your expenses balance",inr(c.gift));
   if(D.vs) h+=row(D.vs.diff<=0?"📉":"📈", D.vs.diff<=0?`Spent less than ${D.vs.lbl}`:`Spent more than ${D.vs.lbl}`, `${Math.abs(D.vs.pct)}% ${D.vs.diff<=0?"lower":"higher"}`, (D.vs.diff<=0?"−":"+")+inr(Math.abs(D.vs.diff)), D.vs.diff<=0?"ok":"bad");
   D.cats.forEach(([k,v],i)=>{ h+=row(["🥇","🥈","🥉"][i], k, `${D.real?Math.round(v/D.real*100):0}% of spending`, inr(v)); });
   if(D.big) h+=row("💸","Biggest one-off expense",`${esc(D.big.note||D.big.cat)} · ${new Date(D.big.date+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})}`,inr(D.big.amt));
@@ -2629,10 +2634,10 @@ function buildCSV(){
       .forEach(e=>rows.push([e.date, e.ts?new Date(e.ts).toTimeString().slice(0,5):"", ymLabel(ym), e.cat, e.note||"", e.amt, e.from||"Salary", e.ets?new Date(e.ets).toISOString().slice(0,16).replace("T"," "):""])); });
   } else {
     const cats=[...CATS.map(c=>c[0]),"Money Lent"];
-    rows.push(["Month","Salary","Total spent","Remaining / saved","Saved %","No. of expenses",...cats]);
+    rows.push(["Month","Salary","Total spent","Remaining / saved","Saved %","No. of expenses",...cats,"Money received"]);
     yms.forEach(ym=>{ const c=calc(ym); const by=Object.fromEntries(c.cats);
       rows.push([ymLabel(ym), c.m.salary??"", Math.round(c.spent*100)/100, c.m.salary==null?"":Math.round(c.remaining*100)/100,
-        c.sal? Math.round((c.remaining-c.added)/c.sal*1000)/10 : "", c.count, ...cats.map(k=>k===EXP_ACC? c.added : by[k]? Math.round(by[k]*100)/100 : 0)]); });
+        c.sal? Math.round((c.remaining-c.added)/c.sal*1000)/10 : "", c.count, ...cats.map(k=>k===EXP_ACC? c.moved : by[k]? Math.round(by[k]*100)/100 : 0), c.gift]); });
   }
   return rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
 }
@@ -2834,10 +2839,12 @@ function renderHero(c){
     <div class="lbl">Remaining ${c.isCur?"this month":"in "+ymLabel(cur)}</div>
     <div class="big ${c.remaining<0||L?"neg":""}">${c.m.salary==null? "—" : cnt("hero",c.remaining)}</div>
     <div class="row" style="margin-top:2px"><span ${isLocked(cur)?"":`onclick="openSalary('${cur}')" style="cursor:pointer"`}>of <b>${c.m.salary==null?"—":cnt("heroSal",c.sal)}</b> salary ${isLocked(cur)?ic("lock"):""}</span></div>
-    ${c.added?`<div class="row" style="margin-top:2px"><span>+ <b style="color:var(--good)">${inr(c.added)}</b> from Savings</span></div>`:""}
+    ${c.moved?`<div class="row" style="margin-top:2px"><span>+ <b style="color:var(--good)">${inr(c.moved)}</b> from Savings</span></div>`:""}
+    ${c.gift?`<div class="row" style="margin-top:2px"><span onclick="openExtra('exp')" style="cursor:pointer">+ <b style="color:var(--good)">${inr(c.gift)}</b> received</span></div>`:""}
     <div class="row" style="margin-top:6px"><span>Spent <b>${cnt("heroSp",spend)}</b></span><span>Saved <b style="color:var(--good)">${cnt("heroSv",sv)}</b></span></div></div>
     ${c.m.salary!=null&&c.sal?`<div class="hr">${ringSvg(dp,used,col)}<small style="color:${col}">${L?"Running low":ahead?"Money ahead of days":c.isCur?"On track":""}</small>${c.isCur?`<small>day ${c.dayNow} of ${c.dim}</small>`:""}</div>`:""}</div>
-    ${L?`<div class="lowline">${ic("alert-triangle")} Only ${inr(Math.max(0,L.left))} left with ${L.days} day${L.days==1?"":"s"} to go</div>`:""}`;
+    ${L?`<div class="lowline">${ic("alert-triangle")} Only ${inr(Math.max(0,L.left))} left with ${L.days} day${L.days==1?"":"s"} to go</div>`:""}
+    ${isLocked(cur)?"":`<button class="btn ghost block" style="margin-top:12px" onclick="openExtra('exp')">${ic("gift")} Add money received</button>`}`;
 }
 function renderDetBtn(){ const b=$("#detBtn"); if(!b) return; b.innerHTML=`${ic("layout-grid")} ${SHOW_DET?"Hide details":"Show details"} ${SHOW_DET?"":`<span class="badge">${$("#stats").children.length||8}</span>`} ${ic(SHOW_DET?"chevron-up":"chevron-down")}`; $("#stats").style.display=SHOW_DET?"":"none"; }
 function toggleDet(){ SHOW_DET=!SHOW_DET; renderDetBtn(); if(SHOW_DET) growBars($("#stats")); }
@@ -2976,9 +2983,13 @@ async function billPick(f){ if(!f) return; const st=$("#eBillSt"); st.style.disp
 
 /* ---------- Savings: extra money, PPF, FD, LIC, transfers ---------- */
 function extraList(){ return Array.isArray(targets.extra)?targets.extra:[]; }
-function extraIn(ym){ return extraList().filter(x=>ymOf(x.date)===ym).reduce((a,x)=>a+(+x.amt||0),0); }
+// to:"exp" = added to that month's expenses (salary) balance; everything else goes to Savings
+function xtExp(x){ return x.to==="exp"; }
+function xtYm(x){ return xtExp(x)&&/^\d{4}-\d{2}$/.test(x.ym||"")?x.ym:ymOf(x.date); }
+function giftIn(ym){ return extraList().filter(x=>xtExp(x)&&xtYm(x)===ym).reduce((a,x)=>a+(+x.amt||0),0); }
+function extraIn(ym){ return extraList().filter(x=>!xtExp(x)&&ymOf(x.date)===ym).reduce((a,x)=>a+(+x.amt||0),0); }
 const _potBalAt = potBalAt;
-potBalAt = function(k,end){ let v=_potBalAt(k,end); if(k==="Savings") extraList().forEach(x=>{ if(x.date<=end) v+= +x.amt||0; }); return v; };
+potBalAt = function(k,end){ let v=_potBalAt(k,end); if(k==="Savings") extraList().forEach(x=>{ if(!xtExp(x) && x.date<=end) v+= +x.amt||0; }); return v; };
 function transfersIn(m,k){ return (m?.expenses||[]).filter(e=>e.cat===k && e.from && SAVE_CATS.includes(e.from)).reduce((a,e)=>a+(+e.amt||0),0); }
 function contribFromSalary(m,k){ return (m?.expenses||[]).filter(e=>e.cat===k && !e.from).reduce((a,e)=>a+(+e.amt||0),0); }
 // PPF — interest on the lowest balance between the 5th and month end, credited on 31 March
@@ -3061,18 +3072,32 @@ function renderSavings(c){
     ${+L.matAmt>0?`<div class="row" style="margin-top:8px"><span>Maturity <b>${inr(L.matAmt)}</b> on ${fmtD(L.maturity)}</span></div><div class="note" style="text-align:left;margin:4px 0 0">${todayStr()<L.maturity?ageTxt(todayStr(),L.maturity)+" to go · ":""}${Lc.irr!=null?`about ${(Lc.irr*100).toFixed(1)}% a year`:""}${Lc.mult?` · ${Lc.mult.toFixed(1)}× what you pay`:""}</div>`:""}
     ${Lc.paid<Lc.cnt?`<button class="btn ghost block" style="margin-top:10px" onclick="addFor('LIC')">${ic("circle-plus")} Record premium</button>`:""}</div>`; }
   else h+=`<div class="card"><div class="sgrid">${plain("LIC")}</div><div class="note" style="text-align:left;margin:8px 0 0">Set up your LIC policy in Settings to track premiums and maturity.</div></div>`;
-  const xl=extraList().filter(x=>ymOf(x.date)===cur);
-  if(xl.length) h+=`<div class="card"><h4>${ic("gift")} Extra money · ${mlabel}</h4>${xl.map(x=>`<div class="lender"><div class="tx"><b>${esc(x.kind)}${x.note?` · ${esc(x.note)}`:""}</b><small>${fmtD(x.date)} · added to Savings</small></div><div class="am" style="color:var(--good)">+${inr(x.amt)}</div><button class="del" aria-label="Delete" onclick="delExtra('${x.id}',this)">×</button></div>`).join("")}</div>`;
+  const xl=xtRows(cur);
+  if(xl) h+=`<div class="card"><h4>${ic("gift")} Extra money · ${mlabel}</h4>${xl}</div>`;
   el.innerHTML=h;
 }
-function openExtra(){ $("#xtAmt").value=""; $("#xtNote").value=""; $("#xtDate").value=todayStr(); $("#xtDate").max=todayStr(); XT_KIND="Bonus"; renderXtKinds(); openSheet("#extraSheet"); setTimeout(()=>$("#xtAmt").focus(),150); }
-let XT_KIND="Bonus";
-function renderXtKinds(){ $("#xtKinds").innerHTML=["Bonus","Gift","Refund","Lent money back","Interest","Other"].map(k=>`<button type="button" class="chip ${k===XT_KIND?"on":""}" onclick="XT_KIND='${k}';renderXtKinds()">${k}</button>`).join(""); }
+function xtRows(ym){ return extraList().filter(x=>xtYm(x)===ym).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="lender"><div class="tx"><b>${esc(x.kind)}${x.note?` · ${esc(x.note)}`:""}</b><small>${fmtD(x.date)} · added to ${xtExp(x)?"Expenses account":"Savings"}</small></div><div class="am" style="color:var(--good)">+${inr(x.amt)}</div>${xtExp(x)&&isLocked(xtYm(x))?"":`<button class="del" aria-label="Delete" onclick="delExtra('${x.id}',this)">×</button>`}</div>`).join(""); }
+let XT_KIND="Bonus", XT_TO="savings", XT_YM="";
+function openExtra(to){ $("#xtAmt").value=""; $("#xtNote").value=""; $("#xtDate").value=todayStr(); $("#xtDate").max=todayStr(); $("#xtDate").onchange=()=>{ XT_YM=""; renderXtTo(); }; XT_TO= to==="exp"?"exp":"savings"; XT_KIND= to==="exp"?"Gift":"Bonus"; XT_YM=""; renderXtKinds(); renderXtTo(); openSheet("#extraSheet"); setTimeout(()=>$("#xtAmt").focus(),150); }
+function renderXtKinds(){ $("#xtKinds").innerHTML=["Gift","Bonus","Refund","Lent money back","Interest","Other"].map(k=>`<button type="button" class="chip ${k===XT_KIND?"on":""}" onclick="XT_KIND='${k}';renderXtKinds()">${k}</button>`).join(""); }
+function renderXtTo(){
+  $("#xtTo").innerHTML=[["exp","Expenses account (salary)"],["savings","Savings"]].map(([k,l])=>`<button type="button" class="chip ${k===XT_TO?"on":""}" onclick="XT_TO='${k}';renderXtTo()">${l}</button>`).join("");
+  const d=$("#xtDate").value||todayStr(), m0=ymOf(d), nx=shiftYM(m0,1), nm=months[nx], two=XT_TO==="exp" && !!(nm && nm.salary!=null);
+  if(!two) XT_YM=m0; else if(XT_YM!==m0 && XT_YM!==nx || !XT_YM) XT_YM= nm.salaryOn && d>=nm.salaryOn ? nx : m0;
+  $("#xtForWrap").style.display=two?"":"none";
+  $("#xtFor").innerHTML=two?[m0,nx].map(y=>`<button type="button" class="chip ${y===XT_YM?"on":""}" onclick="XT_YM='${y}';renderXtTo()">${ymLabel(y)}</button>`).join(""):"";
+  const c=XT_TO==="exp"?calc(XT_YM):null;
+  const rows=xtRows(cur); $("#xtList").innerHTML= rows ? `<label>Received in ${ymLabel(cur)}</label>${rows}` : "";
+  $("#xtToNote").textContent = XT_TO==="exp" ? `Increases your ${ymLabel(XT_YM)} balance${c.m.salary==null?". It shows once that month's salary is added":` (now ${inr(c.remaining)})`}. Your salary amount and report-card grade stay the same.` : `Increases your Savings (now ${inr(potBal("Savings"))}).`;
+}
 function saveExtra(){ const a=+$("#xtAmt").value; if(!(a>0)) return badAmt("#xtAmt"); if(a>MAX_AMT) return toast("That amount looks too big");
   const d=$("#xtDate").value||todayStr(); if(d>todayStr()) return toast("Future dates aren't allowed");
-  targets.extra=extraList().concat([{id:uid(),date:d,amt:Math.round(a*100)/100,kind:XT_KIND,note:$("#xtNote").value.trim().slice(0,80)}]); saveTargets(); closeSheets(); render(); toast(`+${inr(a)} added to Savings`); }
+  renderXtTo(); const ex=XT_TO==="exp"; if(ex && isLocked(XT_YM)) return toast(`${ymLabel(XT_YM)} is closed. Pick a date in an open month`);
+  targets.extra=extraList().concat([{id:uid(),date:d,amt:Math.round(a*100)/100,kind:XT_KIND,note:$("#xtNote").value.trim().slice(0,80),...(ex?{to:"exp",ym:XT_YM}:{})}]); saveTargets(); closeSheets(); render();
+  const c=ex?calc(XT_YM):null; toast(ex? `+${inr(a)} added to your expenses account${c.m.salary!=null?` · ${inr(c.remaining)} left`:""}` : `+${inr(a)} added to Savings`); }
 function delExtra(id,btn){ if(btn && !btn.dataset.armed){ btn.dataset.armed="1"; btn.textContent="Tap again"; btn.style.color="var(--danger)"; setTimeout(()=>{ if(btn.isConnected){ btn.dataset.armed=""; btn.textContent="×"; btn.style.color=""; } },3000); return; }
-  targets.extra=extraList().filter(x=>x.id!==id); saveTargets(); render(); toast("Removed"); }
+  const x=extraList().find(v=>v.id===id); if(x && xtExp(x) && isLocked(xtYm(x))) return toast("That month is closed");
+  targets.extra=extraList().filter(x=>x.id!==id); saveTargets(); render(); if($("#extraSheet").classList.contains("on")) renderXtTo(); toast("Removed"); }
 function renderHistory(){
   const yms=Object.keys(months).filter(ym=>months[ym] && (months[ym].salary!=null || (months[ym].expenses||[]).length)).sort().reverse();
   const last6=[...Array(6)].map((_,i)=>shiftYM(nowYM(),-5+i));
@@ -3080,8 +3105,8 @@ function renderHistory(){
   $("#chart").innerHTML = D.map(d=>`<div class="col"><div class="bars">${d.sal?`<div class="sal" style="height:${d.sal/mx*100}%"></div>`:""}<div class="sp ${d.sal&&d.sp>d.sal?"over":""}" style="height:${Math.max(d.sp>0?2:0,Math.max(0,d.sp)/mx*100)}%"></div></div><div class="m">${ymLabel(d.ym,true)}</div></div>`).join("");
   $("#histTable").innerHTML = yms.length ? `<table><tr><th>Month</th><th>Salary</th><th>Spent</th><th>Savings</th><th>Left over</th></tr>
     ${yms.map(ym=>{ const c=calc(ym), sv=savedThisMonth(c.m), sp=c.spent-sv, xe=extraIn(ym);
-      return `<tr><td>${ymLabel(ym,true)} ${ym.slice(2,4)}${xe?`<div class="xnote">+${inr(xe)} extra</div>`:""}${c.added?`<div class="xnote">+${inr(c.added)} from Savings</div>`:""}</td><td>${c.m.salary==null?"—":inr(c.sal)}</td><td>${inr(sp)}</td><td style="color:var(--good)">${inr(sv)}</td><td style="${c.remaining<0?"color:var(--danger)":""}">${c.m.salary==null?"—":inr(c.remaining)}</td></tr>`; }).join("")}</table>
-    <p class="note" style="text-align:left;margin:8px 0 0">Spent + Savings + Left over = Salary, plus any money moved in from Savings. Extra money goes to Savings and is shown separately.</p>` : `<div class="empty">No months yet</div>`;
+      return `<tr><td>${ymLabel(ym,true)} ${ym.slice(2,4)}${xe?`<div class="xnote">+${inr(xe)} extra</div>`:""}${c.moved?`<div class="xnote">+${inr(c.moved)} from Savings</div>`:""}${c.gift?`<div class="xnote">+${inr(c.gift)} received</div>`:""}</td><td>${c.m.salary==null?"—":inr(c.sal)}</td><td>${inr(sp)}</td><td style="color:var(--good)">${inr(sv)}</td><td style="${c.remaining<0?"color:var(--danger)":""}">${c.m.salary==null?"—":inr(c.remaining)}</td></tr>`; }).join("")}</table>
+    <p class="note" style="text-align:left;margin:8px 0 0">Spent + Savings + Left over = Salary, plus any money moved in from Savings or received. Extra money goes to Savings and is shown separately.</p>` : `<div class="empty">No months yet</div>`;
 }
 
 /* ---------- Loans: interest, got-back choice, overpay warnings, delete, card cycle ---------- */
@@ -3680,7 +3705,7 @@ function computeAlerts(){
   const add=(lvl,icon,title,detail,label,act)=>A.push({lvl,icon,title,detail,label,act});
   if(on.sal && n.m.salary==null) add("med","wallet",`Salary for ${ymLabel(nowYM())} not entered`,"Remaining money and daily limits can't be worked out until you enter it.","Enter salary",`goTab('home','ov');openSalary('${nowYM()}')`);
   if(on.sal && salDueNext()) add("low","wallet",`Has ${ymLabel(shiftYM(nowYM(),1))} salary come in?`,`Your salary is credited at month end for the next month. Add it when it lands.`,"Add salary",`goTab('home','ov');openSalary('${shiftYM(nowYM(),1)}')`);
-  else if(n.m.salary!=null && n.remaining<0) add("high","alert-triangle","Spent more than your salary",`You've spent ${inr(n.spent)} against a salary of ${inr(n.sal)}${n.added?` and ${inr(n.added)} moved from Savings`:""} — ${inr(-n.remaining)} over.`,"View expenses","goTab('home','ex')");
+  else if(n.m.salary!=null && n.remaining<0) add("high","alert-triangle","Spent more than your salary",`You've spent ${inr(n.spent)} against a salary of ${inr(n.sal)}${n.moved?` and ${inr(n.moved)} moved from Savings`:""}${n.gift?` and ${inr(n.gift)} received`:""} — ${inr(-n.remaining)} over.`,"View expenses","goTab('home','ex')");
   else { const L=lowState(n); if(L) add("high","alert-triangle",`Only ${inr(Math.max(0,L.left))} left`,`${L.days} day${L.days==1?"":"s"} to go this month · your warning is set at ${inr(S.lowLimit)}.`,"See Overview","goTab('home','ov')"); }
   [["Alcohol","glass-full","alcohol","alc"],["Smoke","smoking","smoking","smoke"]].forEach(([k,icn,w,t2])=>{ if(!on[t2]) return; const t=+targets[k]; if(!(t>0)) return; const s=catSum(n.m,k);
     if(s>t) add("high",icn,`Exceeded ${w} limit`,`${inr(s)} spent this month — ${inr(s-t)} over your ${inr(t)} limit.`,"See Overview","goTab('home','ov')");
