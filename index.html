@@ -366,6 +366,12 @@ html[data-theme=light] .greet p.quote{color:#8a6a10}
 .billbtn{width:48px;height:48px;flex:none;border-radius:14px;border:1px solid var(--line);display:grid;place-items:center;color:var(--accent);cursor:pointer;margin:0}
 .billbtn .i{width:22px;height:22px}
 .chip.sug{font-size:12px;padding:5px 10px}
+.gask{border:1px solid var(--accent);border-radius:12px;padding:10px 12px;color:var(--ink);font-size:13.5px;line-height:1.45}.gask .chips{margin-top:9px}
+.chip.gmy{border-color:var(--accent)}
+.gcat{border-top:1px solid var(--line);padding:10px 0}.gcat summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}.gcat summary::-webkit-details-marker{display:none}
+.gcat .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;border:1px solid transparent}.gcat .ic .i{width:18px;height:18px}.gcat .tx{flex:1;min-width:0}.gcat .tx b,.gcat .tx small{display:block}.gcat .tx small{color:var(--muted);font-size:12px;line-height:1.35}.gcat .glk .i{width:13px;height:13px;color:var(--accent)}.gcat>.chips{margin-top:10px}
+.gcat[open] .del{transform:rotate(180deg)}
+.gchk{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:1fr auto;gap:3px 10px}.gchk>small,.gchk>select,.gchk>.two{grid-column:1/-1}.gchk small{color:var(--muted);font-size:12px}.gchk select{margin:6px 0 2px}.gchk .two{margin-top:8px}.gchk .gam{font-weight:700}
 /* savings */
 .sgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sgrid.three .stat{padding:10px 9px}.sgrid.three .stat .v{font-size:14px;white-space:nowrap;letter-spacing:-.02em}.sgrid.three .stat .k{font-size:11px}
@@ -943,7 +949,7 @@ html:has(body.hasBg){background:#0b0904!important}body.hasBg,body.hasBg:has(#v-h
 <script>
 const CATS = [
   ["Food","🍛"],["Groceries","🛒"],["Rent","🏠"],["Bills","💡"],["Transport","🛺"],
-  ["Shopping","🛍️"],["EMI","🏦"],["Health","💊"],["Family","👨‍👩‍👧"],["Fun","🎬"],
+  ["Shopping","🛍️"],["EMI","🏦"],["Health","💊"],["Personal","✂️"],["Interest & charges","🏷️"],["Family","👨‍👩‍👧"],["Fun","🎬"],
   ["Investments","📈"],["Savings","🐷"],["Mutual Funds","📊"],["PPF","🏛️"],["FD","🔒"],["Gold Scheme","🪙"],["Loan Repayment","💰"],["Borrowed Money","🤝"],["Credit Card Bill","💳"],["Credit Card","💳"],["Paid to Expenses Account","🔁"],["LIC","🛡️"],["Baby","👶"],["Smoke","🚬"],["Alcohol","🍺"],["Other","📦"]
 ];
 const ICON = Object.fromEntries(CATS);
@@ -954,6 +960,7 @@ const CAT_IC = {"Credit Card Bill": "credit-card-pay", "Credit Card": "credit-ca
 function ic(n){ return `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVGI[n]||SVGI.box}</svg>`; }
 const CAT_COL = {"Credit Card Bill": "#38bdf8", "Credit Card": "#7dd3fc", "Paid to Expenses Account": "#2ee08a", "Food": "#ff9f43", "Groceries": "#a3e635", "Rent": "#f472b6", "Bills": "#facc15", "Transport": "#5ea8ff", "Shopping": "#c084fc", "EMI": "#94a3b8", "Health": "#f87171", "Family": "#fda4af", "Fun": "#e879f9", "Investments": "#34d399", "Savings": "#2ee08a", "Mutual Funds": "#22d3ee", "PPF": "#60a5fa", "FD": "#818cf8", "Gold Scheme": "#ffc83d", "Loan Repayment": "#fbbf24", "Borrowed Money": "#fdba74", "LIC": "#38bdf8", "Health Insurance": "#2dd4bf", "Baby": "#f9a8d4", "Smoke": "#a8a29e", "Alcohol": "#fb7185", "Other": "#cbd5e1"};
 const CC = k => CAT_COL[k] || "#cbd5e1";
+SVGI["scissors"]='<path d="M3 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M3 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.6 8.6l10.4 10.4"/><path d="M8.6 15.4l10.4 -10.4"/>'; CAT_IC["Personal"]="scissors"; CAT_COL["Personal"]="#5eead4"; CAT_IC["Interest & charges"]="percentage"; CAT_COL["Interest & charges"]="#d6a57c";
 CAT_IC["Money Lent"]="user-dollar"; CAT_COL["Money Lent"]="#ffc83d";
 Object.assign(SVGI,{"shopping-cart": "<path d=\"M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M17 17h-11v-14h-2\"/> <path d=\"M6 5l14 1l-1 7h-13\"/>"});
 Object.assign(SVGI,{"credit-card": "<path d=\"M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8\"/> <path d=\"M3 10l18 0\"/> <path d=\"M7 15l.01 0\"/> <path d=\"M11 15l2 0\"/>", "credit-card-pay": "<path d=\"M12 19h-6a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v4.5\"/> <path d=\"M3 10h18\"/> <path d=\"M16 19h6\"/> <path d=\"M19 16l3 3l-3 3\"/> <path d=\"M7.005 15h.005\"/> <path d=\"M11 15h2\"/>"});
@@ -1799,10 +1806,7 @@ function renderCats(){
 }
 function selectCat(k){ eCat=k; if(!catsExpanded && !$("#eCats").querySelector(`[data-c="${k}"]`)) renderCats(); else $("#eCats").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x.dataset.c===k)); updateLender(); }
 $("#eNote").addEventListener("input",()=>{
-  if(userPickedCat) return;
-  const d=detectCat($("#eNote").value);
-  if(d){ selectCat(d.cat); $("#eHint").innerHTML=`${CI(d.cat)} ${esc(d.cat)} · ${d.why} — tap another to change`; }
-  else $("#eHint").textContent="";
+  gNoteInput();
 });
 
 /* ---------- targets ---------- */
@@ -2474,7 +2478,7 @@ function openExpense(){
   editing=null; $("#eTitle").textContent="Add expense"; $("#eDel").style.display="none"; $("#eSave").textContent="Save";
   $("#eAmt").value=""; $("#eNote").value=""; $("#eHint").textContent=""; userPickedCat=false;
   $("#eDate").value = todayStr(); $("#eDate").min = firstOpenDate(); $("#eDate").max = todayStr(); eForTouched=false; eForOrig="";
-  catsExpanded=false; eCat=topCats()[0]||"Food"; renderCats();
+  catsExpanded=false; eCat=""; gOK=""; renderCats();
   eFrom=""; renderFrom(); updateLender(); updateFor(); openSheet("#expSheet"); setTimeout(()=>$("#eAmt").focus(),150);
 }
 // which month an expense counts in: its own month, or next month once next month's salary has come in
@@ -2501,7 +2505,8 @@ $("#eSave").onclick=()=>{
   if(($("#eDate").value||"")>todayStr()){ toast("Future dates aren't allowed — add it on the day you spend"); $("#eDate").value=todayStr(); updateFor(); return; }
   updateFor();
   if(isLocked(eForYM||ymOf($("#eDate").value||todayStr()))){ toast("🔒 That month is closed — pick a date from "+new Date(firstOpenDate()+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})+" onwards"); $("#eDate").value=todayStr(); return; }
-  let note=$("#eNote").value.trim(); if(note && userPickedCat) learn(note,eCat);
+  if(gCheck()) return;
+  let note=$("#eNote").value.trim();
   if(!note && !editing) note=eCat===EXP_ACC?"Moved from Savings":eCat;
   const before=milestones();
   const was=editing; let old=null; if(was){ old=(months[was.ym]?.expenses||[]).find(x=>x.id===was.id)||null; removeExpense(was.ym,was.id); }
@@ -2724,7 +2729,7 @@ $("#bkFile").onchange=async(ev)=>{
 
 
 /* ================= v42 ================= */
-const APP_VER="v42";
+const APP_VER="v44";
 Object.assign(SVGI,{
  "layout-dashboard":"<path d=\"M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1\"/> <path d=\"M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1\"/> <path d=\"M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1\"/> <path d=\"M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1\"/>",
  "layout-grid":"<path d=\"M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/> <path d=\"M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/> <path d=\"M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/> <path d=\"M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/>",
@@ -2924,7 +2929,7 @@ document.addEventListener("change",e=>{ if(e.target.id==="fDFrom"){ F.dFrom=e.ta
 /* ---------- note suggestions (most used first) ---------- */
 function noteStats(){ const by={};
   Object.values(months).forEach(m=>(m?.expenses||[]).forEach(e=>{ const n=(e.note||"").trim(); if(!n) return; const k=n.toLowerCase(); const o=by[k]||(by[k]={note:n,n:0,cats:{},last:0}); o.n++; o.cats[e.cat]=(o.cats[e.cat]||0)+1; if((e.ts||0)>o.last){ o.last=e.ts||0; o.note=n; } }));
-  return Object.values(by).map(o=>({note:o.note,n:o.n,cat:Object.entries(o.cats).sort((a,b)=>b[1]-a[1])[0][0]})); }
+  return Object.values(by).map(o=>({note:o.note,n:o.n,cat:(x=>{ const h=Object.entries(o.cats).sort((a,b)=>b[1]-a[1])[0][0]; return x && !G_MOVE.has(h) ? x.cat : h; })(detectCat(o.note))})); }
 function renderNoteSug(){ const box=$("#eSug"); if(!box) return; const v=$("#eNote").value.trim().toLowerCase();
   if(!v){ box.innerHTML=""; return; }
   const L=noteStats().filter(o=>o.note.toLowerCase().startsWith(v) && o.note.toLowerCase()!==v).sort((a,b)=>b.n-a.n).slice(0,4)
@@ -2976,7 +2981,7 @@ async function billPick(f){ if(!f) return; const st=$("#eBillSt"); st.style.disp
     const cx=cv.getContext("2d"); cx.filter="grayscale(1) contrast(1.3)"; cx.drawImage(im,0,0,cv.width,cv.height);
     const w=await ocrLoad(); const {data}=await w.recognize(cv); const P=billParse(data.text||"");
     if(P.total && !$("#eAmt").value) $("#eAmt").value=P.total; if(P.total && editing==null) $("#eAmt").value=P.total;
-    if(P.note){ $("#eNote").value=P.note; const d=detectCat(P.note); if(d && !userPickedCat){ eCat=d.cat; renderCats(); renderFrom(); } }
+    if(P.note){ $("#eNote").value=P.note; gNoteInput(); }
     st.textContent = P.total ? `Read ₹${P.total.toLocaleString("en-IN")} — check the amount and note before saving` : "Couldn't find the total — please type the amount";
   }catch(e){ console.warn(e); st.textContent = navigator.onLine ? "Couldn't read this bill — try a clearer photo" : "Bill reading needs internet the first time — connect once and try again"; }
 }
@@ -3610,6 +3615,7 @@ const ALERT_T=[["smoke","smoking","Smoke limit"],["alc","glass-full","Alcohol li
 function renderSettings(){ const el=$("#setCard"); if(!el) return; const S=ST(), P=ppfCfg(), Lc=licCfg();
   el.innerHTML=`<h2 class="settitle">${ic("settings")} Settings</h2>
   <div class="sec2">Profile</div><div class="card">${setRow("user","Name","Shown in the greeting",esc(getName()||"—"),"openName()")}</div>
+  <div class="sec2">Categories</div><div class="card">${setRow("notes","Category guide","Which category to use for each expense","","openGuide()")}${(n=>setRow("search","Check my expenses",n?"Some don't match the guide":"All match the guide",n?String(n):"✓","openCatCheck()"))(gFind().length)}</div>
   <div class="sec2">Money rules</div><div class="card">
    ${setRow("pin","Fixed payments",fpList().length?`${fpList().length} saved · ${inr(fpList().reduce((a,f)=>a+f.amt,0))} a month`:"Rent, EMI, bills — add them in one tap","","openFixedList()")}
    ${setRow("alert-triangle","Low-balance warning","Remaining card turns red before the 25th",inr(S.lowLimit),"setLow()")}
@@ -3753,7 +3759,7 @@ window.addEventListener("popstate",()=>{ if(SHEET_HIST){ SHEET_HIST=false; _clos
 
 /* ---------- Planner: where to cut · monthly plan · this week ---------- */
 const PL_NONCONS = new Set([...SAVE_CATS,"LIC","Investments","Rent","EMI","Loan Repayment","Borrowed Money","Credit Card Bill","Credit Card","Paid to Expenses Account","Money Lent"]);
-const PL_FLEX = new Set(["Food","Smoke","Alcohol","Shopping","Fun","Other","Groceries","Transport","Baby","Family","Health","Bills"]);
+const PL_FLEX = new Set(["Food","Smoke","Alcohol","Shopping","Fun","Other","Groceries","Transport","Baby","Family","Health","Bills","Personal","Interest & charges"]);
 const PL_CUTTABLE = new Set(["snacks","tea","shop","meat","smoke","drinks","meals"]);
 // kinds: [id, label, emoji, keywords]
 const PL_KINDS = [
@@ -4127,6 +4133,132 @@ sheetHeads();
 // bank loans: a deleted loan must not come back from old repayments
 (function(){ const del=$("#lDel"); const h=del.onclick; del.onclick=()=>{ const b=del; if(b.dataset.armed){ const L=editLoanId; if(L){ targets.loansDel=[...new Set([...(targets.loansDel||[]),L])]; } } h(); }; })();
 
+
+/* ---------- category guide: one fixed category for each kind of expense ---------- */
+// Categories tied to a feature. MOVE ones change a balance, so a word in a note only suggests them and never selects them.
+const G_MOVE=new Set([EXP_ACC,CC_BILL,CC_CARD,...SAVE_CATS,"LIC",LOAN_CAT,"Borrowed Money"]);
+const G_LOCK={[EXP_ACC]:"Moves money from Savings into your expenses balance. Not spending.",[CC_BILL]:"Pays your last generated card bill.",[CC_CARD]:"Early payment: reduces your recent card spends.",
+  "Savings":"Adds to your Savings balance.","Mutual Funds":"Adds to your Mutual Funds balance.","PPF":"Adds to your PPF balance.","FD":"Adds to your FD balance.","Gold Scheme":"Records a gold scheme instalment.","LIC":"Records your LIC premium.",
+  [LOAN_CAT]:"Reduces your loan.","Borrowed Money":"Paying back a person you owe, including their interest.","Smoke":"Counts in your smoke limit and smoke-free days.","Alcohol":"Counts in your alcohol limit and alerts.",
+  "Rent":"Fixed monthly payment. Doesn't raise your daily average.","EMI":"Fixed monthly payment. Doesn't raise your daily average.","Bills":"Fixed monthly payment. Doesn't raise your daily average.","Investments":"Fixed monthly payment. Doesn't raise your daily average."};
+const G_DESC={"Food":"Ready to eat or drink: tiffin, meals, snacks, tea, juice","Groceries":"Kitchen and home supplies: milk, vegetables, fruits, raw chicken, water can, shampoo","Transport":"Petrol, auto, bus, train, parking, toll, bike service","Shopping":"Clothes, online orders and household items","Health":"Hospital, medicines, tests","Personal":"Hair cut, salon, grooming","Interest & charges":"Interest and bank charges only. To pay back a person, use Borrowed Money","Family":"Money given to family, school fees","Baby":"Toys, diapers and clothes for your child","Fun":"Movies, trips, parties","Other":"Only when nothing else fits. A note is needed"};
+const GW={
+  Food:["pani poori","panipoori","pani puri","panipuri","samosa","vada pav","vada paav","vada","noodles","chips","dosa","egg rice","fried rice","chicken rice","chicken noodles","chicken biryani","chicken biryaani","mutton biryani","chicken kebab","chicken curry","chicken 65","chicken pakoda","chicken fry","egg puff","puff","gobi","manchuria","butter milk","buttermilk","lassi","badam milk","milk shake","milkshake","coconut water","biryaani","puri","poori","upma","bajji","bonda","mirchi","chaat","pav bhaji","maggi","sandwich","roti","meals","curry","curry point","parotta","shawarma","momos","cool drink","cool drinks","soft drink","soda","lemon soda","sugarcane juice","fruit juice","chocolate","biscuits","cake","ice cream","hunger box","tea and snacks"],
+  Groceries:["water can","water","water bottle","banana","bananas","apple","mango","fruit","chicken","mutton","fish","prawns","meat","egg","milk packet","curd packet","curd pocket","perugu","palu","kuragayalu","thotakoora","palakura","leafy vegetables","tomato","tomatoes","tamota","onion","onions","potato","potatoes","garlic","ginger","sonti","coriander","rice bag","sugar","salt","masala","spices","tea powder","coffee powder","paneer","ghee","bread","sunflower seeds","dry fruits","flowers","pooja items","shampoo","soap","toothpaste","tooth brush","detergent","surf","dish wash","battery","batteries","tissue","provisions","ration"],
+  Bills:["claude ai","claude","chatgpt","electricity bill","wifi bill","gas bill","gas cylinder","phone bill","mobile bill","mobile recharge"],
+  Transport:["petrol bunk","bike repair","puncture","tyre","engine oil","bike wash","car wash","challan"],
+  Health:["syrup","appollo","apollo","tablet","xray","x ray","ultrasound","checkup","eye test","spectacles","health insurance","mediclaim","star health"],
+  Baby:["toy","toys","balloon","balloons","baloons","baby dress","kids dress","baby shoes"],
+  Shopping:["mr diy","meesho","vishal mega mart","vishaal mega mart","jeans","pant","t shirt","saree","kurta","sandals","chappal","slippers","bag","watch","bucket","utensils"],
+  Family:["family","given to home","sent to home"],
+  Personal:["hair cut","haircut","hair cutting","salon","saloon","barber","shaving","trimming","beard trim","facial","spa","parlour","beauty parlour","grooming","hair colour","hair color","hair dye"],
+  "Interest & charges":["interest","intrest","interest for money","intrest for money","bank charges","bank charge","sms charges","atm charges","late fee","late fees","penalty","processing fee","annual fee","nach charges","nach return","cheque bounce","card interest","finance charges"],
+  "Credit Card Bill":["kotak credit card bill","icici credit card bill"],
+  EMI:["personal loan","personel loan","bike loan","bike emi","phone emi"],
+  Smoke:["smoke","cigarette","cigarettes","cigar"],
+  Alcohol:["alcohol","alchohol","alchol","beer","beers","whisky","whiskey","vodka","brandy","rum","wine"]
+};
+const G_WEAK=new Set(["bill","loan","kid","son","daughter","wife","mom","dad","amma","nanna","parents","saved","gift","drinks","classic","coin","land","gold","debt","mall"]);
+const G_TOP=new Set([...GW.Smoke,...GW.Alcohol]);
+const gNorm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9\u0c00-\u0c7f]+/g," ").trim();
+const G_BASE=(()=>{ const B={}; Object.entries(KW).forEach(([c,ws])=>{ const cat=c==="Health Insurance"?"Health":c; if(ICON[cat]) ws.forEach(w=>{ const k=gNorm(w); if(k) B[k]=cat; }); });
+  Object.entries(GW).forEach(([c,ws])=>ws.forEach(w=>{ B[gNorm(w)]=c; })); return B; })();
+function gCfg(){ const g=targets.guide&&typeof targets.guide==="object"?targets.guide:{}; return {w:g.w||{},skip:g.skip||{},log:g.log||[]}; }
+function gSet(p){ targets.guide={...gCfg(),...p}; saveTargets(); }
+function gWords(){ const o={...G_BASE}; Object.entries(gCfg().w).forEach(([w,c])=>{ if(ICON[c]) o[w]=c; }); return o; }
+function gTeach(word,cat){ const k=gNorm(word); if(!k||!ICON[cat]) return; const w={...gCfg().w}; if(G_BASE[k]===cat) delete w[k]; else w[k]=cat; gSet({w}); }
+// names saved under Birthdays: wife/parents mean Family, a son or daughter means Baby. Only used when no other word fits.
+function gNames(){ const o={}; bdList().forEach(b=>{ if(b.kind==="anniv") return; const c=["son","daughter"].includes(b.rel)?"Baby":["wife","husband","mother","father","brother","sister"].includes(b.rel)?"Family":""; const f=gNorm(b.name).split(" ")[0]; if(c && f && f.length>=3) o[f]=c; }); return o; }
+detectCat=function(note){
+  const n=gNorm(note); if(!n) return null; const W=gWords(), U=gCfg().w, sp=" "+n+" ";
+  const out=(cat,word,why)=>{ if(cat==="Interest & charges" && borrowStats().people.some(p=>{ const f=gNorm(p.name).split(" ")[0]; return f.length>=3 && sp.includes(" "+f+" "); })) cat="Borrowed Money"; return {cat,word,why:why||`“${word}” is fixed as ${cat}`}; };
+  if(U[n] && ICON[U[n]]) return out(U[n],n);
+  const names=gNames(), kid=Object.keys(names).find(k=>names[k]==="Baby" && sp.includes(" "+k+" "));
+  if(kid && /\b(dress|dresses|clothes|shirt|shoes|pant|frock|chappal)\b/.test(n)) return out("Baby",kid+" dress","for your child, so Baby");
+  let best=null,sc=0; for(const w in W){ if(!(sp.includes(" "+w+" ")||sp.includes(" "+w+"s "))) continue; const s=w.length+(U[w]?.5:0)+(G_TOP.has(w)?20:0)-(G_WEAK.has(w)&&!U[w]?100:0)+200; if(s>sc){ sc=s; best=w; } }
+  if(best && !(G_WEAK.has(best)&&!U[best])) return out(W[best],best);
+  for(const k in names) if(sp.includes(" "+k+" ")) return out(names[k],k);
+  if(best) return out(W[best],best);
+  for(const t of n.split(" ")) if(t.length>=6) for(const w in W) if(w.length>=6 && !w.includes(" ") && !G_WEAK.has(w) && plLev(t,w)<=1) return out(W[w],w,`looks like “${w}” → ${W[w]}`);
+  return null; };
+/* add form: nothing is selected until the note or you choose */
+function gBox(html){ $("#eHint").innerHTML=`<div class="gask">${html}</div>`; $("#eHint").scrollIntoView({block:"center",behavior:"smooth"}); }
+let gOK="";
+function gNoteInput(){
+  gOK=""; if(userPickedCat) return; const v=$("#eNote").value, d=detectCat(v);
+  if(d && !G_MOVE.has(d.cat)){ if(eCat!==d.cat){ selectCat(d.cat); updateFor(); } $("#eHint").innerHTML=`${CI(d.cat)} <b>${esc(d.cat)}</b> · ${esc(d.why)}`; return; }
+  if(eCat){ eCat=""; renderCats(); updateLender(); updateFor(); }
+  if(d) $("#eHint").innerHTML=`<div class="gask">This looks like <b>${esc(d.cat)}</b>. ${esc(G_LOCK[d.cat]||"")}<div class="chips">${d.cat===CC_CARD?`<button type="button" class="chip" data-guse="${esc(CC_BILL)}">Use ${CC_BILL}</button>`:""}<button type="button" class="chip" data-guse="${esc(d.cat)}">Use ${esc(d.cat)}</button></div></div>`;
+  else $("#eHint").textContent=gNorm(v)?"Not in the category guide yet. Choose a category below.":"";
+}
+// returns true when saving must wait for an answer
+function gCheck(){
+  const note=$("#eNote").value.trim();
+  if(!eCat || !ICON[eCat]){ gBox(`Choose a category first. ${note?"":"Or type a note, like “milk”, and the app will choose."}`); return true; }
+  if(eCat==="Other" && !note && !editing){ gBox("Write a note for <b>Other</b>, so you know later what it was."); $("#eNote").focus(); return true; }
+  if(!note || G_MOVE.has(eCat)) return false;
+  if(editing){ const o=(months[editing.ym]?.expenses||[]).find(x=>x.id===editing.id); if(o && o.cat===eCat && (o.note||"")===note) return false; }
+  const key=gNorm(note)+"|"+eCat; if(gOK===key) return false;
+  const d=detectCat(note);
+  if(d && d.cat!==eCat){ gBox(`“${esc(d.word)}” is fixed as <b>${esc(d.cat)}</b>, but you chose <b>${esc(eCat)}</b>.<div class="chips"><button type="button" class="chip on" data-guse="${esc(d.cat)}" data-gsave="1">Use ${esc(d.cat)}</button><button type="button" class="chip" data-gkeep="1">Keep ${esc(eCat)} this time</button>${eCat==="Other"?"":`<button type="button" class="chip" data-gkeep="2">Always ${esc(eCat)}</button>`}</div>`); return true; }
+  if(!d && eCat!=="Other" && !gCfg().skip[gNorm(note)]){ gBox(`“${esc(note)}” is new. Always use <b>${esc(eCat)}</b> for it?<div class="chips"><button type="button" class="chip on" data-gkeep="2">Yes, always ${esc(eCat)}</button><button type="button" class="chip" data-gkeep="3">Only this time</button></div>`); return true; }
+  return false; }
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-guse],[data-gkeep]"); if(!t) return; e.preventDefault(); const note=$("#eNote").value.trim();
+  if(t.dataset.guse){ userPickedCat=true; const k=t.dataset.guse; eCat=k; renderCats(); updateLender(); updateFor(); $("#eHint").textContent=""; if(t.dataset.gsave && !G_MOVE.has(k)){ gOK=gNorm(note)+"|"+k; $("#eSave").onclick(); } return; }
+  if(t.dataset.gkeep==="2") gTeach(note,eCat); if(t.dataset.gkeep==="3") gSet({skip:{...gCfg().skip,[gNorm(note)]:1}});
+  gOK=gNorm(note)+"|"+eCat; $("#eHint").textContent=""; $("#eSave").onclick(); });
+/* Settings → Category guide */
+let gOpen="";
+function gList(q){ const W=gWords(), U=gCfg().w, by={}; Object.keys(W).forEach(w=>{ (by[W[w]]=by[W[w]]||[]).push(w); }); q=gNorm(q);
+  const nice=k=>[...new Set([...Object.keys(U).filter(w=>W[w]===k),...(GW[k]||[]).map(gNorm),...(by[k]||[]).sort()])].filter(w=>W[w]===k);
+  const chip=w=>`<button type="button" class="chip sug${U[w]?" gmy":""}" data-gw="${esc(w)}">${esc(w)}</button>`;
+  return CATS.map(c=>c[0]).map(k=>{ let ws=nice(k); if(q){ const hit=k.toLowerCase().includes(q); if(!hit) ws=ws.filter(w=>w.includes(q)); if(!ws.length && !hit) return ""; }
+    return `<details class="gcat" data-k="${esc(k)}" ${q||gOpen===k?"open":""}><summary><span class="ic" style="${catBox(k)}">${CI(k)}</span><span class="tx"><b>${esc(k)}${G_LOCK[k]?` <span class="glk">${ic("lock")}</span>`:""}</b><small>${esc(G_LOCK[k]||G_DESC[k]||"")}</small></span><span class="del">${ic("chevron-down")}</span></summary>
+     <div class="chips">${ws.map(chip).join("")}${k==="Other"?"":`<button type="button" class="chip sug" data-gadd="${esc(k)}" style="border-style:dashed">+ Add word</button>`}</div></details>`; }).join("")||`<div class="empty">No category has that word yet</div>`; }
+function openGuide(){ const n=gFind().length;
+  openForm(`${ic("notes")} Category guide`,`<p class="note" style="text-align:left;margin-top:0">Each kind of expense has one fixed category. Choose by what it is, not where you bought it. ${ic("lock")} means the category runs a feature, so it can't be renamed or removed.</p>
+   <button type="button" class="btn ${n?"":"ghost"} block" onclick="openCatCheck()">${ic("search")} Check my expenses${n?` · ${n} to look at`:""}</button>
+   <input id="gQ" autocomplete="off" placeholder="Search a word, like milk" style="margin-top:12px"><div id="gL">${gList("")}</div>
+   <p class="note" style="text-align:left">Tap a word to move it to another category. Words with a gold border are yours.</p>`,null);
+  $("#gQ").oninput=()=>{ $("#gL").innerHTML=gList($("#gQ").value); }; }
+const gOpts=(sel,no)=>CATS.map(c=>c[0]).filter(k=>!(no||[]).includes(k)).map(k=>`<option ${k===sel?"selected":""} value="${esc(k)}">${esc(k)}</option>`).join("");
+function gWordForm(word,cat){ const U=gCfg().w, isNew=!word, mine=word&&U[word];
+  openForm(`${ic("notes")} ${isNew?"Add word":"Change word"}`,`<label>Word in the note</label><input id="gWd" maxlength="40" autocomplete="off" value="${esc(word||"")}" ${isNew?'placeholder="e.g. lassi"':"readonly"}><label>Fixed category</label><select id="gWc">${gOpts(cat,["Other"])}</select>
+   <p class="note" style="text-align:left">This is for new expenses. Saved expenses don't change.</p>${mine?`<button type="button" class="btn ghost block" id="gRm">${G_BASE[word]?`Put back to ${esc(G_BASE[word])}`:"Remove this word"}</button>`:""}`,()=>{
+    const w=gNorm($("#gWd").value), k=$("#gWc").value; if(w.length<2) return fmErr("Type a word"); gTeach(w,k); gOpen=k; toast(`“${w}” is now ${k}`); openGuide(); render(); });
+  if(mine) $("#gRm").onclick=()=>{ const o={...gCfg().w}; delete o[word]; gSet({w:o}); gOpen=G_BASE[word]||cat; openGuide(); render(); }; }
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-gw],[data-gadd]"); if(!a) return; if(a.dataset.gw) gWordForm(a.dataset.gw,gWords()[a.dataset.gw]); else gWordForm("",a.dataset.gadd); });
+/* Check my expenses: only the category changes, only after a tap, with undo */
+const G_NOTO=[EXP_ACC,LOAN_CAT,"Borrowed Money"];
+function gFind(){ const G={}; Object.keys(months).filter(ym=>!isLocked(ym)).forEach(ym=>(months[ym]?.expenses||[]).forEach(e=>{ const n=gNorm(e.note);
+    if(G_MOVE.has(e.cat) || e.fp || !ICON[e.cat] || !n || gCfg().skip[n+"|"+e.cat]) return; const d=detectCat(e.note), dunno=e.cat==="Other" && (!d||d.cat==="Other"); if(!dunno && (!d || d.cat===e.cat)) return;
+    const k=ym+"|"+n+"|"+e.cat; (G[k]=G[k]||{k,ym,n,note:e.note,from:e.cat,d:dunno?null:d,es:[]}).es.push(e); }));
+  return Object.values(G).sort((a,b)=>(a.d?0:1)-(b.d?0:1)||b.es.reduce((s,e)=>s+ +e.amt,0)-a.es.reduce((s,e)=>s+ +e.amt,0)); }
+function gSnap(ym){ const C=ccStats(), o={}; const sum=k=>(months[ym]?.expenses||[]).filter(e=>e.cat===k).reduce((a,e)=>a+ +e.amt,0);
+  o[`Left in ${ymLabel(ym,true)}`]=calc(ym).remaining; SAVE_CATS.forEach(k=>o[k+" balance"]=potBal(k)); o["Card dues"]=(C.curDue||0)+(C.nextSoFar||0); o["Smoke total"]=sum("Smoke"); o["Alcohol total"]=sum("Alcohol"); return o; }
+function gEffect(g,to){ const a=gSnap(g.ym), old=g.es.map(e=>e.cat); let b; try{ g.es.forEach(e=>e.cat=to); b=gSnap(g.ym); } finally{ g.es.forEach((e,i)=>e.cat=old[i]); }
+  return Object.keys(a).filter(k=>Math.abs(a[k]-b[k])>.004).map(k=>`${k}: ${inr(a[k])} → ${inr(b[k])}`); }
+const gBad=(g,to)=>G_NOTO.includes(to)||g.es.some(e=>e.from&&(e.from===to||(e.from===CC_FROM&&(to===CC_BILL||to===CC_CARD))));
+let gRows=[], gLast=0;
+function gEffTxt(g,to){ if(!to) return ""; if(gBad(g,to)) return "Open this expense from the list to use this category."; const x=gEffect(g,to); return x.length?`Also changes ${x.join(", ")}`:"No balance changes."; }
+function openCatCheck(){ gRows=gFind(); const L=gCfg().log;
+  openForm(`${ic("search")} Check categories`,`<p class="note" style="text-align:left;margin-top:0">Only the category changes. The amount, date and note stay the same.</p>
+   ${gRows.map((g,i)=>{ const sg=g.d?g.d.cat:"", bad=!!sg&&gBad(g,sg), to=bad?"":sg, am=g.es.reduce((s,e)=>s+ +e.amt,0), ds=g.es.map(e=>e.date).sort().map(d=>fmtD(d,{day:"numeric",month:"short"}));
+     return `<div class="gchk"><b>${esc(g.note)}${g.es.length>1?` × ${g.es.length}`:""}</b><span class="gam">${inr(am)}</span><small>${esc(g.from)} now · ${[...new Set(ds)].join(", ")}${g.d?"":" · not sure, please choose"}${bad?` · looks like ${esc(sg)}`:""}</small>
+      <select data-gsel="${i}"><option value="">Choose a category</option>${gOpts(to,["Other",...G_NOTO,g.from])}</select><small data-geff="${i}">${esc(bad?(g.es.some(e=>e.from===CC_FROM)?"It's marked as paid from Credit Card, so it can't also be a card payment. Open it from the list to correct it, or keep it.":"Open this expense from the list to use that category."):gEffTxt(g,to))}</small>
+      <div class="two"><button type="button" class="btn ghost" data-gno="${i}">Keep ${esc(g.from)}</button><button type="button" class="btn" id="gy_${esc(g.es[0].id)}" data-gyes="${i}">Change</button></div></div>`; }).join("")||`<div class="empty">All categories match the guide ✓</div>`}
+   ${L.length?`<button type="button" class="btn ghost block" style="margin-top:14px" onclick="gUndo()">${ic("arrow-back-up")} Undo last change</button><button type="button" class="btn ghost block" style="margin-top:8px" onclick="gUndo(1)">Undo all ${L.length} changed</button>`:""}
+   <button type="button" class="btn ghost block" style="margin-top:8px" onclick="openGuide()">Back to guide</button>`,null); }
+document.addEventListener("change",e=>{ const i=e.target.dataset&&e.target.dataset.gsel; if(i==null) return; $(`[data-geff="${i}"]`).textContent=gEffTxt(gRows[i],e.target.value); });
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-gyes],[data-gno]"); if(!b) return; if(Date.now()-gLast<450) return;   // a double tap must not change the next one
+  if(b.dataset.gno!=null){ gLast=Date.now(); const g=gRows[b.dataset.gno]; if(g.from!=="Other") gTeach(g.note,g.from); gSet({skip:{...gCfg().skip,[g.n+"|"+g.from]:1}}); openCatCheck(); return; }
+  const g=gRows[b.dataset.gyes], to=$(`[data-gsel="${b.dataset.gyes}"]`).value; if(!to) return toast("Choose a category first"); if(gBad(g,to)) return toast("Open this expense from the list to use that category");
+  if(isLocked(g.ym)) return lockedToast(g.ym);
+  gLast=Date.now(); const ts=Date.now()+Math.random(), ids=new Set(g.es.map(e=>e.id)), log=gCfg().log.slice(); M(g.ym).expenses.forEach(e=>{ if(ids.has(e.id) && e.cat===g.from){ log.push({id:e.id,ym:g.ym,from:g.from,to,ts}); e.cat=to; } });
+  gSet({log}); if((!g.d || g.d.cat!==to) && !G_MOVE.has(to)) gTeach(g.note,to); persist(g.ym); render(); const y=$("#formSheet .sheet").scrollTop; openCatCheck(); $("#formSheet .sheet").scrollTop=y; toast(`Moved to ${to}`); });
+function gUndo(all){ const L=gCfg().log; if(!L.length) return; const t=L[L.length-1].ts, back=all?L.slice():L.filter(x=>x.ts===t); let lk=0; const left=L.filter(x=>!back.includes(x));
+  back.reverse().forEach(x=>{ if(isLocked(x.ym)){ lk++; left.push(x); return; } const e=(months[x.ym]?.expenses||[]).find(y=>y.id===x.id); if(e && e.cat===x.to) e.cat=x.from; persist(x.ym); });
+  gSet({log:left}); render(); openCatCheck(); toast(lk?"That month is closed, so it can't be undone":"Changed back"); }
 // always open on Home → Overview (the last tab is not restored)
 try{ setSub("ov"); }catch(e){}
 lockInit();
