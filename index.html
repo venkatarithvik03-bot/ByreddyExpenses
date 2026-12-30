@@ -367,6 +367,8 @@ html[data-theme=light] .greet p.quote{color:#8a6a10}
 .billbtn .i{width:22px;height:22px}
 .chip.sug{font-size:12px;padding:5px 10px}
 .gask{border:1px solid var(--accent);border-radius:12px;padding:10px 12px;color:var(--ink);font-size:13.5px;line-height:1.45}.gask .chips{margin-top:9px}
+.evtag{color:var(--accent)}.evtag .i{width:12px;height:12px;vertical-align:-1px}
+.evrow{display:flex!important;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 0;margin:0!important;cursor:pointer;color:var(--ink)}.evrow input{width:22px;height:22px;flex:none;accent-color:var(--accent)}.evrow .tx{flex:1;min-width:0}.evrow .tx b,.evrow .tx small{display:block}.evrow .tx small{color:var(--muted);font-weight:500}
 .chip.gmy{border-color:var(--accent)}
 .gcat{border-top:1px solid var(--line);padding:10px 0}.gcat summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}.gcat summary::-webkit-details-marker{display:none}
 .gcat .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;border:1px solid transparent}.gcat .ic .i{width:18px;height:18px}.gcat .tx{flex:1;min-width:0}.gcat .tx b,.gcat .tx small{display:block}.gcat .tx small{color:var(--muted);font-size:12px;line-height:1.35}.gcat .glk .i{width:13px;height:13px;color:var(--accent)}.gcat>.chips{margin-top:10px}
@@ -542,6 +544,7 @@ html:has(body.hasBg){background:#0b0904!important}body.hasBg,body.hasBg:has(#v-h
       <div id="salaryPrompt"></div>
       <div id="wordCard"></div>
       <div class="card hero" id="hero"></div>
+      <div id="evHome"></div>
 
       <button class="detBtn" id="detBtn" onclick="toggleDet()"></button>
       <div class="grid" id="stats" style="display:none"></div>
@@ -563,7 +566,11 @@ html:has(body.hasBg){background:#0b0904!important}body.hasBg,body.hasBg:has(#v-h
     <div class="sub" id="s-sp">
       <div id="splitCard"></div>
     </div>
+    <div class="sub" id="s-ev">
+      <div id="evCard"></div>
+    </div>
     <div class="sub" id="s-ex">
+      <button class="card affbtn" onclick="openEvents()"><span data-ic="confetti"></span><div><b>Events</b><small>Birthday, seemantham or any function: see the full cost</small></div><i>›</i></button>
       <div class="card">
         <div class="filters">
           <div class="full"><span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/> <path d="M21 21l-6 -6"/></svg></span><input id="fQ" type="search" placeholder="Search notes, categories, people…" autocomplete="off"></div>
@@ -672,6 +679,7 @@ html:has(body.hasBg){background:#0b0904!important}body.hasBg,body.hasBg:has(#v-h
   <div id="eLenderWrap" style="display:none"><label>Paying back to</label><select id="eLender"></select></div>
   <div id="eBkWrap" style="display:none"><label>This payment is</label><div class="seg" id="eBk" style="grid-template-columns:1fr 1fr"></div></div>
   <div id="eGoldWrap" style="display:none"><div class="two"><div><label>Today's 22K rate ₹/g</label><input id="eGRate" type="text" inputmode="decimal" autocomplete="off" placeholder="Optional"></div><div><label>Gold so far (g)</label><input id="eGGrams" type="text" inputmode="decimal" autocomplete="off" placeholder="Optional"></div></div><div class="note" id="eGNote" style="text-align:left;margin:6px 2px 0"></div></div>
+  <div id="eEvWrap" style="display:none"><label>For an event?</label><div class="chips" id="eEv"></div></div>
   <label>Date</label>
   <input id="eDate" type="date">
   <div id="eForWrap" style="display:none"><label>Count in</label><div class="seg" id="eFor" style="grid-template-columns:1fr 1fr"></div><div class="note" id="eForNote" style="text-align:left;margin:6px 2px 0"></div></div>
@@ -915,6 +923,7 @@ html:has(body.hasBg){background:#0b0904!important}body.hasBg,body.hasBg:has(#v-h
   <label>What is it?</label><div class="chips" id="xtKinds"></div>
   <label>Add it to</label><div class="chips" id="xtTo"></div>
   <div id="xtForWrap" style="display:none"><label>Count in</label><div class="chips" id="xtFor"></div></div>
+  <div id="xtEvWrap" style="display:none"><label>For an event?</label><div class="chips" id="xtEv"></div></div>
   <div class="note" id="xtToNote" style="text-align:left;margin:6px 0 0"></div>
   <div class="two"><div><label>Date</label><input id="xtDate" type="date"></div><div><label>Note</label><input id="xtNote" placeholder="optional" maxlength="80" autocomplete="off"></div></div>
   <style>#xtList .del{background:none;border:0;color:var(--muted);font-size:20px;min-width:44px;min-height:44px}</style><div id="xtList"></div>
@@ -1230,7 +1239,7 @@ function renderList(){
   sel.value=keep;
   const q=F.q.trim().toLowerCase();
   ex=ex.filter(e=>(!F.cat||e.cat===F.cat) && (!F.from || (F.from==="salary"?!e.from : F.from==="card"? e.from===CC_FROM : (!!e.from && e.from!==CC_FROM))) &&
-    (!q || [e.note,e.cat,e.lender,e.from,e.lname,e.virtual?"lent":"",String(Math.abs(e.amt))].some(v=>v&&String(v).toLowerCase().includes(q))));
+    (!q || [e.note,e.cat,e.lender,e.from,e.lname,e.ev?(evGet(e.ev)||{}).name:"",e.virtual?"lent":"",String(Math.abs(e.amt))].some(v=>v&&String(v).toLowerCase().includes(q))));
   const sorts={new:(a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0), old:(a,b)=>a.date.localeCompare(b.date)||(a.ts||0)-(b.ts||0), hi:(a,b)=>Math.abs(b.amt)-Math.abs(a.amt), lo:(a,b)=>Math.abs(a.amt)-Math.abs(b.amt)};
   ex.sort(sorts[F.sort]);
   const tot=ex.reduce((a,e)=>a+ +e.amt,0), filtered = F.q||F.cat||F.from;
@@ -1606,7 +1615,7 @@ $("#afAdd").onclick=()=>{
 /* sub-tabs */
 function setSub(s){
   if(document.getElementById("v-home")?.classList.contains("on")){ document.querySelectorAll("nav.tabs [data-v]").forEach(x=>x.classList.toggle("on",x.dataset.v===(s==="sp"?"split":s==="tg"?"targets":"home"))); }
-  document.querySelectorAll("#subtabs button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));
+  document.querySelectorAll("#subtabs button").forEach(b=>b.classList.toggle("on",b.dataset.s===(s==="ev"?"ex":s)));
   document.querySelectorAll(".sub").forEach(x=>x.classList.toggle("on",x.id==="s-"+s));
   try{ localStorage.setItem("ui.sub",s); }catch(e){}
   growBars(document.getElementById("s-"+s));
@@ -1736,7 +1745,7 @@ function openEdit(ym,id){
   $("#eAmt").value=e.amt; $("#eNote").value=e.note||""; $("#eDate").value=e.date;
   if(typeof userPickedCat!=="undefined"){ userPickedCat=true; $("#eHint").textContent=""; }
   eCat=e.cat; renderCats();
-  eFrom=e.from||""; eaForced=false; updateLender(); if(e.lender) $("#eLender").value=e.lender; if(e.loan) $("#eLoan").value=e.loan;
+  EV_SEL=e.ev&&evGet(e.ev)?e.ev:""; eFrom=e.from||""; eaForced=false; updateLender(); if(e.lender) $("#eLender").value=e.lender; if(e.loan) $("#eLoan").value=e.loan;
   eForOrig=ym; eForTouched=false; updateFor();
 }
 window.openEdit=openEdit;
@@ -2426,7 +2435,7 @@ function renderFrom(){
   const isCC=eCat===CC_BILL||eCat===CC_CARD; if(eFrom===CC_FROM && isCC) eFrom="";
   $("#eFrom").innerHTML = [["",ic("wallet"),"Salary"],...(isCC?[]:[[CC_FROM,ic("credit-card"),"Credit card"]]),...SAVE_CATS.map(k=>[k,CI(k),k])].filter(([k])=>k!==eCat && (!isEA || k==="Savings"))
     .map(([k,i,l])=>`<button class="chip ${k===eFrom?"on":""}" data-f="${k}">${i} ${l}</button>`).join("");
-  fromWarn();
+  fromWarn(); renderEv();
 }
 function fromBalNow(){ let b=potBal(eFrom); if(editing){ const o=(months[editing.ym]?.expenses||[]).find(x=>x.id===editing.id); if(o && o.from===eFrom) b+=o.amt; } return b; }
 function fromWarn(){
@@ -2478,7 +2487,7 @@ function openExpense(){
   editing=null; $("#eTitle").textContent="Add expense"; $("#eDel").style.display="none"; $("#eSave").textContent="Save";
   $("#eAmt").value=""; $("#eNote").value=""; $("#eHint").textContent=""; userPickedCat=false;
   $("#eDate").value = todayStr(); $("#eDate").min = firstOpenDate(); $("#eDate").max = todayStr(); eForTouched=false; eForOrig="";
-  catsExpanded=false; eCat=""; gOK=""; renderCats();
+  catsExpanded=false; eCat=""; gOK=""; EV_SEL=""; renderCats();
   eFrom=""; renderFrom(); updateLender(); updateFor(); openSheet("#expSheet"); setTimeout(()=>$("#eAmt").focus(),150);
 }
 // which month an expense counts in: its own month, or next month once next month's salary has come in
@@ -2511,6 +2520,7 @@ $("#eSave").onclick=()=>{
   const before=milestones();
   const was=editing; let old=null; if(was){ old=(months[was.ym]?.expenses||[]).find(x=>x.id===was.id)||null; removeExpense(was.ym,was.id); }
   const {ym,e:ne}=addExpense({amount:a,category:eCat,note,date:$("#eDate").value,lender:$("#eLender").value,from:eFrom,loan:$("#eLoan").value,month:eForYM});
+  if(EV_SEL && evGet(EV_SEL) && !G_MOVE.has(eCat)) ne.ev=EV_SEL;
   if(old){ ne.ts=old.ts||ne.ts; ne.ets=Date.now(); ne.id=old.id; } if(eCat==="Borrowed Money" && BKIND==="int" && intCfg("borrow",$("#eLender").value)) ne.bkind="int"; if(eCat===LOAN_CAT && BKIND==="int" && intCfg("loan",$("#eLoan").value)) ne.bkind="int"; persist(ym);
   closeSheets(); if(ym!==cur){ cur=ym; render(); }
   celebrateSave(); const won=celebrateMilestones(before);
@@ -2565,7 +2575,7 @@ document.querySelectorAll("nav.tabs [data-v]").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("nav.tabs [data-v]").forEach(x=>x.classList.toggle("on",x===b));
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   document.body.classList.toggle("inSettings",false); document.body.classList.toggle("inAlerts",false);
-  if(b.dataset.v==="split") setSub("sp"); else if(b.dataset.v==="targets") setSub("tg"); else if(v==="home" && document.querySelector("#s-sp.on,#s-tg.on")) setSub("ov");
+  if(b.dataset.v==="split") setSub("sp"); else if(b.dataset.v==="targets") setSub("tg"); else if(v==="home" && document.querySelector("#s-sp.on,#s-tg.on,#s-ev.on")) setSub("ov");
   window.scrollTo(0,0); if(v==="alerts") renderAlerts();
 });
 function openSettingsView(){ document.querySelectorAll("nav.tabs [data-v]").forEach(x=>x.classList.remove("on")); document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-backup")); document.body.classList.add("inSettings"); document.body.classList.remove("inAlerts"); window.scrollTo(0,0); try{ storeInfo(); }catch(e){} }
@@ -2633,10 +2643,10 @@ const csvCell = v => { const s=String(v??""); return /[",\n\r]/.test(s) ? '"'+s.
 function buildCSV(){
   const yms=rangeYMs(); const rows=[];
   if(xType==="exp"){
-    rows.push(["Date","Time","Month","Category","Note","Amount (INR)","Paid from","Last edited"]);
+    rows.push(["Date","Time","Month","Category","Note","Amount (INR)","Paid from","Last edited","Event"]);
     yms.forEach(ym=>{ (months[ym]?.expenses||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)||(a.ts||0)-(b.ts||0))
       .concat(lentSalaryRows(ym)).sort((a,b)=>a.date.localeCompare(b.date)||(a.ts||0)-(b.ts||0))
-      .forEach(e=>rows.push([e.date, e.ts?new Date(e.ts).toTimeString().slice(0,5):"", ymLabel(ym), e.cat, e.note||"", e.amt, e.from||"Salary", e.ets?new Date(e.ets).toISOString().slice(0,16).replace("T"," "):""])); });
+      .forEach(e=>rows.push([e.date, e.ts?new Date(e.ts).toTimeString().slice(0,5):"", ymLabel(ym), e.cat, e.note||"", e.amt, e.from||"Salary", e.ets?new Date(e.ets).toISOString().slice(0,16).replace("T"," "):"", e.ev&&evCan(e)?(evGet(e.ev)||{}).name||"":""])); });
   } else {
     const cats=[...CATS.map(c=>c[0]),"Money Lent"];
     rows.push(["Month","Salary","Total spent","Remaining / saved","Saved %","No. of expenses",...cats,"Money received"]);
@@ -2676,7 +2686,7 @@ function mergeExpense(e, inYM){
   const tm=t=>t?Math.floor(+t/60000):null, es=sig(e), et=tm(e.ts);
   if(m.expenses.some(x=>(e.id && x.id===e.id) || (sig(x)===es && (et===null || tm(x.ts)===et)))) return false;
   if(e.cat==="Land Loan"){ e={...e, cat:LOAN_CAT, loan:e.loan||"land"}; }
-  const x={id:(e.id && /^[a-z0-9]{6,20}$/i.test(e.id) && !Object.values(months).some(mm=>(mm?.expenses||[]).some(y=>y.id===e.id)))?e.id:uid(), amt:Math.round(+e.amt*100)/100, cat:ICON[e.cat]?e.cat:"Other", note:String(e.note||"").slice(0,300), date:e.date, ts:e.ts||Date.now()}; if(e.ets) x.ets=e.ets; if(e.bkind) x.bkind=e.bkind;
+  const x={id:(e.id && /^[a-z0-9]{6,20}$/i.test(e.id) && !Object.values(months).some(mm=>(mm?.expenses||[]).some(y=>y.id===e.id)))?e.id:uid(), amt:Math.round(+e.amt*100)/100, cat:ICON[e.cat]?e.cat:"Other", note:String(e.note||"").slice(0,300), date:e.date, ts:e.ts||Date.now()}; if(e.ets) x.ets=e.ets; if(e.bkind) x.bkind=e.bkind; if(e.ev && /^[a-z0-9]{4,30}$/i.test(e.ev)) x.ev=e.ev;
   if(e.from && (SAVE_CATS.includes(e.from) || (e.from==="Credit Card" && x.cat!=="Credit Card Bill" && x.cat!=="Credit Card"))) x.from=e.from; if(x.cat===EXP_ACC) x.from="Savings"; if(e.lender) x.lender=String(e.lender).slice(0,40); if(e.loan) x.loan=String(e.loan).slice(0,40); if(e.fp && /^[a-z0-9]{4,30}$/i.test(e.fp)) x.fp=e.fp;
   m.expenses.push(x);
   return true;
@@ -2729,7 +2739,7 @@ $("#bkFile").onchange=async(ev)=>{
 
 
 /* ================= v42 ================= */
-const APP_VER="v45";
+const APP_VER="v46";
 Object.assign(SVGI,{
  "layout-dashboard":"<path d=\"M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1\"/> <path d=\"M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1\"/> <path d=\"M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1\"/> <path d=\"M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1\"/>",
  "layout-grid":"<path d=\"M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/> <path d=\"M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/> <path d=\"M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/> <path d=\"M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/>",
@@ -2887,7 +2897,7 @@ function renderList(){
   const from=F.dFrom, to=F.dTo&&F.dTo>=F.dFrom?F.dTo:F.dFrom;
   ex=ex.filter(e=>(!F.cat||e.cat===F.cat) && (!F.from || (F.from==="salary"?!e.from : F.from==="card"? e.from===CC_FROM : (!!e.from && e.from!==CC_FROM))) &&
     (!dOn || (e.date>=from && e.date<=to)) &&
-    (!q || [e.note,e.cat,e.lender,e.from,e.lname,e.virtual?"lent":"",String(Math.abs(e.amt))].some(v=>v&&String(v).toLowerCase().includes(q))));
+    (!q || [e.note,e.cat,e.lender,e.from,e.lname,e.ev?(evGet(e.ev)||{}).name:"",e.virtual?"lent":"",String(Math.abs(e.amt))].some(v=>v&&String(v).toLowerCase().includes(q))));
   const sorts={new:(a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0), old:(a,b)=>a.date.localeCompare(b.date)||(a.ts||0)-(b.ts||0), hi:(a,b)=>Math.abs(b.amt)-Math.abs(a.amt), lo:(a,b)=>Math.abs(a.amt)-Math.abs(b.amt)};
   ex.sort(sorts[F.sort]);
   const cnts=e=>e.cat!==EXP_ACC||F.cat===EXP_ACC, tot=ex.filter(cnts).reduce((a,e)=>a+ +e.amt,0), filtered = !!(F.q||F.cat||F.from||dOn);
@@ -2917,7 +2927,7 @@ function renderList(){
     }
     const t=tm(e.ts);
     html+=`<div class="exp" ${lk?"":`onclick="openEdit('${ym}','${e.id}')" style="cursor:pointer"`}><div class="ic" style="${catBox(e.cat)}">${CI(e.cat)}</div>
-      <div class="tx"><b>${hl(e.note||e.cat)}</b><small>${hl(e.cat)}${t?` · ${t}`:""}${e.lender?` · ${hl(e.lender)}`:""}${e.bkind==="int"?" · interest":""}${e.loan?` · ${esc((loanList().find(L=>L.id===e.loan)||{name:""}).name)}`:""}${e.from?` · <span style="color:var(--warn)">${e.from===CC_FROM?"on credit card":"paid from "+esc(e.from)}</span>`:""}${dateTag}${edTxt(e)}</small></div>
+      <div class="tx"><b>${hl(e.note||e.cat)}</b><small>${hl(e.cat)}${t?` · ${t}`:""}${e.lender?` · ${hl(e.lender)}`:""}${e.bkind==="int"?" · interest":""}${e.loan?` · ${esc((loanList().find(L=>L.id===e.loan)||{name:""}).name)}`:""}${e.from?` · <span style="color:var(--warn)">${e.from===CC_FROM?"on credit card":"paid from "+esc(e.from)}</span>`:""}${dateTag}${evTag(e)}${edTxt(e)}</small></div>
       <div class="am" ${e.cat===EXP_ACC?`style="color:var(--good)"`:""}>${e.cat===EXP_ACC?"+":""}${inr(e.amt)}</div>
       ${lk?`<span class="del" style="cursor:default;font-size:13px">${ic("lock")}</span>`:`<button class="del" aria-label="Delete" onclick="event.stopPropagation();delExp('${ym}','${e.id}')">×</button>`}</div>`;
   });
@@ -3081,9 +3091,9 @@ function renderSavings(c){
   if(xl) h+=`<div class="card"><h4>${ic("gift")} Extra money · ${mlabel}</h4>${xl}</div>`;
   el.innerHTML=h;
 }
-function xtRows(ym){ return extraList().filter(x=>xtYm(x)===ym).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="lender"><div class="tx"><b>${esc(x.kind)}${x.note?` · ${esc(x.note)}`:""}</b><small>${fmtD(x.date)} · added to ${xtExp(x)?"Expenses account":"Savings"}</small></div><div class="am" style="color:var(--good)">+${inr(x.amt)}</div>${xtExp(x)&&isLocked(xtYm(x))?"":`<button class="del" aria-label="Delete" onclick="delExtra('${x.id}',this)">×</button>`}</div>`).join(""); }
+function xtRows(ym){ return extraList().filter(x=>xtYm(x)===ym).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="lender"><div class="tx"><b>${esc(x.kind)}${x.note?` · ${esc(x.note)}`:""}</b><small>${fmtD(x.date)} · added to ${xtExp(x)?"Expenses account":"Savings"}${x.ev&&evGet(x.ev)?` · ${esc(evGet(x.ev).name)}`:""}</small></div><div class="am" style="color:var(--good)">+${inr(x.amt)}</div>${xtExp(x)&&isLocked(xtYm(x))?"":`<button class="del" aria-label="Delete" onclick="delExtra('${x.id}',this)">×</button>`}</div>`).join(""); }
 let XT_KIND="Bonus", XT_TO="savings", XT_YM="";
-function openExtra(to){ $("#xtAmt").value=""; $("#xtNote").value=""; $("#xtDate").value=todayStr(); $("#xtDate").max=todayStr(); $("#xtDate").onchange=()=>{ XT_YM=""; renderXtTo(); }; XT_TO= to==="exp"?"exp":"savings"; XT_KIND= to==="exp"?"Gift":"Bonus"; XT_YM=""; renderXtKinds(); renderXtTo(); openSheet("#extraSheet"); setTimeout(()=>$("#xtAmt").focus(),150); }
+function openExtra(to){ $("#xtAmt").value=""; $("#xtNote").value=""; $("#xtDate").value=todayStr(); $("#xtDate").max=todayStr(); $("#xtDate").onchange=()=>{ XT_YM=""; renderXtTo(); }; XT_TO= to==="exp"?"exp":"savings"; XT_KIND= to==="exp"?"Gift":"Bonus"; XT_YM=""; XT_EV=""; renderXtEv(); renderXtKinds(); renderXtTo(); openSheet("#extraSheet"); setTimeout(()=>$("#xtAmt").focus(),150); }
 function renderXtKinds(){ $("#xtKinds").innerHTML=["Gift","Bonus","Refund","Lent money back","Interest","Other"].map(k=>`<button type="button" class="chip ${k===XT_KIND?"on":""}" onclick="XT_KIND='${k}';renderXtKinds()">${k}</button>`).join(""); }
 function renderXtTo(){
   $("#xtTo").innerHTML=[["exp","Expenses account (salary)"],["savings","Savings"]].map(([k,l])=>`<button type="button" class="chip ${k===XT_TO?"on":""}" onclick="XT_TO='${k}';renderXtTo()">${l}</button>`).join("");
@@ -3098,7 +3108,7 @@ function renderXtTo(){
 function saveExtra(){ const a=+$("#xtAmt").value; if(!(a>0)) return badAmt("#xtAmt"); if(a>MAX_AMT) return toast("That amount looks too big");
   const d=$("#xtDate").value||todayStr(); if(d>todayStr()) return toast("Future dates aren't allowed");
   renderXtTo(); const ex=XT_TO==="exp"; if(ex && isLocked(XT_YM)) return toast(`${ymLabel(XT_YM)} is closed. Pick a date in an open month`);
-  targets.extra=extraList().concat([{id:uid(),date:d,amt:Math.round(a*100)/100,kind:XT_KIND,note:$("#xtNote").value.trim().slice(0,80),...(ex?{to:"exp",ym:XT_YM}:{})}]); saveTargets(); closeSheets(); render();
+  targets.extra=extraList().concat([{id:uid(),date:d,amt:Math.round(a*100)/100,kind:XT_KIND,note:$("#xtNote").value.trim().slice(0,80),...(ex?{to:"exp",ym:XT_YM}:{}),...(XT_EV&&evGet(XT_EV)?{ev:XT_EV}:{})}]); saveTargets(); closeSheets(); render();
   const c=ex?calc(XT_YM):null; toast(ex? `+${inr(a)} added to your expenses account${c.m.salary!=null?` · ${inr(c.remaining)} left`:""}` : `+${inr(a)} added to Savings`); }
 function delExtra(id,btn){ if(btn && !btn.dataset.armed){ btn.dataset.armed="1"; btn.textContent="Tap again"; btn.style.color="var(--danger)"; setTimeout(()=>{ if(btn.isConnected){ btn.dataset.armed=""; btn.textContent="×"; btn.style.color=""; } },3000); return; }
   const x=extraList().find(v=>v.id===id); if(x && xtExp(x) && isLocked(xtYm(x))) return toast("That month is closed");
@@ -4108,7 +4118,7 @@ Object.assign(window,{pickBgPhoto,clearBgPhoto,openBgPhoto});
 applyBg();
 /* ---------- v42 render hook ---------- */
 function renderV42(c){
-  renderHero(c); try{ renderWord(); }catch(e){} renderDetBtn(); renderDonut(c); renderSavings(c); renderLoans(c); renderSplit(); renderSettings(); renderPlanner(c);
+  renderHero(c); try{ renderWord(); }catch(e){} renderDetBtn(); renderDonut(c); renderSavings(c); renderLoans(c); renderSplit(); renderSettings(); renderPlanner(c); renderEvents(); renderEvHome();
 }
 // backups carry the calendar photo too
 const _backupJSON=backupJSON;
@@ -4264,6 +4274,84 @@ function gAll(){ if(Date.now()-gLast<450) return; gLast=Date.now(); const L=gSur
 function gUndo(all){ const L=gCfg().log; if(!L.length) return; const t=L[L.length-1].ts, back=all?L.slice():L.filter(x=>x.ts===t); let lk=0; const left=L.filter(x=>!back.includes(x));
   back.reverse().forEach(x=>{ if(isLocked(x.ym)){ lk++; left.push(x); return; } const e=(months[x.ym]?.expenses||[]).find(y=>y.id===x.id); if(e && e.cat===x.to) e.cat=x.from; persist(x.ym); });
   gSet({log:left}); render(); openCatCheck(); toast(lk?"That month is closed, so it can't be undone":"Changed back"); }
+/* ---------- events: a label on an expense (e.ev). The expense stays once in the normal list and is never copied ---------- */
+let EV_SEL="", EVV=null, XT_EV="", EV_PICK=new Set(), EV_N=40;
+const evList=()=>Array.isArray(targets.events)?targets.events:[];
+const evGet=id=>evList().find(v=>v.id===id);
+const evOpen=()=>evList().filter(v=>!v.closed && todayStr()<=addDays(v.to,30)).sort((a,b)=>a.from.localeCompare(b.from));
+// moving money (savings, card bill, loans) is never an event cost, so it can't be counted twice
+const evCan=e=>!G_MOVE.has(e.cat);
+function evExp(id){ const L=[]; Object.entries(months).forEach(([ym,m])=>(m?.expenses||[]).forEach(e=>{ if(e.ev===id && evCan(e)) L.push({e,ym}); })); return L.sort((a,b)=>b.e.date.localeCompare(a.e.date)||(b.e.ts||0)-(a.e.ts||0)); }
+const evGifts=id=>extraList().filter(x=>x.ev===id).sort((a,b)=>b.date.localeCompare(a.date));
+const evSum=L=>Math.round(L.reduce((a,x)=>a+(+(x.e?x.e.amt:x.amt)||0),0)*100)/100;
+const evDates=v=>{ const o={day:"numeric",month:"short"}; return v.from===v.to?fmtD(v.from):`${fmtD(v.from,o)} – ${fmtD(v.to)}`; };
+function evState(v){ if(v.closed) return "Closed"; const t=todayStr(); if(t<v.from){ const d=dayDiff(t,v.from); return d===1?"Tomorrow":`In ${d} days`; } return t<=v.to?"On now":"Finished"; }
+function evTag(e){ const v=e.ev&&evCan(e)&&evGet(e.ev); return v?` · <span class="evtag">${ic("confetti")} ${esc(v.name)}</span>`:""; }
+/* chips in Add expense and Money received */
+const evChips=(sel,fn)=>{ const L=evOpen(), s=sel&&evGet(sel); if(s && !L.includes(s)) L.push(s); return L.length?[["","No event"],...L.map(v=>[v.id,v.name])].map(([k,n])=>`<button type="button" class="chip ${k===sel?"on":""}" onclick="${fn}('${k}')">${k?ic("confetti")+" ":""}${esc(n)}</button>`).join(""):""; };
+function renderEv(){ const w=$("#eEvWrap"); if(!w) return; const h=G_MOVE.has(eCat)?"":evChips(EV_SEL,"evSel"); w.style.display=h?"":"none"; $("#eEv").innerHTML=h; }
+function evSel(id){ EV_SEL=id; renderEv(); }
+function renderXtEv(){ const h=evChips(XT_EV,"evXt"); $("#xtEvWrap").style.display=h?"":"none"; $("#xtEv").innerHTML=h; }
+function evXt(id){ XT_EV=id; renderXtEv(); }
+/* page */
+function openEvents(id){ EVV=id||null; setSub("ev"); renderEvents(); window.scrollTo(0,0); }
+function evBudget(v,sp){ if(!(v.budget>0)) return ""; const over=sp>v.budget; return `<div class="bar"><i style="width:${Math.min(100,sp/v.budget*100)}%;${over?"background:var(--danger)":""}"></i></div><div class="note" style="text-align:left;margin:6px 0 0">${over?`<b style="color:var(--danger)">${inr(sp-v.budget)} over</b>`:`<b>${inr(v.budget-sp)} left</b>`} of ${inr(v.budget)} budget</div>`; }
+function renderEvents(){ const el=$("#evCard"); if(!el) return; const v=EVV&&evGet(EVV);
+  if(!v){ EVV=null; const t=todayStr(), act=evList().filter(x=>!x.closed).sort((a,b)=>a.from.localeCompare(b.from)), old=evList().filter(x=>x.closed).sort((a,b)=>b.from.localeCompare(a.from));
+    const row=x=>{ const sp=evSum(evExp(x.id)); return `<div class="lender" onclick="openEvents('${x.id}')" style="cursor:pointer"><div class="ic" style="${tint("#ffc83d")}">${ic("confetti")}</div><div class="tx"><b>${esc(x.name)}</b><small>${evDates(x)} · ${evState(x)}</small></div><div class="am">${inr(sp)}${x.budget>0?`<small style="display:block;color:var(--muted);font-weight:500">of ${inr(x.budget)}</small>`:""}</div><span class="del">›</span></div>`; };
+    el.innerHTML=`<div class="card"><div style="display:flex;gap:8px;align-items:center"><button class="chip" onclick="setSub('ex')" aria-label="Back">${ic("chevron-left")}</button><h4 style="margin:0">${ic("confetti")} Events</h4></div>
+      <p class="note" style="text-align:left;margin:10px 0 0">See the full cost of a birthday, seemantham or any function. Event expenses also stay in your normal expenses and are counted only once.</p>
+      ${act.map(row).join("")}${evList().length?"":`<div class="empty">No events yet</div>`}<button class="btn block" style="margin-top:12px" onclick="evForm()">${ic("circle-plus")} New event</button></div>
+      ${old.length?`<div class="card"><h4>Closed events</h4>${old.map(row).join("")}</div>`:""}`; return; }
+  const L=evExp(v.id), sp=evSum(L), G=evGifts(v.id), gs=evSum(G), by={}, pay={};
+  L.forEach(({e})=>{ by[e.cat]=(by[e.cat]||0)+ +e.amt; const p=e.from||"Salary"; pay[p]=(pay[p]||0)+ +e.amt; });
+  const prev=evList().filter(x=>x.id!==v.id && gNorm(x.name)===gNorm(v.name) && x.from<v.from).sort((a,b)=>b.from.localeCompare(a.from))[0];
+  el.innerHTML=`<div class="card"><div style="display:flex;gap:8px;align-items:center"><button class="chip" onclick="openEvents()" aria-label="Back">${ic("chevron-left")}</button><div style="flex:1;min-width:0"><h4 style="margin:0">${esc(v.name)}</h4><div class="note" style="text-align:left;margin:2px 0 0">${evDates(v)} · ${evState(v)}</div></div><button class="chip" onclick="evForm('${v.id}')" aria-label="Edit event">${ic("pencil")}</button></div>
+     <div class="loan"><div class="big" style="margin-top:12px">${inr(sp)}</div><div class="note" style="text-align:left;margin:0">spent on this event</div>${evBudget(v,sp)}</div>
+     ${gs?`<div class="sgrid" style="margin-top:12px"><div class="stat"><div class="k">Gifts received</div><div class="v" style="color:var(--good)">${inr(gs)}</div></div><div class="stat"><div class="k">${gs>sp?"Extra after costs":"Your real cost"}</div><div class="v">${inr(Math.abs(sp-gs))}</div></div></div>`:""}
+     ${prev?`<div class="note" style="text-align:left;margin:10px 0 0">Last time (${fmtD(prev.from)}): ${inr(evSum(evExp(prev.id)))}</div>`:""}
+     ${v.closed?"":`<button class="btn block" style="margin-top:14px" onclick="evAdd('${v.id}')">${ic("circle-plus")} Add expense</button>`}
+     <div class="two" style="margin-top:8px"><button class="btn ghost" onclick="evPickOpen('${v.id}')">Add from my expenses</button><button class="btn ghost" onclick="evGift('${v.id}')">${ic("gift")} Gift received</button></div></div>
+   ${L.length?`<div class="card"><h4>By category</h4>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,a])=>`<div class="cat"><div class="ic" style="${catBox(k)}">${CI(k)}</div><div><div class="nm">${esc(k)}</div><div class="mini"><i style="width:${a/sp*100}%;background:${CC(k)}"></i></div></div><div class="am">${inr(a)}<small>${Math.round(a/sp*100)}%</small></div></div>`).join("")}
+     <div class="note" style="text-align:left;margin:10px 0 0">Paid from: ${Object.entries(pay).sort((a,b)=>b[1]-a[1]).map(([k,a])=>`${esc(k)} ${inr(a)}`).join(" · ")}</div></div>`:""}
+   <div class="card"><h4>Expenses${L.length?` (${L.length})`:""}</h4>${L.map(({e,ym})=>`<div class="exp" onclick="openEdit('${ym}','${e.id}')" style="cursor:pointer"><div class="ic" style="${catBox(e.cat)}">${CI(e.cat)}</div><div class="tx"><b>${esc(e.note||e.cat)}</b><small>${esc(e.cat)} · ${fmtD(e.date,{day:"numeric",month:"short"})}${e.from?` · ${e.from===CC_FROM?"on credit card":"paid from "+esc(e.from)}`:""}</small></div><div class="am">${inr(e.amt)}</div><button class="del" aria-label="Remove from event" onclick="event.stopPropagation();evUntag('${ym}','${e.id}')">×</button></div>`).join("")||`<div class="empty">No expenses yet</div>`}
+     ${L.length?`<p class="note" style="text-align:left;margin:8px 0 0">× only takes it out of this event. It stays in your expenses.</p>`:""}</div>
+   ${G.length?`<div class="card"><h4>Gifts received</h4>${G.map(x=>`<div class="lender"><div class="tx"><b>${esc(x.note||x.kind)}</b><small>${fmtD(x.date)} · added to ${xtExp(x)?"Expenses account":"Savings"}</small></div><div class="am" style="color:var(--good)">+${inr(x.amt)}</div></div>`).join("")}</div>`:""}
+   <div class="card"><button class="btn ghost block" onclick="evClose('${v.id}')">${v.closed?"Open this event again":`${ic("circle-check")} Close event`}</button>
+     <button class="btn ghost block" style="margin-top:8px;color:var(--danger);border-color:var(--danger)" onclick="evDel('${v.id}',this)">${ic("trash")} Delete event</button></div>`; }
+function renderEvHome(){ const el=$("#evHome"); if(!el) return; const t=todayStr(), L=evList().filter(v=>!v.closed && t>=addDays(v.from,-7) && t<=addDays(v.to,3)).sort((a,b)=>a.from.localeCompare(b.from));
+  el.innerHTML=L.map(v=>{ const sp=evSum(evExp(v.id)); return `<button class="card affbtn" onclick="openEvents('${v.id}')"><span>${ic("confetti")}</span><div><b>${esc(v.name)} · ${evState(v)}</b><small>${inr(sp)} spent${v.budget>0?` of ${inr(v.budget)}`:""}</small></div><i>›</i></button>`; }).join(""); }
+/* actions */
+function evAdd(id){ if(cur!==nowYM()){ cur=nowYM(); render(); } openExpense(); EV_SEL=id; renderEv(); }
+function evGift(id){ openExtra("exp"); XT_EV=id; renderXtEv(); }
+function evUntag(ym,id){ const e=(months[ym]?.expenses||[]).find(x=>x.id===id); if(!e) return; delete e.ev; persist(ym); render(); toast("Removed from the event. It's still in your expenses"); }
+function evClose(id){ const v=evGet(id); targets.events=evList().map(x=>x.id===id?{...x,closed:x.closed?0:1}:x); saveTargets(); render(); toast(v.closed?"Event opened again":"Event closed. You can still see it here"); window.scrollTo(0,0); }
+function evDel(id,btn){ if(!btn.dataset.armed){ btn.dataset.armed="1"; btn.textContent="Tap again to delete. Your expenses will stay"; setTimeout(()=>{ if(btn.isConnected){ btn.dataset.armed=""; btn.innerHTML=`${ic("trash")} Delete event`; } },3000); return; }
+  Object.values(months).forEach(m=>(m?.expenses||[]).forEach(e=>{ if(e.ev===id) delete e.ev; })); if(extraList().some(x=>x.ev===id)) targets.extra=extraList().map(x=>{ if(x.ev!==id) return x; const y={...x}; delete y.ev; return y; });
+  targets.events=evList().filter(x=>x.id!==id); saveTargets(); lsSave(); EVV=null; render(); window.scrollTo(0,0); toast("Event deleted. Your expenses are still there"); }
+/* new / edit */
+function evIdeas(){ const t=todayStr(); return bdList().map(b=>{ let d=`${t.slice(0,4)}-${b.date}`; if(d<addDays(t,-30)) d=`${+t.slice(0,4)+1}-${b.date}`; return {d,n:b.kind==="anniv"?`${b.name} anniversary`:b.rel==="me"?"My birthday":`${b.name} birthday`}; }).sort((a,b)=>a.d.localeCompare(b.d)); }
+function evForm(id){ const v=evGet(id)||{}, I=id?[]:evIdeas();
+  openForm(`${ic("confetti")} ${id?"Edit event":"New event"}`,`<label>Event name</label><input id="evN" maxlength="40" autocomplete="off" placeholder="e.g. Seemantham" value="${esc(v.name||"")}">
+   ${I.length?`<label>Or pick a saved date</label><select id="evI"><option value="">Birthdays & anniversaries</option>${I.map((x,i)=>`<option value="${i}">${esc(x.n)} · ${fmtD(x.d,{day:"numeric",month:"short"})}</option>`).join("")}</select>`:""}
+   <div class="two"><div><label>From</label><input type="date" id="evF" value="${v.from||todayStr()}"></div><div><label>To</label><input type="date" id="evT" value="${v.to||v.from||todayStr()}"></div></div>
+   <label>Budget (optional)</label><input id="evB" type="text" inputmode="decimal" autocomplete="off" placeholder="₹0" value="${v.budget||""}">
+   <p class="note" style="text-align:left">You can add advances paid before the event too, even from earlier months.</p>`,()=>{
+    const n=$("#evN").value.trim().replace(/\s+/g," "), f=$("#evF").value, t=$("#evT").value||f, raw=$("#evB").value.replace(/[,₹\s]/g,""), b=+raw;
+    if(!n) return fmErr("Enter the event name"); if(!f) return fmErr("Choose the date"); if(t<f) return fmErr("The end date is before the start date"); if(raw!=="" && !(b>=0 && b<=MAX_AMT)) return fmErr("Enter the budget as a number");
+    const rec={...v,id:v.id||"ev"+uid(),name:n.slice(0,40),from:f,to:t,budget:Math.round(b||0)}; targets.events=evList().filter(x=>x.id!==rec.id).concat([rec]); saveTargets(); closeSheets(); EVV=rec.id; render(); window.scrollTo(0,0); toast(id?"Event updated":"Event created"); });
+  if($("#evI")) $("#evI").onchange=()=>{ const x=I[$("#evI").value]; if(!x) return; $("#evN").value=x.n; $("#evF").value=x.d; $("#evT").value=x.d; };
+  let last=$("#evF").value; $("#evF").onchange=()=>{ if($("#evT").value===last || $("#evT").value<$("#evF").value) $("#evT").value=$("#evF").value; last=$("#evF").value; }; }
+/* add older expenses */
+function evCand(q){ const L=[]; Object.entries(months).forEach(([ym,m])=>(m?.expenses||[]).forEach(e=>{ if(!evCan(e) || (e.ev && evGet(e.ev))) return; if(q && ![e.note,e.cat,String(e.amt)].some(x=>String(x||"").toLowerCase().includes(q))) return; L.push({e,ym}); })); return L.sort((a,b)=>b.e.date.localeCompare(a.e.date)||(b.e.ts||0)-(a.e.ts||0)); }
+function evPickOpen(id){ const v=evGet(id); EV_PICK=new Set(); EV_N=40;
+  openForm(`${ic("confetti")} Add to ${esc(v.name)}`,`<p class="note" style="text-align:left;margin-top:0">Tick the expenses that belong to this event. Nothing else about them changes.</p><input id="evQ" autocomplete="off" placeholder="Search note, category or amount"><div class="chips" style="margin-top:8px"><button type="button" class="chip" id="evDay">Tick all from ${evDates(v)}</button></div><div id="evL"></div><div class="note" id="evC" style="text-align:left;font-weight:700"></div>`,()=>{
+    if(!EV_PICK.size) return fmErr("Tick at least one expense"); let n=0; Object.values(months).forEach(m=>(m?.expenses||[]).forEach(e=>{ if(EV_PICK.has(e.id) && evCan(e)){ e.ev=id; n++; } })); lsSave(); closeSheets(); render(); toast(`${n} added to ${v.name}`); },"Add to event");
+  const draw=()=>{ const q=$("#evQ").value.trim().toLowerCase(), L=evCand(q); $("#evL").innerHTML=L.slice(0,EV_N).map(({e})=>`<label class="evrow"><input type="checkbox" data-evp="${esc(e.id)}" ${EV_PICK.has(e.id)?"checked":""}><span class="tx"><b>${esc(e.note||e.cat)}</b><small>${esc(e.cat)} · ${fmtD(e.date)}</small></span><b>${inr(e.amt)}</b></label>`).join("")+(L.length>EV_N?`<button type="button" class="btn ghost block" id="evMore">Show more</button>`:"")||`<div class="empty">Nothing found</div>`; if($("#evMore")) $("#evMore").onclick=()=>{ EV_N+=60; draw(); }; cnt2(); };
+  const cnt2=()=>{ $("#fmErr").textContent=""; $("#evC").textContent=EV_PICK.size?`${EV_PICK.size} ticked · ${inr(evSum(evCand("").filter(x=>EV_PICK.has(x.e.id))))}`:""; };
+  $("#evQ").oninput=()=>{ EV_N=40; draw(); }; $("#evL").onchange=e=>{ const k=e.target.dataset.evp; if(!k) return; e.target.checked?EV_PICK.add(k):EV_PICK.delete(k); cnt2(); };
+  $("#evDay").onclick=()=>{ const D=evCand("").filter(x=>x.e.date>=v.from && x.e.date<=v.to); if(!D.length) return toast("No expenses on those dates"); const all=D.every(x=>EV_PICK.has(x.e.id)); D.forEach(x=>all?EV_PICK.delete(x.e.id):EV_PICK.add(x.e.id)); draw(); }; draw(); }
+
 // always open on Home → Overview (the last tab is not restored)
 try{ setSub("ov"); }catch(e){}
 lockInit();
