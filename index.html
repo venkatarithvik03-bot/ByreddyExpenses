@@ -2680,11 +2680,16 @@ $("#bkSave").onclick=()=>{
   toast("Backup saved to Downloads 💾"); storeInfo();
 };
 const sig = e => `${e.date}|${Math.round(+e.amt*100)}|${(e.cat||"").toLowerCase()}|${(e.note||"").trim().toLowerCase()}|${e.from||""}`;
-function mergeExpense(e, inYM){
+// CSV rows have no id. Same date, amount, note, paid-from and clock time = the same expense, even if its category was corrected
+// later or it was typed in on another day. Each saved expense matches one row, so two real ₹20 entries in one minute both stay.
+function csvSeen(){ const txt=n=>String(n||"").trim().replace(/^'(?=[=+\-@])/,"").toLowerCase().slice(0,300), key=e=>`${e.date}|${Math.round(+e.amt*100)}|${txt(e.note)}|${e.from||""}`, hm=t=>{ if(!t) return ""; const d=new Date(+t); return pad(d.getHours())+":"+pad(d.getMinutes()); }, have={};
+  Object.values(months).forEach(m=>(m?.expenses||[]).forEach(x=>{ const k=key(x); (have[k]=have[k]||[]).push({t:hm(x.ts),c:x.cat}); }));
+  return e=>{ const L=have[key(e)]; if(!L) return false; const t=hm(e.ts), ok=x=>!t||!x.t||x.t===t; let i=L.findIndex(x=>ok(x)&&x.c===e.cat); if(i<0) i=L.findIndex(ok); if(i<0) return false; L.splice(i,1); return true; }; }
+function mergeExpense(e, inYM, isNew){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(e.date) || !(+e.amt>0)) return false;
   const ym=(inYM && inYM===shiftYM(ymOf(e.date),1)) ? inYM : ymOf(e.date), m=M(ym);
   const tm=t=>t?Math.floor(+t/60000):null, es=sig(e), et=tm(e.ts);
-  if(m.expenses.some(x=>(e.id && x.id===e.id) || (sig(x)===es && (et===null || tm(x.ts)===et)))) return false;
+  if(!isNew && m.expenses.some(x=>(e.id && x.id===e.id) || (sig(x)===es && (et===null || tm(x.ts)===et)))) return false;
   if(e.cat==="Land Loan"){ e={...e, cat:LOAN_CAT, loan:e.loan||"land"}; }
   const x={id:(e.id && /^[a-z0-9]{6,20}$/i.test(e.id) && !Object.values(months).some(mm=>(mm?.expenses||[]).some(y=>y.id===e.id)))?e.id:uid(), amt:Math.round(+e.amt*100)/100, cat:ICON[e.cat]?e.cat:"Other", note:String(e.note||"").slice(0,300), date:e.date, ts:e.ts||Date.now()}; if(e.ets) x.ets=e.ets; if(e.bkind) x.bkind=e.bkind; if(e.ev && /^[a-z0-9]{4,30}$/i.test(e.ev)) x.ev=e.ev;
   if(e.from && (SAVE_CATS.includes(e.from) || (e.from==="Credit Card" && x.cat!=="Credit Card Bill" && x.cat!=="Credit Card"))) x.from=e.from; if(x.cat===EXP_ACC) x.from="Savings"; if(e.lender) x.lender=String(e.lender).slice(0,40); if(e.loan) x.loan=String(e.loan).slice(0,40); if(e.fp && /^[a-z0-9]{4,30}$/i.test(e.fp)) x.fp=e.fp;
@@ -2721,7 +2726,7 @@ async function importText(text){
       const rows=parseCSV(text), head=(rows.shift()||[]).map(c=>c.trim().toLowerCase());
       if(head[0]==="date" && head.includes("amount (inr)")){
         const iC=head.indexOf("category"), iN=head.indexOf("note"), iA=head.indexOf("amount (inr)"), iF=head.indexOf("paid from"), iM=head.indexOf("month");
-        const iT=head.indexOf("time"); rows.forEach(r=>{ if((r[iC]||"").trim()==="Money Lent") return; const tt=iT>=0&&/^\d{1,2}:\d{2}$/.test((r[iT]||"").trim())?new Date(r[0].trim()+"T"+(r[iT].trim().padStart(5,"0"))+":00").getTime():undefined; if(mergeExpense({date:r[0].trim(),ts:tt,cat:r[iC],note:r[iN],amt:parseFloat(r[iA]),from:iF>=0&&r[iF]&&r[iF].trim()!=="Salary"?r[iF].trim():undefined}, iM>=0?ymFromLabel(r[iM]||""):undefined)) added++; });
+        const iT=head.indexOf("time"), seen=csvSeen(); rows.forEach(r=>{ if((r[iC]||"").trim()==="Money Lent") return; const tt=iT>=0&&/^\d{1,2}:\d{2}$/.test((r[iT]||"").trim())?new Date(r[0].trim()+"T"+(r[iT].trim().padStart(5,"0"))+":00").getTime():undefined; const e={date:r[0].trim(),ts:tt,cat:r[iC],note:r[iN],amt:parseFloat(r[iA]),from:iF>=0&&r[iF]&&r[iF].trim()!=="Salary"?r[iF].trim():undefined}; if(!seen(e) && mergeExpense(e, iM>=0?ymFromLabel(r[iM]||""):undefined, true)) added++; });
       } else if(head[0]==="month" && head[1]==="salary"){
         rows.forEach(r=>{ const ym=ymFromLabel(r[0]), s=parseFloat(r[1]); if(ym && s>0 && M(ym).salary==null){ M(ym).salary=Math.round(s); sal++; } });
       } else throw new Error("unknown file");
@@ -2739,7 +2744,7 @@ $("#bkFile").onchange=async(ev)=>{
 
 
 /* ================= v42 ================= */
-const APP_VER="v46";
+const APP_VER="v47";
 Object.assign(SVGI,{
  "layout-dashboard":"<path d=\"M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1\"/> <path d=\"M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1\"/> <path d=\"M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1\"/> <path d=\"M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1\"/>",
  "layout-grid":"<path d=\"M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/> <path d=\"M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/> <path d=\"M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/> <path d=\"M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/>",
