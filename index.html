@@ -1053,6 +1053,10 @@ function goalStatus(k){
   return {amt:+g.amt, paid, left:Math.max(0,g.amt-paid), done:paid>=g.amt, due, dueLabel};
 }
 function allTime(k){ return Object.values(months).reduce((a,m)=>a+catSum(m,k),0); }
+// Money left in the salary account when a month ends is added to the next month (from Dec 2026 into Jan 2027 onwards).
+// It is worked out fresh each time, so a late December entry corrects January too. Nothing is saved, so it can't be added twice.
+const CARRY_SINCE="2027-01";
+function carryIn(ym){ if(!(ym>=CARRY_SINCE)) return 0; const pv=shiftYM(ym,-1); if(pv>=nowYM() || !months[pv] || months[pv].salary==null) return 0; return Math.max(0,Math.round(calc(pv).remaining*100)/100); }
 function calc(ym){
   const m = M(ym);
   const sx = m.expenses.filter(e=>!e.from);           // paid from salary
@@ -1060,7 +1064,7 @@ function calc(ym){
   const spent = sx.reduce((a,e)=>a+(+e.amt||0),0) + lentNet;
   const sal = m.salary||0;
   const added0 = movedIn(m);                         // from Savings, via Paid to Expenses Account
-  const moved = added0, gift = giftIn(ym), added = moved + gift;   // gift: money received and put straight into the expenses account
+  const moved = added0, gift = giftIn(ym), carry = carryIn(ym), added = moved + gift + carry;   // gift: money received and put straight into the expenses account
   const remaining = sal + added - spent;
   const dim = daysIn(ym);
   const isCur = ym===nowYM(), isFut = ym>nowYM();
@@ -1077,7 +1081,7 @@ function calc(ym){
   if(lentNet>0) byCat["Money Lent"]=lentNet;
   const cats = Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
   const biggest = sx.slice().sort((a,b)=>b.amt-a.amt)[0];
-  return {m,spent,sal,added,moved,gift,remaining,dim,isCur,dayNow,daysLeft,perDayLeft,avgDaily,projected,cats,biggest,count:sx.length};
+  return {m,spent,sal,added,moved,gift,carry,remaining,dim,isCur,dayNow,daysLeft,perDayLeft,avgDaily,projected,cats,biggest,count:sx.length};
 }
 
 /* ---------- render ---------- */
@@ -2171,6 +2175,7 @@ function rcRender(){
   let h=`<div class="rcTop"><div class="grade ${D.grade[1]}">${D.grade[0]}</div><div class="tx">`+
     (D.saved!=null ? `<b>${inr(D.saved)} saved</b><small>${D.pct}% of your salary · ${D.grade[2]}</small>` : `<b>${inr(D.real)} spent</b><small>Add the salary to get a grade</small>`)+`</div></div>`;
   h+=`<div class="rcGrid"><div><small>Salary</small><b>${c.sal?inr(c.sal):"—"}</b></div><div><small>Spent</small><b>${inr(D.real)}</b></div><div><small>Put into savings</small><b style="color:var(--good)">${inr(D.saveIn)}</b></div><div><small>Left over</small><b style="color:${c.remaining<0?"var(--danger)":"var(--ink)"}">${c.sal?inr(c.remaining):"—"}</b></div></div>`;
+  if(c.carry) h+=row("📅","Left from last month","Added to your expenses balance",inr(c.carry));
   if(c.moved) h+=row("🔁","Moved from Savings","Added to your expenses balance",inr(c.moved));
   if(c.gift) h+=row("🎁","Money received","Gifts and other money added to your expenses balance",inr(c.gift));
   if(D.vs) h+=row(D.vs.diff<=0?"📉":"📈", D.vs.diff<=0?`Spent less than ${D.vs.lbl}`:`Spent more than ${D.vs.lbl}`, `${Math.abs(D.vs.pct)}% ${D.vs.diff<=0?"lower":"higher"}`, (D.vs.diff<=0?"−":"+")+inr(Math.abs(D.vs.diff)), D.vs.diff<=0?"ok":"bad");
@@ -2649,10 +2654,10 @@ function buildCSV(){
       .forEach(e=>rows.push([e.date, e.ts?new Date(e.ts).toTimeString().slice(0,5):"", ymLabel(ym), e.cat, e.note||"", e.amt, e.from||"Salary", e.ets?new Date(e.ets).toISOString().slice(0,16).replace("T"," "):"", e.ev&&evCan(e)?(evGet(e.ev)||{}).name||"":""])); });
   } else {
     const cats=[...CATS.map(c=>c[0]),"Money Lent"];
-    rows.push(["Month","Salary","Total spent","Remaining / saved","Saved %","No. of expenses",...cats,"Money received"]);
+    rows.push(["Month","Salary","Total spent","Remaining / saved","Saved %","No. of expenses",...cats,"Money received","Left from last month"]);
     yms.forEach(ym=>{ const c=calc(ym); const by=Object.fromEntries(c.cats);
       rows.push([ymLabel(ym), c.m.salary??"", Math.round(c.spent*100)/100, c.m.salary==null?"":Math.round(c.remaining*100)/100,
-        c.sal? Math.round((c.remaining-c.added)/c.sal*1000)/10 : "", c.count, ...cats.map(k=>k===EXP_ACC? c.moved : by[k]? Math.round(by[k]*100)/100 : 0), c.gift]); });
+        c.sal? Math.round((c.remaining-c.added)/c.sal*1000)/10 : "", c.count, ...cats.map(k=>k===EXP_ACC? c.moved : by[k]? Math.round(by[k]*100)/100 : 0), c.gift, c.carry]); });
   }
   return rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
 }
@@ -2744,7 +2749,7 @@ $("#bkFile").onchange=async(ev)=>{
 
 
 /* ================= v42 ================= */
-const APP_VER="v47";
+const APP_VER="v48";
 Object.assign(SVGI,{
  "layout-dashboard":"<path d=\"M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1\"/> <path d=\"M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1\"/> <path d=\"M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1\"/> <path d=\"M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1\"/>",
  "layout-grid":"<path d=\"M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/> <path d=\"M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/> <path d=\"M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/> <path d=\"M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/>",
@@ -2859,8 +2864,10 @@ function renderHero(c){
     <div class="lbl">Remaining ${c.isCur?"this month":"in "+ymLabel(cur)}</div>
     <div class="big ${c.remaining<0||L?"neg":""}">${c.m.salary==null? "—" : cnt("hero",c.remaining)}</div>
     <div class="row" style="margin-top:2px"><span ${isLocked(cur)?"":`onclick="openSalary('${cur}')" style="cursor:pointer"`}>of <b>${c.m.salary==null?"—":cnt("heroSal",c.sal)}</b> salary ${isLocked(cur)?ic("lock"):""}</span></div>
+    ${c.carry?`<div class="row" style="margin-top:2px"><span>+ <b style="color:var(--good)">${inr(c.carry)}</b> left from ${ymLabel(shiftYM(cur,-1)).split(" ")[0]}</span></div>`:""}
     ${c.moved?`<div class="row" style="margin-top:2px"><span>+ <b style="color:var(--good)">${inr(c.moved)}</b> from Savings</span></div>`:""}
     ${c.gift?`<div class="row" style="margin-top:2px"><span onclick="openExtra('exp')" style="cursor:pointer">+ <b style="color:var(--good)">${inr(c.gift)}</b> received</span></div>`:""}
+    ${(x=>x?`<div class="row" style="margin-top:2px"><span>→ <b style="color:var(--good)">${inr(x)}</b> added to ${ymLabel(shiftYM(cur,1))}</span></div>`:"")(cur<nowYM()?carryIn(shiftYM(cur,1)):0)}
     <div class="row" style="margin-top:6px"><span>Spent <b>${cnt("heroSp",spend)}</b></span><span>Saved <b style="color:var(--good)">${cnt("heroSv",sv)}</b></span></div></div>
     ${c.m.salary!=null&&c.sal?`<div class="hr">${ringSvg(dp,used,col)}<small style="color:${col}">${L?"Running low":ahead?"Money ahead of days":c.isCur?"On track":""}</small>${c.isCur?`<small>day ${c.dayNow} of ${c.dim}</small>`:""}</div>`:""}</div>
     ${L?`<div class="lowline">${ic("alert-triangle")} Only ${inr(Math.max(0,L.left))} left with ${L.days} day${L.days==1?"":"s"} to go</div>`:""}
@@ -3125,8 +3132,8 @@ function renderHistory(){
   $("#chart").innerHTML = D.map(d=>`<div class="col"><div class="bars">${d.sal?`<div class="sal" style="height:${d.sal/mx*100}%"></div>`:""}<div class="sp ${d.sal&&d.sp>d.sal?"over":""}" style="height:${Math.max(d.sp>0?2:0,Math.max(0,d.sp)/mx*100)}%"></div></div><div class="m">${ymLabel(d.ym,true)}</div></div>`).join("");
   $("#histTable").innerHTML = yms.length ? `<table><tr><th>Month</th><th>Salary</th><th>Spent</th><th>Savings</th><th>Left over</th></tr>
     ${yms.map(ym=>{ const c=calc(ym), sv=savedThisMonth(c.m), sp=c.spent-sv, xe=extraIn(ym);
-      return `<tr><td>${ymLabel(ym,true)} ${ym.slice(2,4)}${xe?`<div class="xnote">+${inr(xe)} extra</div>`:""}${c.moved?`<div class="xnote">+${inr(c.moved)} from Savings</div>`:""}${c.gift?`<div class="xnote">+${inr(c.gift)} received</div>`:""}</td><td>${c.m.salary==null?"—":inr(c.sal)}</td><td>${inr(sp)}</td><td style="color:var(--good)">${inr(sv)}</td><td style="${c.remaining<0?"color:var(--danger)":""}">${c.m.salary==null?"—":inr(c.remaining)}</td></tr>`; }).join("")}</table>
-    <p class="note" style="text-align:left;margin:8px 0 0">Spent + Savings + Left over = Salary, plus any money moved in from Savings or received. Extra money goes to Savings and is shown separately.</p>` : `<div class="empty">No months yet</div>`;
+      return `<tr><td>${ymLabel(ym,true)} ${ym.slice(2,4)}${xe?`<div class="xnote">+${inr(xe)} extra</div>`:""}${c.carry?`<div class="xnote">+${inr(c.carry)} from last month</div>`:""}${c.moved?`<div class="xnote">+${inr(c.moved)} from Savings</div>`:""}${c.gift?`<div class="xnote">+${inr(c.gift)} received</div>`:""}</td><td>${c.m.salary==null?"—":inr(c.sal)}</td><td>${inr(sp)}</td><td style="color:var(--good)">${inr(sv)}</td><td style="${c.remaining<0?"color:var(--danger)":""}">${c.m.salary==null?"—":inr(c.remaining)}</td></tr>`; }).join("")}</table>
+    <p class="note" style="text-align:left;margin:8px 0 0">Spent + Savings + Left over = Salary, plus any money left from last month, moved in from Savings or received. Extra money goes to Savings and is shown separately.</p>` : `<div class="empty">No months yet</div>`;
 }
 
 /* ---------- Loans: interest, got-back choice, overpay warnings, delete, card cycle ---------- */
@@ -3726,7 +3733,7 @@ function computeAlerts(){
   const add=(lvl,icon,title,detail,label,act)=>A.push({lvl,icon,title,detail,label,act});
   if(on.sal && n.m.salary==null) add("med","wallet",`Salary for ${ymLabel(nowYM())} not entered`,"Remaining money and daily limits can't be worked out until you enter it.","Enter salary",`goTab('home','ov');openSalary('${nowYM()}')`);
   if(on.sal && salDueNext()) add("low","wallet",`Has ${ymLabel(shiftYM(nowYM(),1))} salary come in?`,`Your salary is credited at month end for the next month. Add it when it lands.`,"Add salary",`goTab('home','ov');openSalary('${shiftYM(nowYM(),1)}')`);
-  else if(n.m.salary!=null && n.remaining<0) add("high","alert-triangle","Spent more than your salary",`You've spent ${inr(n.spent)} against a salary of ${inr(n.sal)}${n.moved?` and ${inr(n.moved)} moved from Savings`:""}${n.gift?` and ${inr(n.gift)} received`:""} — ${inr(-n.remaining)} over.`,"View expenses","goTab('home','ex')");
+  else if(n.m.salary!=null && n.remaining<0) add("high","alert-triangle","Spent more than your salary",`You've spent ${inr(n.spent)} against a salary of ${inr(n.sal)}${n.carry?`, ${inr(n.carry)} left from last month`:""}${n.moved?` and ${inr(n.moved)} moved from Savings`:""}${n.gift?` and ${inr(n.gift)} received`:""} — ${inr(-n.remaining)} over.`,"View expenses","goTab('home','ex')");
   else { const L=lowState(n); if(L) add("high","alert-triangle",`Only ${inr(Math.max(0,L.left))} left`,`${L.days} day${L.days==1?"":"s"} to go this month · your warning is set at ${inr(S.lowLimit)}.`,"See Overview","goTab('home','ov')"); }
   [["Alcohol","glass-full","alcohol","alc"],["Smoke","smoking","smoking","smoke"]].forEach(([k,icn,w,t2])=>{ if(!on[t2]) return; const t=+targets[k]; if(!(t>0)) return; const s=catSum(n.m,k);
     if(s>t) add("high",icn,`Exceeded ${w} limit`,`${inr(s)} spent this month — ${inr(s-t)} over your ${inr(t)} limit.`,"See Overview","goTab('home','ov')");
